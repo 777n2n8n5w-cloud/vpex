@@ -41,7 +41,7 @@ const geo = p => p.evaluate(() => {
         await p.evaluate(() => { const m = document.querySelector('.card .lead-meta'); m.scrollLeft = m.scrollWidth; });
         await p.waitForTimeout(150);
         const g2 = await geo(p);
-        check(tag + ': swiped to the end, no fade and the answers fully in view', !g2.more && g2.q.r <= g2.row.r + 1 && g2.q.l >= g2.row.l - 1, g2);
+        check(tag + ': swiped to the end, no fade and the answers in view', !g2.more && g2.q.r <= g2.row.r + 1 && (g2.q.l >= g2.row.l - 1 || g2.q.r - g2.q.l > g2.row.r - g2.row.l), g2);   // (answers wider than the row: their end is in view)
         await p.evaluate(() => { const m = document.querySelector('.card .lead-meta'); m.scrollLeft = 0; });
         await p.waitForTimeout(150);
         check(tag + ': back at the start, the fade returns', (await geo(p)).more);
