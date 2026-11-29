@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-21">
+<meta name="vpex-build" content="2027-03-22">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -7117,6 +7117,14 @@ window.VPEX_SIG = [
   .lead-where.late .lw-dot { flex: none; }
   .lead-meta .qf-row { margin: 0; width: auto; flex: none; flex-wrap: nowrap; min-height: 30px; }
   .lead-meta .qf-row.empty { padding: 5px 11px; }
+  /* more to swipe: the line fades out at the right edge, so the qualifying answers read as "there's more" instead of a cut-off sliver */
+  .lead-meta.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  /* computers and tablets have the room and no swipe: the line wraps, so the qualifying answers are always in view */
+  @media (min-width: 640px), (hover: hover) and (pointer: fine) {
+    .lead-meta { flex-wrap: wrap; overflow: visible; }
+    .lead-meta.more { -webkit-mask-image: none; mask-image: none; }
+    .lead-meta .lead-where.late { flex: 0 1 auto; }
+  }
   .qf-chip { padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--accent) 12%, var(--surface-raised)); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border)); color: var(--text); white-space: nowrap; }
   .qf-chip.more { background: var(--surface-raised); border-color: var(--border); color: var(--text-dim); }
   .qf-edit { font-size: 12.5px; font-weight: 700; color: var(--accent); padding: 5px 4px; }
@@ -17143,6 +17151,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="hint">' + (state.awaitingOutcome ? "How did it go with " + escapeHtml(firstName(lead.name)) + "? Tap what happened." : (DEMO ? "Try it: tap Call (it\u2019s a demo, so no real call goes out), then tap what happened." : "Tap Call, then tap what happened when you hang up. If Call doesn\u2019t open your phone, copy the number instead.")) + '</div>' +
       '</div>' +
       autoAdvanceToggleHtml();
+    leadMetaFade(main);
 
     var notesInput = document.getElementById("leadNotesInput");
     var fitNotes = function () { if (!notesInput.isConnected) return; notesInput.style.height = "auto"; notesInput.style.height = Math.min(120, Math.max(46, notesInput.scrollHeight + 2)) + "px"; };
@@ -18331,6 +18340,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!b || (b.today && b.h === (leadClock(l).t || {}).hour)) return '';
     return ' \u00b7 best ' + escapeHtml(b.label);
   }
+  // The local-time and qualifying line under the phone number swipes sideways on phones; when part of it is out of view
+  // (the qualifying answers, usually) it fades at the right edge until swiped to the end.
+  function leadMetaFade(root) {
+    var els = (root || document).querySelectorAll(".lead-meta");
+    for (var i = 0; i < els.length; i++) { var e = els[i]; e.classList.toggle("more", e.scrollWidth - e.clientWidth - e.scrollLeft > 2); }
+  }
+  document.addEventListener("scroll", function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains("lead-meta")) leadMetaFade(t.parentNode); }, true);
+  window.addEventListener("resize", function () { leadMetaFade(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { leadMetaFade(); });
   function leadWhereWhenHtml(l) {
     var z = leadZone(l);
     if (!z.iana) return '<div class="lead-where unknown"><span class="lw-dot"></span>Location unknown \u2014 check their local time</div>';
