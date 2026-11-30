@@ -88,4 +88,8 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
 @V #authScreen.landing :is(.hero-badge, .lp-badge) { border-radius: var(--radius-s); }
 @V #authScreen.landing .lp-h2, @V #authScreen.landing .auth-faq h2 { font-stretch: 122%; font-weight: 800; letter-spacing: -0.016em; }
 @V #authScreen.landing .lp-price { font-stretch: 78%; font-weight: 800; letter-spacing: 0; }
+/* The condensed heavy face is for the price block only; the sentences in the card (billing note, what's included, the
+   trial line and the compare links) read in the normal face so the 13 px fine print stays easy to read on a phone. */
+@V #authScreen.landing .lp-price :is(.lp-price-note, .lp-fine, .lp-incl) { font-stretch: 100%; }
+@V #authScreen.landing .lp-price :is(.lp-price-note, .lp-fine) { font-weight: 450; }
 @V #authScreen.landing :is(.hero-cta, #suGo, .lp-cta, .lp-topcta, .lp-ghost), @V .lp-dock .btn-primary { border-radius: var(--radius-m); font-stretch: 110%; font-weight: 750; }

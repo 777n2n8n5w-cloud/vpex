@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-22">
+<meta name="vpex-build" content="2027-03-23">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -10467,6 +10467,10 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
 :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing :is(.hero-badge, .lp-badge) { border-radius: var(--radius-s); }
 :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing .lp-h2, :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing .auth-faq h2 { font-stretch: 122%; font-weight: 800; letter-spacing: -0.016em; }
 :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing .lp-price { font-stretch: 78%; font-weight: 800; letter-spacing: 0; }
+/* The condensed heavy face is for the price block only; the sentences in the card (billing note, what's included, the
+   trial line and the compare links) read in the normal face so the 13 px fine print stays easy to read on a phone. */
+:root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing .lp-price :is(.lp-price-note, .lp-fine, .lp-incl) { font-stretch: 100%; }
+:root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing .lp-price :is(.lp-price-note, .lp-fine) { font-weight: 450; }
 :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) #authScreen.landing :is(.hero-cta, #suGo, .lp-cta, .lp-topcta, .lp-ghost), :root:is(:not([data-theme]), [data-theme="flow"], [data-theme="flowlight"]) .lp-dock .btn-primary { border-radius: var(--radius-m); font-stretch: 110%; font-weight: 750; }
 /* ID:CSS:END */
 </style>
@@ -14290,9 +14294,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var done = doneCount();
     var lead = currentLead();
 
+    // Each part keeps its words together (no-break spaces) and the dot stays on the line before, so a narrow phone breaks
+    // the subtitle only between parts ("You · 0 calls today ·" / "150/240 worked"), never leaving "worked" alone.
+    var nbsp = function (t) { return String(t).replace(/ /g, "\u00a0"); };
     document.getElementById("headerSub").textContent =
-      total === 0 ? "No leads loaded" : ((function (n) { return n + (n === 1 ? " call today" : " calls today"); })(callsTodayLive()) + " · " + done + "/" + total + " worked");
-    if (TEAM.on && TEAM.me) document.getElementById("headerSub").textContent = firstName(TEAM.me.name) + " \u00b7 " + document.getElementById("headerSub").textContent;
+      total === 0 ? "No leads loaded" : nbsp((function (n) { return n + (n === 1 ? " call today" : " calls today"); })(callsTodayLive())) + "\u00a0· " + nbsp(done + "/" + total + " worked");
+    if (TEAM.on && TEAM.me) document.getElementById("headerSub").textContent = nbsp(firstName(TEAM.me.name)) + "\u00a0\u00b7 " + document.getElementById("headerSub").textContent;
     if (total > 0 && (state.activeView || "dial") === "dial") document.getElementById("headerSub").textContent = TEAM.on && TEAM.me ? firstName(TEAM.me.name) : "";
     var lcp = document.getElementById("locChip"), myLoc = TEAM.on && TEAM.me ? repLoc(TEAM.me.uid) : "";
     if (lcp) { lcp.hidden = !myLoc; lcp.textContent = myLoc ? LOCS[myLoc] : ""; lcp.className = "loc-chip loc-" + myLoc; }
