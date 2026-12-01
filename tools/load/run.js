@@ -165,17 +165,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const live = {}; days.forEach(d => { if (/^act_/.test(d.id)) Object.assign(live, (d.data() || {}).live || {}); });
   check('everyone\'s "on a call" line is in their own record (' + Object.keys(live).length + ' reps, ' + actDocs + ' records)', Object.keys(live).length === REPS && Object.keys(live).every(u => live[u].s === 'idle'), Object.keys(live).length);
   check('records stay small: biggest hour ' + maxHour + ' B, activity ' + maxAct + ' B, lead record ' + maxChunk + ' B', maxHour < 300000 && maxAct < 100000 && maxChunk < 600000);
-  // ---- what the listening phones saw ----
-  await sleep(3000);
-  watchers.forEach((W, i) => {
+  // ---- what the listening phones saw (the emulator's listeners can run far behind after a burst this size: wait for them) ----
+  const view = W => {
     const seenCalls = Object.keys(W.days).filter(id => /^\d{4}-\d\d-\d\d_/.test(id)).reduce((a, id) => a + Object.keys(W.days[id].calls || {}).length, 0);
     const seenLeads = {}; Object.keys(W.chunks).forEach(ck => Object.assign(seenLeads, (W.chunks[ck] || {}).leads || {}));
     const off = Object.keys(truth.lastByLead).filter(id => !seenLeads[id] || seenLeads[id].lastCall !== truth.lastByLead[id].cid).length;
-    check('phone ' + (i + 1) + ' (' + W.who + ') shows every call (' + seenCalls + ') and every lead\'s latest result', seenCalls === expected && off === 0, { seenCalls, expected, off });
-  });
-  const avg = watchers.reduce((a, W) => a + W.bytes, 0) / watchers.length, perCall = avg / Math.max(1, expected), dayMB = perCall * REPS * CALLS / 1e6;
+    return { seenCalls, off };
+  };
+  const w0 = Date.now();
+  while (Date.now() - w0 < 240000 && watchers.some(W => { const v = view(W); return v.seenCalls !== expected || v.off; })) await sleep(2000);
+  console.log('Listening phones caught up ' + Math.round((Date.now() - w0) / 1000) + ' s after the last call.');
+  watchers.forEach((W, i) => { const v = view(W);
+    check('phone ' + (i + 1) + ' (' + W.who + ') shows every call (' + v.seenCalls + ') and every lead\'s latest result', v.seenCalls === expected && v.off === 0, { seenCalls: v.seenCalls, expected, off: v.off }); });
+  const avg = watchers.reduce((a, W) => a + W.bytes, 0) / watchers.length, perCall = avg / Math.max(1, expected), dayMB = perCall * REPS * 300 / 1e6;
   const ms = stats.writeMs.sort((a, b) => a - b), p95 = ms[Math.floor(ms.length * 0.95)] || 0;
-  console.log('Each listening phone received ' + Math.round(avg / 1e6 * 10) / 10 + ' MB of updates for ' + expected + ' calls (' + Math.round(perCall / 100) / 10 + ' KB a call; a full day at this size: ~' + Math.round(dayMB) + ' MB per phone).');
+  console.log('Each listening phone received ' + Math.round(avg / 1e6 * 10) / 10 + ' MB of updates for ' + expected + ' calls (' + Math.round(perCall / 100) / 10 + ' KB a call; a full day of ' + (REPS * 300) + ' calls: ~' + Math.round(dayMB) + ' MB per phone).');
   console.log('Saving a call: median ' + (ms[ms.length >> 1] || 0) + ' ms, 95th percentile ' + p95 + ' ms (emulator, all ' + REPS + ' reps at once).');
   console.log('::notice title=Load test::' + REPS + ' reps x ' + CALLS + ' calls: ' + n + '/' + expected + ' saved, counter ' + counter + ', ' + stats.claimLost + ' pool claims lost to a teammate, ' + Math.round(perCall / 100) / 10 + ' KB per call to each phone, ' + pass + ' passed, ' + fail + ' failed');
   console.log('load test: ' + pass + ' passed, ' + fail + ' failed');
