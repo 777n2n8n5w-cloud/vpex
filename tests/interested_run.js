@@ -127,7 +127,7 @@ const runLeft = page => ev(page, () => { const t = (document.querySelector('.que
     await clearPrompts(page);
     await view(page, 'tasks');
     const task = await ev(page, n => { const it = [...document.querySelectorAll('.task-item')].find(x => x.innerText.indexOf(n) !== -1); return it ? it.innerText : ''; }, who);
-    check(c.n + ' Tasks shows it Booked, with the note and both times', /Booked/.test(task) && /Wife decides/.test(task) && /2:30 PM/.test(task) && /1:30 PM TX/.test(task), task);
+    check(c.n + ' Tasks shows it as an Appointment (booked after Interested), with the note and both times', /Appointment/.test(task) && /Wife decides/.test(task) && /2:30 PM/.test(task) && /1:30 PM TX/.test(task), task);
     await view(page, 'history');
     const stage = await ev(page, n => { const it = [...document.querySelectorAll('#histListWrap .hist-item')].find(x => x.innerText.indexOf(n) !== -1); return it ? it.innerText : ''; }, who);
     check(c.n + ' the stage moved to Pitched (Quoted in insurance)', /Quoted|Pitched/.test(stage), stage);

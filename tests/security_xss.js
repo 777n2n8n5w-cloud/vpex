@@ -51,7 +51,7 @@ const P = [
     await page.waitForTimeout(250);
     await page.keyboard.type('Ann'); await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
-    if (c.n === 'desk') { await page.evaluate(() => { const b = document.getElementById('openTvBtn'); if (b) b.click(); }); await page.waitForTimeout(600); }
+    if (c.n === 'desk') { await page.evaluate(() => { const b = document.getElementById('openTvBtn'); if (b) b.click(); }); await page.waitForTimeout(600); await page.keyboard.press('Escape'); await page.waitForTimeout(200); }   // the TV draws them, then closes (it hides the app while it's up)
     await page.evaluate(() => { const b = document.querySelector('[data-view="history"]'); if (b) b.click(); }); await page.waitForTimeout(300);
     await page.evaluate(id => { const b = document.createElement('button'); b.setAttribute('data-open-lead', id); document.body.appendChild(b); b.click(); b.remove(); }, ids[0]);
     await page.waitForTimeout(400);
