@@ -323,7 +323,11 @@ exports.saveCheck = onSchedule({ schedule: "10 * * * *", timeZone: "Etc/UTC", re
         const qs = await db.collection(base + "callDays").where(ID, ">=", d).where(ID, "<=", d + "~").get();
         qs.docs.forEach(function (x) { callDocs.push(x.data()); });
       }
-      for (const d of [L.utcDate(now - 2 * 86400000)].concat(days)) { const a = await db.doc(base + "callDays/act_" + d).get(); if (a.exists) acts.push(a.data()); }
+      // each day's activity: the shared act_{date} (older app versions) and everyone's own act_{date}_{uid}
+      for (const d of [L.utcDate(now - 2 * 86400000)].concat(days)) {
+        const qa = await db.collection(base + "callDays").where(ID, ">=", "act_" + d).where(ID, "<=", "act_" + d + "~").get();
+        qa.docs.forEach(function (x) { acts.push(x.data()); });
+      }
       const r = L.saveAudit(chunks, callDocs, acts, members, now);
       checked++; missing += r.missing.length;
       const noteRef = db.doc("pushMeta/save_" + (office || "_team")), note = await noteRef.get();

@@ -1,0 +1,9 @@
+{
+  "name": "vpex-load-test",
+  "private": true,
+  "description": "A full day on a 50-rep floor against the database emulator (see run.js)",
+  "dependencies": {
+    "firebase": "10.12.2",
+    "firebase-admin": "12.7.0"
+  }
+}

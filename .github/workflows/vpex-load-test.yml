@@ -1,0 +1,32 @@
+name: Load test (50-rep floor)
+# A full day on a 50-rep floor (50 reps x 300 calls) against Google's database emulator with VPEX's real database rules:
+# every call saved once, the day's counter exact, no lead update lost, claims exclusive, records small, and what the
+# listening phones receive. Fake data only (an emulator, nothing touches the live database).
+on:
+  workflow_dispatch:
+    inputs:
+      reps: { description: "Reps", default: "50" }
+      calls: { description: "Calls per rep", default: "300" }
+  push:
+    paths:
+      - "tools/load/**"
+      - "firestore-rules.txt"
+      - ".github/workflows/vpex-load-test.yml"
+jobs:
+  floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-java@v4
+        with: { distribution: "temurin", java-version: "21" }
+      - name: Install
+        run: cd tools/load && npm install --no-audit --no-fund
+      - name: A day on the floor
+        env:
+          REPS: ${{ github.event.inputs.reps || '50' }}
+          CALLS: ${{ github.event.inputs.calls || '300' }}
+          NODE_PATH: ${{ github.workspace }}/tools/load/node_modules
+        run: npx --yes firebase-tools@13.29.1 emulators:exec --only firestore,auth --project demo-vpex "node tools/load/run.js"

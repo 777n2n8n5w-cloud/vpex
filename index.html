@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-23">
+<meta name="vpex-build" content="2027-03-24">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -13632,16 +13632,27 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // History counts Interested calls; the run counts people. Calls logged during the run drop the lead off the run.
   function intMine(l) { return !TEAM.on || !TEAM.me || !l.owner || l.owner.uid === TEAM.me.uid; }
   var warmIdx = { ref: null, len: -1, map: null };
+  // On a team the log is the downloaded history (fixed until the next day's download) plus today and yesterday (which
+  // change with every call): the history's part is worked out once and only the live part again after each call.
+  var warmHist = { ref: null, map: null };
+  function warmAdd(m, cl, from, to, copy) {
+    for (var i = from; i < to; i++) {
+      var c = cl[i]; if (!c || !c.leadId) continue;
+      var k = c.outcomeKey, ts = c.timestamp || "", e;
+      if (k !== "interested" && k !== "notinterested" && k !== "badnum") continue;
+      e = m[c.leadId]; if (!e) e = m[c.leadId] = {}; else if (copy && copy[c.leadId] === e) e = m[c.leadId] = Object.assign({}, e);
+      if (k === "interested") { if (!e.yes || ts > e.yes) e.yes = ts; }
+      else if (!e.no || ts > e.no) e.no = ts;
+    }
+  }
   function warmIndex() {   // per lead: when they last said yes, and when they last said no (or the number was bad)
     var cl = state.callLog;
     if (warmIdx.ref === cl && warmIdx.len === cl.length) return warmIdx.map;
-    var m = {};
-    for (var i = 0; i < cl.length; i++) {
-      var c = cl[i]; if (!c || !c.leadId) continue;
-      var k = c.outcomeKey, ts = c.timestamp || "", e;
-      if (k === "interested") { e = m[c.leadId] || (m[c.leadId] = {}); if (!e.yes || ts > e.yes) e.yes = ts; }
-      else if (k === "notinterested" || k === "badnum") { e = m[c.leadId] || (m[c.leadId] = {}); if (!e.no || ts > e.no) e.no = ts; }
-    }
+    var m, split = TEAM.on && TEAM.logRef === cl && TEAM.logHistLen > 0 && TEAM.hist && TEAM.hist.length === TEAM.logHistLen ? TEAM.logHistLen : 0;
+    if (split) {
+      if (warmHist.ref !== TEAM.hist) { var hm = {}; warmAdd(hm, TEAM.hist, 0, TEAM.hist.length); warmHist = { ref: TEAM.hist, map: hm }; }
+      m = Object.assign({}, warmHist.map); warmAdd(m, cl, split, cl.length, warmHist.map);
+    } else { m = {}; warmAdd(m, cl, 0, cl.length); }
     warmIdx = { ref: cl, len: cl.length, map: m };
     return m;
   }
@@ -14024,13 +14035,18 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   /* ----- Flow: the screen reads your rhythm ----- */
   // Heat rises with calls in the last hour (20 an hour = full) and cools after 8 idle minutes.
   function flowHeat() {
-    var now = Date.now(), n = 0, last = 0;
-    for (var i = 0; i < state.callLog.length; i++) {
-      var c = state.callLog[i]; if (!myCall(c)) continue;
-      var t = Date.parse(c.timestamp); if (!(t > 0) || t > now + 60000) continue;
-      if (t > last) last = t;
-      if (now - t <= 3600000) n++;
-    }
+    var now = Date.now(), minute = Math.floor(now / 60000), r = logMemo("flow", minute, function () {
+      // newest first, stopping 12 hours back (past that the rhythm is "cooled off" whatever the exact time)
+      var n = 0, last = 0, stop = now - 12 * 3600000, older = 0;
+      for (var i = state.callLog.length - 1; i >= 0; i--) {
+        var c = state.callLog[i], t = Date.parse(c.timestamp);
+        if (t < stop) { if (++older > 400) break; continue; } older = 0;
+        if (!myCall(c) || !(t > 0) || t > now + 60000) continue;
+        if (t > last) last = t;
+        if (now - t <= 3600000) n++;
+      }
+      return { n: n, last: last };
+    }), n = r.n, last = r.last;
     var idle = last ? (now - last) / 60000 : Infinity, heat = Math.min(1, n / 20);
     if (idle > 8) heat *= Math.max(0, 1 - (idle - 8) / 22);
     return { heat: heat, n: n, idle: idle };
@@ -14591,8 +14607,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       ts.forEach(function (t) { var a = m.get(t.leadId); if (!a) m.set(t.leadId, a = []); a.push(t); });
       taskIdx = { ref: ts, len: ts.length, map: m };
     }
-    return (taskIdx.map.get(id) || []).filter(function (t) { return !t.done && t.leadId === id; })
-      .sort(function (a, b) { return taskDueTs(a) - taskDueTs(b); });
+    var all = taskIdx.map.get(id); if (!all) return [];
+    return all.filter(function (t) { return !t.done && t.leadId === id; }).sort(function (a, b) { return taskDueTs(a) - taskDueTs(b); });
   }
   // An arranged follow-up: a time agreed with the lead or set by hand (the follow-up sheet, Move, Set next step, the
   // booking link, an appointment), as opposed to an automatic retry. Until it's due (5 minutes early at most) it holds the
@@ -14892,6 +14908,60 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       alert: function (id) { showHandoffAlert(hoLead(id), 1); }
     };
   }
+  // test bench only: tests/office50.js loads a full-size office (50 reps, thousands of leads, weeks of calls) straight into
+  // this page and feeds it the changes a busy floor makes, to time what each phone does per change.
+  if (window.__mockListenerCount) window.__big = {
+    load: function (cfg) {
+      window.__bigNoSave = true;
+      var R = cfg.reps || 50, L = cfg.leads || 20000, D = cfg.days || 22, PER = cfg.perDay || 15000, CK = cfg.chunk || 25, now = Date.now();
+      var OUT = ["noanswer", "noanswer", "voicemail", "noanswer", "interested", "callback", "notinterested", "voicemail", "noanswer", "wrong"];
+      var reps = []; for (var i = 0; i < R; i++) reps.push({ uid: "u" + i, name: "Rep " + (i + 1) + " Test" });
+      TEAM.members = {}; reps.forEach(function (r) { TEAM.members[r.uid] = { uid: r.uid, name: r.name, role: "rep", active: true, username: "rep" + r.uid }; });
+      TEAM.members[TEAM.me.uid] = Object.assign({}, TEAM.me, { active: true });
+      var docs = [], chunk = null;
+      for (var j = 0; j < L; j++) {
+        if (j % CK === 0) { chunk = { id: "b" + String(j / CK).padStart(4, "0"), leads: {} }; docs.push(chunk); }
+        var rp = reps[j % R], worked = j % 3 === 0;
+        chunk.leads["bl" + j] = { name: "Lead " + j + " Sample", phone: "(555) 01" + String(j % 100).padStart(2, "0"), state: ["TX", "FL", "NJ", "CA", "OH"][j % 5], status: worked ? "done" : "pending", seq: j,
+          stage: j % 17 === 0 ? "Qualified" : "New Lead", owner: rp, lastOutcome: worked ? OUT[j % OUT.length] : undefined, notes: worked && j % 2 ? "Spoke briefly, asked for a call back after work about pricing." : "",
+          tasks: j % 9 === 0 ? [{ id: "bt" + j, type: "Call", due: localDateStr(new Date(now + ((j % 7) - 2) * 86400000)), dueAt: now + ((j % 7) - 2) * 86400000, done: false, assignee: rp }] : [], texts: [] };
+      }
+      TEAM.chunkCache = null;
+      teamApplyChunks({ docs: docs.map(function (d) { return { id: d.id, data: function () { return { leads: d.leads }; } }; }), metadata: { fromCache: false } });
+      // history: D days before yesterday; today and yesterday live in TEAM.days by rep and hour
+      var hist = [], k = 0, dayMs = 86400000, startToday = dayStart(0);
+      function call(t, i) { var rp = reps[i % R], o = OUT[i % OUT.length]; return { id: "bc" + (k++), leadId: "bl" + (i * 7 % L), name: "Lead " + (i * 7 % L) + " Sample", phone: "(555) 0100", outcomeKey: o, outcome: o, timestamp: new Date(t).toISOString(), by: rp, dur: 20 + i % 180, notes: i % 4 ? "" : "Left a message" }; }
+      for (var d = D + 1; d >= 2; d--) { var s0 = startToday - d * dayMs + 9 * 3600000; for (var i2 = 0; i2 < PER; i2++) hist.push(compactCall("h" + k, call(s0 + i2 * (8 * 3600000 / PER), i2))); }
+      TEAM.hist = hist; TEAM.histIds = null;
+      TEAM.days = {};
+      var todayN = cfg.today == null ? Math.round(PER * 0.6) : cfg.today;
+      [[startToday - dayMs + 9 * 3600000, PER], [startToday + 9 * 3600000, todayN]].forEach(function (x) {
+        for (var i3 = 0; i3 < x[1]; i3++) { var t = Math.min(now - 60000, x[0] + i3 * (8 * 3600000 / PER)), c = call(t, i3), id = callDayId(c.timestamp, c.by.uid); (TEAM.days[id] = TEAM.days[id] || {})[c.id] = c; }
+      });
+      // presence: half the floor on a call; goals; a contest running
+      var live = {}; reps.forEach(function (r, i) { live[r.uid] = i % 2 ? { s: "call", lead: "bl" + i, name: "Lead " + i, at: now - (i % 9) * 60000, by: r.name, dev: "phone", h: { w: 0, u: 0, b: "x", at: now } } : { s: "idle", at: now - 30000, by: r.name, h: { w: 0, u: 0, b: "x", at: now } }; });
+      TEAM.acts = {}; TEAM.acts[actDocId()] = { live: live, notes: {} };
+      var goals = {}; reps.forEach(function (r) { goals[r.uid] = { calls: 6000, interested: 120, committed: 20000 }; });
+      TEAM.infoCfg = Object.assign({}, TEAM.infoCfg || {}, { goals: goals, contest: cfg.contest === false ? null : { metric: "calls", start: now - 3 * dayMs, end: now + 4 * dayMs, prize: "Dinner" } });
+      if (cfg.as === "rep") { TEAM.me = Object.assign({}, TEAM.me, { role: "rep" }); TEAM.members[TEAM.me.uid] = Object.assign({}, TEAM.me, { active: true }); }
+      teamRebuildCalls(); render();
+      return { leads: state.leads.length, calls: state.callLog.length, chunks: docs.length };
+    },
+    // one change from the floor: a call logged by a rep (their hour record), its lead record, and their presence
+    tick: function (i) {
+      var R = Object.keys(TEAM.members).length - 1, uid = "u" + (i % R), now = Date.now(), ts = new Date(now).toISOString();
+      var id = callDayId(ts, uid), m = TEAM.days[id] = Object.assign({}, TEAM.days[id] || {});
+      m["tk" + i] = { id: "tk" + i, leadId: "bl" + (i * 13 % state.leads.length), name: "Lead", phone: "(555) 0100", outcomeKey: i % 5 ? "noanswer" : "interested", outcome: "x", timestamp: ts, by: { uid: uid, name: TEAM.members[uid].name } };
+      teamRebuildCalls();
+      var lid = "bl" + (i * 13 % state.leads.length), lead = findLeadById(lid), ck = lead && lead.ck;
+      if (ck && TEAM.chunkCache[ck]) { var cd = JSON.parse(JSON.stringify(TEAM.chunkCache[ck])); cd.leads[lid] = Object.assign({}, cd.leads[lid], { status: "done", lastOutcome: "noanswer", claim: null });
+        teamApplyChunks({ docChanges: function () { return [{ type: "modified", doc: { id: ck, data: function () { return cd; } } }]; }, docs: [], metadata: { fromCache: false } }); }
+      var a = TEAM.acts[actDocId()]; a.live = Object.assign({}, a.live); a.live[uid] = { s: i % 2 ? "idle" : "call", lead: lid, at: now, by: TEAM.members[uid].name, h: { w: 0, u: 0, b: "x", at: now } };
+      teamRenderSoon();
+    },
+    diff: function () { var tBy = groupByLead(state.tasks), xBy = groupByLead(state.texts), n = 0, ex = null; state.leads.forEach(function (l) { var js = stableJson(teamPayload(l, tBy[l.id], xBy[l.id])); if (js !== TEAM.lastSent[l.id]) { n++; if (!ex) ex = [js.slice(0, 600), String(TEAM.lastSent[l.id]).slice(0, 600)]; } }); return { n: n, ex: ex }; },
+    counts: function () { var m = callsTodayMap(), n = 0; Object.keys(m).forEach(function (u) { n += m[u].n; }); return { today: n, log: state.callLog.length }; }
+  };
   if (window.__mockListenerCount) window.__mockFillText = function (name) { return fillTemplate(textSettings().noAnswerTpl, { name: name }); };   // test bench only
   if (window.__mockListenerCount) {   // test bench only
     window.__mockPushCalls = function (list) { list.forEach(function (c) { state.callLog.push(c); }); answerCache.key = ""; render(); return state.callLog.length; };
@@ -16151,9 +16221,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       return;
     }
     var filter = state.historyFilter || "all";
-    var scoped = state.callLog.filter(histScope);
-    var counts = { all: scoped.length, interested: 0, notinterested: 0, voicemail: 0, noanswer: 0, badnum: 0, callback: 0 };
-    scoped.forEach(function (c) { if (counts[c.outcomeKey] !== undefined) counts[c.outcomeKey]++; });
+    var scopeKey = TEAM.on ? (isAdmin() ? "a:" + TEAM.histRep : "me:" + (TEAM.me ? TEAM.me.uid : "")) : "solo";
+    var scoped = logMemo("histScope", scopeKey, function () { return state.callLog.filter(histScope); });
+    var counts = logMemo("histCounts", scopeKey, function () {
+      var n = { all: scoped.length, interested: 0, notinterested: 0, voicemail: 0, noanswer: 0, badnum: 0, callback: 0 };
+      scoped.forEach(function (c) { if (n[c.outcomeKey] !== undefined) n[c.outcomeKey]++; });
+      return n;
+    });
     var chips = ["all", "interested", "callback", "voicemail", "noanswer", "notinterested", "badnum"].map(function (key) {
       return '<button class="filter-chip' + (filter === key ? " active" : "") + '" data-filter="' + key + '">' +
         (key === "all" ? "All" : outcomeLabel(key)) + ' <span class="chip-n">' + (counts[key] || 0) + '</span></button>';
@@ -16187,8 +16261,6 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!wrap) return;
     var filter = state.historyFilter || "all";
     var q = historyQuery.trim().toLowerCase(), qd = q.replace(/\D/g, "");
-    var per = {}, attemptOf = [];
-    state.callLog.forEach(function (c, i) { per[c.leadId] = (per[c.leadId] || 0) + 1; attemptOf[i] = c.attempt || per[c.leadId]; });
     var rows = [];
     for (var i = state.callLog.length - 1; i >= 0; i--) {
       var c = state.callLog[i];
@@ -16202,14 +16274,16 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       rows.push({ c: c, i: i });
     }
     if (!rows.length) { wrap.innerHTML = '<div class="empty" style="padding:30px 8px"><p>No calls match.</p></div>'; return; }
-    var dayStats = {};
-    rows.forEach(function (r) {
-      var k = localDateStr(new Date(r.c.timestamp));
-      var s = dayStats[k] || (dayStats[k] = { calls: 0, reached: 0 });
+    // each shown day's totals: only the rows of the days on screen are read (a whole floor's month is 300,000+ rows)
+    var dayStats = {}, shown = rows.slice(0, historyLimit), html = "", lastDay = "";
+    var oldest = new Date(shown[shown.length - 1].c.timestamp); oldest.setHours(0, 0, 0, 0); var stopIso = oldest.toISOString();
+    for (var ri = 0; ri < rows.length; ri++) {
+      var rc = rows[ri].c; if (callIso(rc) < stopIso) break;
+      var k = localDateStr(new Date(rc.timestamp)), s = dayStats[k] || (dayStats[k] = { calls: 0, reached: 0 });
       s.calls++;
-      if (CONTACT_OUTCOMES[r.c.outcomeKey]) s.reached++;
-    });
-    var shown = rows.slice(0, historyLimit), html = "", lastDay = "";
+      if (CONTACT_OUTCOMES[rc.outcomeKey]) s.reached++;
+    }
+    var attemptOf = function (c) { if (c.attempt) return c.attempt; var a = leadCalls(c.leadId), ix = a.indexOf(c); return ix >= 0 ? ix + 1 : a.length; };
     shown.forEach(function (r) {
       var c = r.c, d = new Date(c.timestamp), k = localDateStr(d);
       if (k !== lastDay) {
@@ -16226,7 +16300,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="hx-main"' + (lead ? ' data-open-lead="' + lead.id + '"' : '') + '>' +
           '<div class="hist-top"><span class="hist-name">' + escapeHtml(c.name) + '</span><span class="qi-status ' + m.cls + '">' + escapeHtml(m.label) + '</span></div>' +
           '<div class="hx-sub">' + escapeHtml(d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })) +
-            ' \u00b7 Call ' + attemptOf[r.i] + (c.talk ? ' \u00b7 ' + fmtTalk(c.talk) + ' on call' : '') + (stage ? ' \u00b7 ' + escapeHtml(stage) : '') + (TEAM.on && isAdmin() && c.by ? ' \u00b7 ' + escapeHtml(c.by.name) : '') + '</div>' +
+            ' \u00b7 Call ' + attemptOf(c) + (c.talk ? ' \u00b7 ' + fmtTalk(c.talk) + ' on call' : '') + (stage ? ' \u00b7 ' + escapeHtml(stage) : '') + (TEAM.on && isAdmin() && c.by ? ' \u00b7 ' + escapeHtml(c.by.name) : '') + '</div>' +
         '</div>' +
         callLinkHtml(callTarget, "history", null, "hist-call-btn", callIconSvg()) +
         '<button class="hist-copy-btn" data-copy-phone="' + escapeHtml(c.phoneRaw || c.phone) + '" title="Copy number">' + copyIconSvg() + '</button>' +
@@ -16613,8 +16687,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return { days: days, late: late };
   }
   function calCalls(k) {   // calls made on that day (yours; everyone's when an admin looks at everyone's)
-    var all = TEAM.on && isAdmin() && TEAM.taskScope === "all", n = 0, log = state.callLog || [], d0 = calParse(k).getTime(), d1 = shiftDays(d0, 1);
-    for (var i = 0; i < log.length; i++) { var c = log[i], t = Date.parse(c.timestamp); if (t >= d0 && t < d1 && (all || myCall(c))) n++; }   // the whole log: merged history isn't always in order
+    var all = TEAM.on && isAdmin() && TEAM.taskScope === "all", n = 0, d0 = calParse(k).getTime(), d1 = shiftDays(d0, 1);
+    callsBetween(d0, d1).forEach(function (c) { if (all || myCall(c)) n++; });
     return n;
   }
   function renderCalendarTab() {
@@ -17158,7 +17232,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="hint">' + (state.awaitingOutcome ? "How did it go with " + escapeHtml(firstName(lead.name)) + "? Tap what happened." : (DEMO ? "Try it: tap Call (it\u2019s a demo, so no real call goes out), then tap what happened." : "Tap Call, then tap what happened when you hang up. If Call doesn\u2019t open your phone, copy the number instead.")) + '</div>' +
       '</div>' +
       autoAdvanceToggleHtml();
-    leadMetaFade(main);
+    var fm = main; requestAnimationFrame(function () { leadMetaFade(fm); });   // after this frame's layout, not a second one now
 
     var notesInput = document.getElementById("leadNotesInput");
     var fitNotes = function () { if (!notesInput.isConnected) return; notesInput.style.height = "auto"; notesInput.style.height = Math.min(120, Math.max(46, notesInput.scrollHeight + 2)) + "px"; };
@@ -17503,7 +17577,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var upd = {}; upd["live." + fp(TEAM.me.uid) + ".h"] = h;
     var mk = { calls: {}, live: {} }; mk.live[TEAM.me.uid] = { s: "idle", at: Date.now(), h: h };
     TEAM.acts = TEAM.acts || {}; var a = TEAM.acts[id] = TEAM.acts[id] || {}; a.live = a.live || {}; a.live[TEAM.me.uid] = Object.assign({}, a.live[TEAM.me.uid] || {}, { h: h });
-    updateOrCreate(tcol("callDays").doc(id), upd, mk).catch(function () { HEALTH.last = ""; });
+    actSave(upd, mk, false).catch(function () { HEALTH.last = ""; });
   }
   function presenceSync() {
     if (!TEAM.on || !TEAM.me || !TEAM.db) return;
@@ -18373,13 +18447,35 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // Calls today, counted the moment a call is placed: the logged calls plus the one on the line right now (this phone's
   // open call, or the office's live "on a call" record, which every login sees within a second), and never twice: once
   // the outcome is logged the live call is the logged one.
-  function callsTodayMap() {   // uid -> { n: logged today, last: newest logged ms }
-    var today = new Date().toDateString(), out = {}, me = TEAM.me ? TEAM.me.uid : "_me";
-    for (var i = state.callLog.length - 1; i >= 0; i--) {
-      var c = state.callLog[i]; if (new Date(c.timestamp).toDateString() !== today) continue;
-      var u = c.by && c.by.uid ? c.by.uid : (!TEAM.on ? me : ""); if (!u) continue;
-      var o = out[u] || (out[u] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, Date.parse(c.timestamp) || 0);
+  // Today's calls are the newest few hundred of a log that can hold weeks of a whole floor (a 50-rep office: 300,000+).
+  // The log is in time order, so the count walks back from the newest call and stops at the first one before midnight
+  // (after a run of older ones, in case a late-saved call sits a little out of place). Worked out once per change of the
+  // log, not once per number on screen: every screen used to re-read the whole log, several times, on every call.
+  var CTM = { log: null, len: -1, day: "", last: "", map: null };
+  function logKey() { var log = state.callLog, c = log[log.length - 1]; return log.length + "|" + (c ? c.id + "|" + c.timestamp : ""); }
+  // Remembers a value worked out from the call log until the log changes (or `extra` does), so a screen that asks
+  // for the same number several times reads the log once.
+  var LOGMEMO = {};
+  function logMemo(name, extra, fn) { var m = LOGMEMO[name], k = logKey() + "|" + (extra || ""); if (m && m.log === state.callLog && m.k === k) return m.v; var v = fn(); LOGMEMO[name] = { log: state.callLog, k: k, v: v }; return v; }
+  function todayFromIso() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
+  function todayCallsFrom(log, from, fn) {   // fn(call) for each call from the ISO time `from` to the next midnight (newest first)
+    var older = 0, d = new Date(from); d.setDate(d.getDate() + 1); var to = d.toISOString();
+    for (var i = log.length - 1; i >= 0; i--) {
+      var c = log[i], ts = c.timestamp;
+      if (!(typeof ts === "string" && ts.length >= 20 && ts.charAt(10) === "T")) ts = new Date(ts).toISOString();
+      if (ts < from) { if (++older > 400) break; continue; }
+      older = 0; if (ts < to) fn(c, ts);
     }
+  }
+  function callsTodayMap() {   // uid -> { n: logged today, last: newest logged ms }
+    var log = state.callLog, from = todayFromIso(), lastId = log.length ? log[log.length - 1].id + "|" + log[log.length - 1].timestamp : "";
+    if (CTM.log === log && CTM.len === log.length && CTM.day === from && CTM.last === lastId && CTM.map) return CTM.map;
+    var out = {}, me = TEAM.me ? TEAM.me.uid : "_me";
+    todayCallsFrom(log, from, function (c) {
+      var u = c.by && c.by.uid ? c.by.uid : (!TEAM.on ? me : ""); if (!u) return;
+      var o = out[u] || (out[u] = { n: 0, last: 0 }); o.n++; o.last = Math.max(o.last, Date.parse(c.timestamp) || 0);
+    });
+    CTM = { log: log, len: log.length, day: from, last: lastId, map: out };
     return out;
   }
   function liveCallStart(uid) {   // when uid's call on the line now started (0 = not on a call)
@@ -18394,12 +18490,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return o.n + (at && at > o.last ? 1 : 0);
   }
   function callsToday() {
-    var today = new Date().toDateString(), n = 0;
-    for (var i = state.callLog.length - 1; i >= 0; i--) {
-      if (myCall(state.callLog[i]) && new Date(state.callLog[i].timestamp).toDateString() === today) n++;
-    }
-    return n;
+    var m = callsTodayMap();
+    if (!TEAM.on) { var n = 0; Object.keys(m).forEach(function (u) { n += m[u].n; }); return n; }
+    return ((m[TEAM.me ? TEAM.me.uid : ""] || {}).n) || 0;
   }
+
 
   function assignSeqs() {
     var maxSeq = 0;
@@ -18633,7 +18728,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // (the plain site asks new phones for an office code). Customer copies have one team, so the plain link.
   function signInLink(office) { return office ? TEAM_LINK + "?o=" + encodeURIComponent(office) : CUSTOMER.firebase ? TEAM_LINK : TEAM_LINK + "?legacy=1"; }
   var CHUNK_MAX = 150, CHUNK_BYTES = 600000;
-  function chunkMax() { return TEAM.office ? 25 : CHUNK_MAX; }
+  // Leads per record for new leads in an office. Every change to a lead sends its whole record to every phone on the
+  // floor, so the record is kept small: at 10, a 50-rep floor (about 2 lead saves a call, 15,000 calls a day) sends each
+  // phone about a third of what 25 did. Records already made keep their size.
+  function chunkMax() { return TEAM.office ? 10 : CHUNK_MAX; }
   var CLAIM_TTL = 20 * 60 * 1000;
   var CALL_DAYS = 45;
   var TEAM = { on: false, app: null, auth: null, db: null, me: null, members: {}, unsub: [], lastSent: {}, lastCk: {},
@@ -18774,7 +18872,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     Object.keys(TEAM.dayUnsub).forEach(function (k) { try { TEAM.dayUnsub[k](); } catch (e) {} });
     TEAM.dayUnsub = {};
     Object.keys(TEAM.actUnsub || {}).forEach(function (k) { try { TEAM.actUnsub[k](); } catch (e) {} });
-    TEAM.actUnsub = {}; TEAM.acts = {};
+    TEAM.actUnsub = {}; TEAM.acts = {}; TEAM.actDocs = {}; TEAM.actLegacy = {}; TEAM.actRange = ""; TEAM.actSeen = false;
     if (TEAM.membersUnsub) { try { TEAM.membersUnsub(); } catch (e) {} TEAM.membersUnsub = null; }
   }
   function teamRestartListeners() {
@@ -19660,12 +19758,29 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var m = (TEAM.members || {})[uid] || (TEAM.me && TEAM.me.uid === uid ? TEAM.me : null);
     return m && LOCS[m.workLoc] ? m.workLoc : "";
   }
+  // Today's activity (who's on a call, phone save health, who wrote notes). Each person keeps their own record,
+  // act_{date}_{uid}: on a 50-rep floor one shared record took ~30,000 updates a day (well past what one database record
+  // takes), went whole to every phone on each one, and with notes could pass the 1 MB limit mid-afternoon, which stopped
+  // "on a call" for everyone. The shared act_{date} is still read (older app versions write it), and used if the
+  // database doesn't take personal records yet (rules not published): then notes stop before that record gets too big.
+  function actMyId() { return actDocId() + "_" + (TEAM.me ? TEAM.me.uid : ""); }
   function actWrite(field, key, val) {
-    var id = actDocId(), ref = tcol("callDays").doc(id);
-    TEAM.acts = TEAM.acts || {}; var a = TEAM.acts[id] = TEAM.acts[id] || {}; (a[field] = a[field] || {})[key] = val;
+    var day = actDocId();
+    TEAM.acts = TEAM.acts || {}; var a = TEAM.acts[day] = TEAM.acts[day] || {}; (a[field] = a[field] || {})[key] = val;
     var upd = {}; upd[field + "." + fp(key)] = val;
     var o = { calls: {} }; o[field] = {}; o[field][key] = val;
-    return updateOrCreate(ref, upd, o);
+    return actSave(upd, o, field === "notes");
+  }
+  function actSave(upd, make, isNote) {
+    var day = actDocId(), legacy = function () {
+      if (isNote && JSON.stringify((TEAM.actLegacy || {})[day] || {}).length > 600000) return Promise.resolve();   // keep the shared record far from 1 MB
+      return updateOrCreate(tcol("callDays").doc(day), upd, make);
+    };
+    if (TEAM.actShared === true) return legacy();
+    return updateOrCreate(tcol("callDays").doc(actMyId()), upd, make).then(function () { TEAM.actShared = false; }, function (e) {
+      if (e && e.code === "permission-denied" && TEAM.actShared !== false) { TEAM.actShared = true; return legacy(); }
+      throw e;
+    });
   }
   function setWorkLoc(uid, loc) {
     if (!TEAM.on || !TEAM.db || !isAdmin()) return;
@@ -19677,20 +19792,37 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!TEAM.on || !TEAM.me || !TEAM.db || !lead || !String(lead.notes || "").trim()) return;
     actWrite("notes", TEAM.me.uid + "_" + lead.id, { by: TEAM.me.uid, name: TEAM.me.name, leadId: lead.id, at: Date.now() }).catch(function () {});
   }
+  // One listener for the last 8 days of activity records (everyone's own act_{date}_{uid}, and the shared act_{date}),
+  // merged per day into TEAM.acts["act_{date}"] = { live, notes } for everything that reads them.
   function teamActListen() {
     if (!TEAM.on || !TEAM.db) return;
-    TEAM.acts = TEAM.acts || {}; TEAM.actUnsub = TEAM.actUnsub || {};
-    var want = {};
-    for (var i = 0; i < 8; i++) want[actDocId(new Date(dayStart(-i) + 12 * 3600000))] = true;   // noon of each of the last 8 calendar days
-    Object.keys(TEAM.actUnsub).forEach(function (k) { if (!want[k]) { try { TEAM.actUnsub[k](); } catch (e) {} delete TEAM.actUnsub[k]; delete TEAM.acts[k]; } });
-    Object.keys(want).forEach(function (k) {
-      if (TEAM.actUnsub[k]) return;
-      TEAM.actUnsub[k] = tcol("callDays").doc(k).onSnapshot(function (snap) {
-        TEAM.acts[k] = snap.exists ? (snap.data() || {}) : {};
-        teamRenderSoon();
-        var sm = document.getElementById("scoreModal"); if (sm && sm.classList.contains("show")) renderScoreboard();
-      }, teamListenError);
+    TEAM.acts = TEAM.acts || {}; TEAM.actDocs = TEAM.actDocs || {}; TEAM.actLegacy = TEAM.actLegacy || {};
+    var from = actDocId(new Date(dayStart(-7) + 12 * 3600000)), to = actDocId(new Date(dayStart(0) + 12 * 3600000)), range = from + "|" + to;
+    if (TEAM.actRange === range && TEAM.actUnsub && TEAM.actUnsub.__range) return;
+    Object.keys(TEAM.actUnsub || {}).forEach(function (k) { try { TEAM.actUnsub[k](); } catch (e) {} });
+    TEAM.actUnsub = {}; TEAM.actRange = range; TEAM.actDocs = {};
+    var ID = firebase.firestore.FieldPath.documentId();
+    TEAM.actUnsub.__range = tcol("callDays").where(ID, ">=", from).where(ID, "<=", to + "\uf8ff").onSnapshot(function (snap) {
+      var ch = typeof snap.docChanges === "function" ? snap.docChanges() : null, days = {};
+      if (!ch || !TEAM.actSeen) { TEAM.actDocs = {}; snap.forEach(function (d) { TEAM.actDocs[d.id] = d.data() || {}; days[d.id.slice(0, 14)] = 1; }); TEAM.actSeen = true; Object.keys(TEAM.acts).forEach(function (k) { days[k] = 1; }); }
+      else { if (!ch.length) return; ch.forEach(function (c) { var id = c.doc.id; if (c.type === "removed") delete TEAM.actDocs[id]; else TEAM.actDocs[id] = c.doc.data() || {}; days[id.slice(0, 14)] = 1; }); }
+      Object.keys(days).forEach(actMerge);
+      Object.keys(TEAM.acts).forEach(function (k) { if (k < from) delete TEAM.acts[k]; });
+      teamRenderSoon();
+      var sm = document.getElementById("scoreModal"); if (sm && sm.classList.contains("show")) renderScoreboard();
+    }, teamListenError);
+  }
+  function actMerge(day) {   // day = "act_YYYY-MM-DD": the shared record, then each person's own (the newer line wins)
+    var live = {}, notes = {}, stamp = function (p) { return Math.max((p && p.at) || 0, (p && p.h && p.h.at) || 0); };
+    var ids = Object.keys(TEAM.actDocs).filter(function (id) { return id === day || id.indexOf(day + "_") === 0; }).sort();
+    ids.forEach(function (id) {
+      var d = TEAM.actDocs[id] || {};
+      if (id === day) TEAM.actLegacy[day] = d;
+      Object.keys(d.live || {}).forEach(function (uid) { var p = d.live[uid]; if (!live[uid] || stamp(p) >= stamp(live[uid])) live[uid] = p; });
+      Object.keys(d.notes || {}).forEach(function (k) { notes[k] = d.notes[k]; });
     });
+    if (!ids.length) { delete TEAM.acts[day]; return; }
+    TEAM.acts[day] = { live: live, notes: notes };
   }
   function locBtns(cur) {
     return Object.keys(LOCS).map(function (k) { return '<button class="loc-btn' + (cur === k ? ' active' : '') + '" data-setloc="' + k + '" type="button">' + LOCS[k] + '</button>'; }).join("");
@@ -19878,9 +20010,14 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
 
   function todayCountPatch() { var n = document.getElementById("todayNum"); if (n && state && state.callLog) { var v = String(callsTodayLive()); if (n.textContent !== v) n.textContent = v; } }
+  // Teammates' changes redraw the screen at most about once a second: on a 50-rep floor they arrive several times a second,
+  // and redrawing for each one kept every phone busy. Anything this person does still redraws at once (render()).
+  var TRS = { at: 0 };
   function teamRenderSoon() {
     clearTimeout(teamRenderSoon.t);
+    var wait = Math.max(60, TRS.at + 1000 - Date.now());
     teamRenderSoon.t = setTimeout(function () {
+      TRS.at = Date.now();
       if (!TEAM.me) return;
       try { liveSheetsRefresh(); } catch (e) {}
       var ae = document.activeElement;
@@ -19893,7 +20030,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (sm && sm.classList.contains("show")) renderScoreboard();
       var cm = document.getElementById("coachModal");
       if (cm && cm.classList.contains("show")) renderCoach();
-    }, 60);
+    }, wait);
   }
   document.addEventListener("focusout", function () {
     if (TEAM.renderPending) { TEAM.renderPending = false; setTimeout(teamRenderSoon, 80); }
@@ -19973,7 +20110,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // holds them on the phone until they reach the server. If the server turns a save down, those leads are sent again.
   TEAM.inflight = 0; TEAM.pend = []; TEAM.delPending = {}; TEAM.sendErr = false; TEAM.rejectQ = [];
   function teamFlush() {
-    if (!TEAM.on || !TEAM.me || !TEAM.ready) return Promise.resolve();
+    if (!TEAM.on || !TEAM.me || !TEAM.ready || window.__bigNoSave) return Promise.resolve();
     if (TEAM.rebalancing) { setTimeout(teamFlush, 800); return teamPendingDone(); }   // a record split is moving leads; save right after
     if (TEAM.flushing) { TEAM.again = true; return teamPendingDone(); }
     clearTimeout(TEAM.flushTimer); TEAM.flushTimer = null;
@@ -21013,8 +21150,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
 
 
   // Leads not reached after 6 tries rest 60\u201390 days, then come back for a fresh try (twice at most).
+  // On a team, the admin's phone does these sweeps, at most every 10 minutes. They used to run on every phone each
+  // time any lead changed: on a busy floor every phone re-read the whole call log a few times a second, and fifty
+  // phones raced to make the same change to the same leads.
+  var SWEEP = { at: 0 };
   function recycleSweep() {
     if (TEAM.on && (!TEAM.me || !TEAM.ready)) return 0;
+    if (TEAM.on) { if (!isAdmin() || Date.now() - SWEEP.at < 10 * 60000) return 0; SWEEP.at = Date.now(); }
     fairSweep();
     var now = Date.now(), changed = 0;
     state.leads.forEach(function (l) {
@@ -21413,7 +21555,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // and a rep only the records assigned to them. Reps can't delete; they ask the admin.
   var VAULT = { list: {}, unsub: null, status: "", q: "", sort: "total", who: "all", openId: null, editInv: null, addInv: false, addDate: false, reqOpen: false };
   var VAULT_STATUSES = ["Committed", "Funded", "Closed", "Cancelled"];
-  var VAULT_RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function signedIn() { return request.auth != null; }\n    function isOwner() {\n      return signedIn() && request.auth.token.email == 'vincent@dovetail-f863c.firebaseapp.com';\n    }\n    // ---- Original team: the top-level collections ----\n    function memberPath() { return /databases/$(database)/documents/members/$(request.auth.uid); }\n    function isActive() {\n      return isOwner() || (signedIn() && exists(memberPath()) && get(memberPath()).data.active == true);\n    }\n    function isAdmin() {\n      return isOwner() || (isActive() && get(memberPath()).data.role == 'admin');\n    }\n    // ---- Call records (callDays), for reps; admins can do anything here ----\n    // {date}_{uid}_{hour}: one person's calls for an hour. Only that person writes it, and only by adding calls:\n    // a call already saved can't be changed or removed, so nobody rewrites a teammate's numbers or edits their own history.\n    // n_{date}: the day's total, which only ever goes up by one. act_{date}: who's on a call and who took notes today;\n    // each person changes only their own \"on a call\" line.\n    function myCallDoc(day) { return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_' + request.auth.uid + '_[0-9]{2}$'); }\n    function dayCount(day) { return day.matches('^n_[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }\n    function dayAct(day) { return day.matches('^act_[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }\n    function callsCreateOk(day) {\n      let d = request.resource.data;\n      return (myCallDoc(day) && d.keys().hasOnly(['calls']) && d.calls is map)\n        || (dayCount(day) && d.keys().hasOnly(['calls', 'c']) && d.c == 1)\n        || (dayAct(day) && d.keys().hasOnly(['calls', 'live', 'notes'])\n            && (!('live' in d) || d.live.keys().hasOnly([request.auth.uid])));\n    }\n    function callsUpdateOk(day) {\n      let d = request.resource.data;\n      let o = resource.data;\n      return (myCallDoc(day) && d.keys().hasOnly(['calls'])\n            && d.calls.diff(o.calls).changedKeys().size() == 0 && d.calls.diff(o.calls).removedKeys().size() == 0)\n        || (dayCount(day) && d.keys().hasOnly(['calls', 'c']) && d.c == o.get('c', 0) + 1)\n        || (dayAct(day) && d.diff(o).affectedKeys().hasOnly(['live', 'notes'])\n            && d.get('live', {}).diff(o.get('live', {})).affectedKeys().hasOnly([request.auth.uid])\n            && d.get('notes', {}).diff(o.get('notes', {})).removedKeys().size() == 0);\n    }\n    match /members/{uid} {\n      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);\n      allow create, delete: if isAdmin();\n      allow update: if isAdmin()\n        || (signedIn() && request.auth.uid == uid && isActive()\n            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']));\n    }\n    match /leadChunks/{chunkId} {\n      allow read: if isActive();\n      allow create: if isAdmin() || (isActive() && chunkId == 'r_' + request.auth.uid);\n      allow delete: if isAdmin();\n      allow update: if isAdmin()\n        || (isActive() && chunkId == 'r_' + request.auth.uid\n            && request.resource.data.leads.keys().hasAll(resource.data.leads.keys()))\n        || (isActive() && chunkId != '_team'\n            && request.resource.data.leads.keys().hasAll(resource.data.leads.keys())\n            && resource.data.leads.keys().hasAll(request.resource.data.leads.keys()));\n    }\n    match /callDays/{day} {\n      allow read: if isActive();\n      allow create: if isAdmin() || (isActive() && callsCreateOk(day));\n      allow update: if isAdmin() || (isActive() && callsUpdateOk(day));\n      allow delete: if isAdmin();\n    }\n    match /vault/{id} {\n      allow read: if isAdmin() || (isActive() && resource.data.ownerUid == request.auth.uid);\n      allow create: if isAdmin() || (isActive() && request.resource.data.ownerUid == request.auth.uid);\n      allow update: if isAdmin()\n        || (isActive()\n            && resource.data.ownerUid == request.auth.uid\n            && request.resource.data.ownerUid == request.auth.uid\n            && request.resource.data.investments.size() >= resource.data.investments.size());\n      allow delete: if isAdmin();\n    }\n    // ---- Notifications: each phone saves its own push token; only VPEX's server reads them ----\n    // A token record belongs to the login that made it. Another login can only take it over by proving it holds the\n    // phone's own token (the record's id is a hash of it, so knowing the id isn't enough): a shared phone moves to whoever\n    // signs in on it, but nobody can point someone else's phone at their own login or rewrite their record.\n    function okToken(id) {\n      return signedIn() && id.size() <= 64\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'token', 'ua', 'tz', 'at'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.token is string && request.resource.data.token.size() > 0 && request.resource.data.token.size() <= 4096\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.ua is string && request.resource.data.ua.size() <= 40\n        && request.resource.data.tz is string && request.resource.data.tz.size() <= 64\n        && request.resource.data.at is int;\n    }\n    match /pushTokens/{id} {\n      allow create: if okToken(id);\n      allow update: if okToken(id) && (resource.data.uid == request.auth.uid || request.resource.data.token == resource.data.token);\n      allow delete: if signedIn() && resource.data.uid == request.auth.uid;\n    }\n    // \"Send a test\" in the app: a request the server answers and removes\n    match /pushTests/{id} {\n      allow create: if signedIn()\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'at'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.at is int;\n    }\n    // \"Message your floor\": a request the server checks (active admin or manager, open office), sends and removes\n    match /pushFloor/{id} {\n      allow create: if signedIn() && id.size() <= 64\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'at', 'body', 'to'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.at is int\n        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 180\n        && request.resource.data.to is list && request.resource.data.to.size() <= 200;\n    }\n    // The sender's receipt (how many reps it reached); only the sender can read it, only the server writes it\n    match /pushFloorDone/{id} {\n      allow get: if signedIn() && id.matches(request.auth.uid + '_[a-z0-9]{1,16}');\n    }\n    // Floor messages from the last two days, so reps with VPEX open see them; only the server writes them\n    match /floor/{id} {\n      allow read: if isActive();\n    }\n    // Command Center: VPEX's owner can read the site's funnel counts and what the posting bot did and learned.\n    // Read-only; the bot's keys (meta/token and anything else not listed) stay server-only.\n    match /growth/{doc=**} {\n      allow read: if isOwner();\n    }\n    match /igBot/{coll}/items/{key} {\n      allow read: if isOwner() && (coll in ['posted', 'fb', 'th']\n        || (coll == 'meta' && key in ['learnings', 'site_learnings', 'insights', 'last_post', 'comments', 'block_instagram', 'block_facebook', 'block_threads']));\n    }\n    // ---- Every other office: offices/{office}/... Only logins made for that office (name@office.vpex.app) can see it ----\n    function inOffice(office) {\n      return signedIn() && office.matches('^[a-z0-9-]{3,32}$') && request.auth.token.email is string\n        && request.auth.token.email.matches('^[a-z0-9._-]+@' + office + '\\\\.vpex\\\\.app$');\n    }\n    function officeDoc(office) { return get(/databases/$(database)/documents/offices/$(office)).data; }\n    function oMemberPath(office) { return /databases/$(database)/documents/offices/$(office)/members/$(request.auth.uid); }\n    function oActive(office) {\n      return inOffice(office) && exists(oMemberPath(office)) && get(oMemberPath(office)).data.active == true;\n    }\n    function oAdmin(office) { return oActive(office) && get(oMemberPath(office)).data.role == 'admin'; }\n    // Open = not paused by VPEX, and on a trial, paid (plus 7 days' grace for a failed card) or free.\n    function oOpen(office) {\n      let d = officeDoc(office);\n      let t = request.time.toMillis();\n      return d.get('locked', false) != true && (d.plan == 'comp'\n        || (d.plan == 'paid' && t < d.get('paidThrough', 99999999999999) + 604800000)\n        || (d.plan == 'trial' && t < d.trialEnds));\n    }\n    // Billing settings (price, payment links): everyone signed in can read, only VPEX's owner can change.\n    match /config/{id} {\n      allow read: if signedIn();\n      allow write: if isOwner();\n    }\n    match /offices/{office} {\n      allow get: if isOwner() || oActive(office) || (inOffice(office) && resource.data.ownerUid == request.auth.uid);\n      allow list: if isOwner();\n      allow create: if inOffice(office)\n        && request.resource.data.keys().hasOnly(['name', 'industry', 'ownerUid', 'plan', 'trialEnds', 'createdAt', 'invite', 'locked', 'seats'])\n        && request.resource.data.ownerUid == request.auth.uid\n        && request.resource.data.plan == 'trial'\n        && request.resource.data.locked == false\n        && request.resource.data.trialEnds is int\n        && request.resource.data.trialEnds <= request.time.toMillis() + 691200000;\n      allow update: if isOwner()\n        || (oAdmin(office) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'industry', 'invite', 'updatedAt', 'themeDefault']));\n      allow delete: if isOwner();\n      match /members/{uid} {\n        allow read: if isOwner() || oAdmin(office) || (inOffice(office) && request.auth.uid == uid);\n        allow create: if oAdmin(office)\n          || (inOffice(office) && request.auth.uid == uid\n              && officeDoc(office).ownerUid == uid && request.resource.data.role == 'admin')\n          || (inOffice(office) && request.auth.uid == uid\n              && request.resource.data.role == 'rep'\n              && request.resource.data.invite is string && request.resource.data.invite.size() >= 6\n              && request.resource.data.invite == officeDoc(office).invite);\n        allow delete: if isOwner() || oAdmin(office);\n        allow update: if oAdmin(office)\n          || (oActive(office) && request.auth.uid == uid\n              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']));\n      }\n      match /leadChunks/{chunkId} {\n        allow read: if isOwner() || oActive(office);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && chunkId == 'r_' + request.auth.uid));\n        allow delete: if isOwner() || oAdmin(office);\n        allow update: if oOpen(office) && (oAdmin(office)\n          || (oActive(office) && chunkId == 'r_' + request.auth.uid\n              && request.resource.data.leads.keys().hasAll(resource.data.leads.keys()))\n          || (oActive(office) && chunkId != '_team'\n              && request.resource.data.leads.keys().hasAll(resource.data.leads.keys())\n              && resource.data.leads.keys().hasAll(request.resource.data.leads.keys())));\n      }\n      match /callDays/{day} {\n        allow read: if isOwner() || oActive(office);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && callsCreateOk(day)));\n        allow update: if oOpen(office) && (oAdmin(office) || (oActive(office) && callsUpdateOk(day)));\n        allow delete: if isOwner() || oAdmin(office);\n      }\n      match /floor/{id} {\n        allow read: if isOwner() || oActive(office);\n      }\n      match /vault/{id} {\n        allow read: if isOwner() || oAdmin(office) || (oActive(office) && resource.data.ownerUid == request.auth.uid);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && request.resource.data.ownerUid == request.auth.uid));\n        allow update: if oOpen(office) && (oAdmin(office)\n          || (oActive(office)\n              && resource.data.ownerUid == request.auth.uid\n              && request.resource.data.ownerUid == request.auth.uid\n              && request.resource.data.investments.size() >= resource.data.investments.size()));\n        allow delete: if isOwner() || oAdmin(office);\n      }\n    }\n  }\n}\n";
+  var VAULT_RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function signedIn() { return request.auth != null; }\n    function isOwner() {\n      return signedIn() && request.auth.token.email == 'vincent@dovetail-f863c.firebaseapp.com';\n    }\n    // ---- Original team: the top-level collections ----\n    function memberPath() { return /databases/$(database)/documents/members/$(request.auth.uid); }\n    function isActive() {\n      return isOwner() || (signedIn() && exists(memberPath()) && get(memberPath()).data.active == true);\n    }\n    function isAdmin() {\n      return isOwner() || (isActive() && get(memberPath()).data.role == 'admin');\n    }\n    // ---- Call records (callDays), for reps; admins can do anything here ----\n    // {date}_{uid}_{hour}: one person's calls for an hour. Only that person writes it, and only by adding calls:\n    // a call already saved can't be changed or removed, so nobody rewrites a teammate's numbers or edits their own history.\n    // n_{date}: the day's total, which only ever goes up by one. act_{date}: who's on a call and who took notes today;\n    // each person changes only their own \"on a call\" line. act_{date}_{uid}: the same, one person's own record (the app\n    // writes this one: a 50-rep floor's single shared record took more updates than one record should, and grew big).\n    function myCallDoc(day) { return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_' + request.auth.uid + '_[0-9]{2}$'); }\n    function dayCount(day) { return day.matches('^n_[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }\n    function dayAct(day) { return day.matches('^act_[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }\n    function myAct(day) { return day.matches('^act_[0-9]{4}-[0-9]{2}-[0-9]{2}_' + request.auth.uid + '$'); }\n    function callsCreateOk(day) {\n      let d = request.resource.data;\n      return (myCallDoc(day) && d.keys().hasOnly(['calls']) && d.calls is map)\n        || (dayCount(day) && d.keys().hasOnly(['calls', 'c']) && d.c == 1)\n        || (dayAct(day) && d.keys().hasOnly(['calls', 'live', 'notes'])\n            && (!('live' in d) || d.live.keys().hasOnly([request.auth.uid])))\n        || (myAct(day) && d.keys().hasOnly(['calls', 'live', 'notes'])\n            && (!('live' in d) || d.live.keys().hasOnly([request.auth.uid])));\n    }\n    function callsUpdateOk(day) {\n      let d = request.resource.data;\n      let o = resource.data;\n      return (myCallDoc(day) && d.keys().hasOnly(['calls'])\n            && d.calls.diff(o.calls).changedKeys().size() == 0 && d.calls.diff(o.calls).removedKeys().size() == 0)\n        || (dayCount(day) && d.keys().hasOnly(['calls', 'c']) && d.c == o.get('c', 0) + 1)\n        || (dayAct(day) && d.diff(o).affectedKeys().hasOnly(['live', 'notes'])\n            && d.get('live', {}).diff(o.get('live', {})).affectedKeys().hasOnly([request.auth.uid])\n            && d.get('notes', {}).diff(o.get('notes', {})).removedKeys().size() == 0)\n        || (myAct(day) && d.keys().hasOnly(['calls', 'live', 'notes'])\n            && d.get('live', {}).keys().hasOnly([request.auth.uid]));\n    }\n    match /members/{uid} {\n      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);\n      allow create, delete: if isAdmin();\n      allow update: if isAdmin()\n        || (signedIn() && request.auth.uid == uid && isActive()\n            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']));\n    }\n    match /leadChunks/{chunkId} {\n      allow read: if isActive();\n      allow create: if isAdmin() || (isActive() && chunkId == 'r_' + request.auth.uid);\n      allow delete: if isAdmin();\n      allow update: if isAdmin()\n        || (isActive() && chunkId == 'r_' + request.auth.uid\n            && request.resource.data.leads.keys().hasAll(resource.data.leads.keys()))\n        || (isActive() && chunkId != '_team'\n            && request.resource.data.leads.keys().hasAll(resource.data.leads.keys())\n            && resource.data.leads.keys().hasAll(request.resource.data.leads.keys()));\n    }\n    match /callDays/{day} {\n      allow read: if isActive();\n      allow create: if isAdmin() || (isActive() && callsCreateOk(day));\n      allow update: if isAdmin() || (isActive() && callsUpdateOk(day));\n      allow delete: if isAdmin();\n    }\n    match /vault/{id} {\n      allow read: if isAdmin() || (isActive() && resource.data.ownerUid == request.auth.uid);\n      allow create: if isAdmin() || (isActive() && request.resource.data.ownerUid == request.auth.uid);\n      allow update: if isAdmin()\n        || (isActive()\n            && resource.data.ownerUid == request.auth.uid\n            && request.resource.data.ownerUid == request.auth.uid\n            && request.resource.data.investments.size() >= resource.data.investments.size());\n      allow delete: if isAdmin();\n    }\n    // ---- Notifications: each phone saves its own push token; only VPEX's server reads them ----\n    // A token record belongs to the login that made it. Another login can only take it over by proving it holds the\n    // phone's own token (the record's id is a hash of it, so knowing the id isn't enough): a shared phone moves to whoever\n    // signs in on it, but nobody can point someone else's phone at their own login or rewrite their record.\n    function okToken(id) {\n      return signedIn() && id.size() <= 64\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'token', 'ua', 'tz', 'at'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.token is string && request.resource.data.token.size() > 0 && request.resource.data.token.size() <= 4096\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.ua is string && request.resource.data.ua.size() <= 40\n        && request.resource.data.tz is string && request.resource.data.tz.size() <= 64\n        && request.resource.data.at is int;\n    }\n    match /pushTokens/{id} {\n      allow create: if okToken(id);\n      allow update: if okToken(id) && (resource.data.uid == request.auth.uid || request.resource.data.token == resource.data.token);\n      allow delete: if signedIn() && resource.data.uid == request.auth.uid;\n    }\n    // \"Send a test\" in the app: a request the server answers and removes\n    match /pushTests/{id} {\n      allow create: if signedIn()\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'at'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.at is int;\n    }\n    // \"Message your floor\": a request the server checks (active admin or manager, open office), sends and removes\n    match /pushFloor/{id} {\n      allow create: if signedIn() && id.size() <= 64\n        && request.resource.data.keys().hasOnly(['uid', 'office', 'at', 'body', 'to'])\n        && request.resource.data.uid == request.auth.uid\n        && request.resource.data.office is string && request.resource.data.office.size() <= 40\n        && request.resource.data.at is int\n        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 180\n        && request.resource.data.to is list && request.resource.data.to.size() <= 200;\n    }\n    // The sender's receipt (how many reps it reached); only the sender can read it, only the server writes it\n    match /pushFloorDone/{id} {\n      allow get: if signedIn() && id.matches(request.auth.uid + '_[a-z0-9]{1,16}');\n    }\n    // Floor messages from the last two days, so reps with VPEX open see them; only the server writes them\n    match /floor/{id} {\n      allow read: if isActive();\n    }\n    // Command Center: VPEX's owner can read the site's funnel counts and what the posting bot did and learned.\n    // Read-only; the bot's keys (meta/token and anything else not listed) stay server-only.\n    match /growth/{doc=**} {\n      allow read: if isOwner();\n    }\n    match /igBot/{coll}/items/{key} {\n      allow read: if isOwner() && (coll in ['posted', 'fb', 'th']\n        || (coll == 'meta' && key in ['learnings', 'site_learnings', 'insights', 'last_post', 'comments', 'block_instagram', 'block_facebook', 'block_threads']));\n    }\n    // ---- Every other office: offices/{office}/... Only logins made for that office (name@office.vpex.app) can see it ----\n    function inOffice(office) {\n      return signedIn() && office.matches('^[a-z0-9-]{3,32}$') && request.auth.token.email is string\n        && request.auth.token.email.matches('^[a-z0-9._-]+@' + office + '\\\\.vpex\\\\.app$');\n    }\n    function officeDoc(office) { return get(/databases/$(database)/documents/offices/$(office)).data; }\n    function oMemberPath(office) { return /databases/$(database)/documents/offices/$(office)/members/$(request.auth.uid); }\n    function oActive(office) {\n      return inOffice(office) && exists(oMemberPath(office)) && get(oMemberPath(office)).data.active == true;\n    }\n    function oAdmin(office) { return oActive(office) && get(oMemberPath(office)).data.role == 'admin'; }\n    // Open = not paused by VPEX, and on a trial, paid (plus 7 days' grace for a failed card) or free.\n    function oOpen(office) {\n      let d = officeDoc(office);\n      let t = request.time.toMillis();\n      return d.get('locked', false) != true && (d.plan == 'comp'\n        || (d.plan == 'paid' && t < d.get('paidThrough', 99999999999999) + 604800000)\n        || (d.plan == 'trial' && t < d.trialEnds));\n    }\n    // Billing settings (price, payment links): everyone signed in can read, only VPEX's owner can change.\n    match /config/{id} {\n      allow read: if signedIn();\n      allow write: if isOwner();\n    }\n    match /offices/{office} {\n      allow get: if isOwner() || oActive(office) || (inOffice(office) && resource.data.ownerUid == request.auth.uid);\n      allow list: if isOwner();\n      allow create: if inOffice(office)\n        && request.resource.data.keys().hasOnly(['name', 'industry', 'ownerUid', 'plan', 'trialEnds', 'createdAt', 'invite', 'locked', 'seats'])\n        && request.resource.data.ownerUid == request.auth.uid\n        && request.resource.data.plan == 'trial'\n        && request.resource.data.locked == false\n        && request.resource.data.trialEnds is int\n        && request.resource.data.trialEnds <= request.time.toMillis() + 691200000;\n      allow update: if isOwner()\n        || (oAdmin(office) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'industry', 'invite', 'updatedAt', 'themeDefault']));\n      allow delete: if isOwner();\n      match /members/{uid} {\n        allow read: if isOwner() || oAdmin(office) || (inOffice(office) && request.auth.uid == uid);\n        allow create: if oAdmin(office)\n          || (inOffice(office) && request.auth.uid == uid\n              && officeDoc(office).ownerUid == uid && request.resource.data.role == 'admin')\n          || (inOffice(office) && request.auth.uid == uid\n              && request.resource.data.role == 'rep'\n              && request.resource.data.invite is string && request.resource.data.invite.size() >= 6\n              && request.resource.data.invite == officeDoc(office).invite);\n        allow delete: if isOwner() || oAdmin(office);\n        allow update: if oAdmin(office)\n          || (oActive(office) && request.auth.uid == uid\n              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen']));\n      }\n      match /leadChunks/{chunkId} {\n        allow read: if isOwner() || oActive(office);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && chunkId == 'r_' + request.auth.uid));\n        allow delete: if isOwner() || oAdmin(office);\n        allow update: if oOpen(office) && (oAdmin(office)\n          || (oActive(office) && chunkId == 'r_' + request.auth.uid\n              && request.resource.data.leads.keys().hasAll(resource.data.leads.keys()))\n          || (oActive(office) && chunkId != '_team'\n              && request.resource.data.leads.keys().hasAll(resource.data.leads.keys())\n              && resource.data.leads.keys().hasAll(request.resource.data.leads.keys())));\n      }\n      match /callDays/{day} {\n        allow read: if isOwner() || oActive(office);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && callsCreateOk(day)));\n        allow update: if oOpen(office) && (oAdmin(office) || (oActive(office) && callsUpdateOk(day)));\n        allow delete: if isOwner() || oAdmin(office);\n      }\n      match /floor/{id} {\n        allow read: if isOwner() || oActive(office);\n      }\n      match /vault/{id} {\n        allow read: if isOwner() || oAdmin(office) || (oActive(office) && resource.data.ownerUid == request.auth.uid);\n        allow create: if oOpen(office) && (oAdmin(office) || (oActive(office) && request.resource.data.ownerUid == request.auth.uid));\n        allow update: if oOpen(office) && (oAdmin(office)\n          || (oActive(office)\n              && resource.data.ownerUid == request.auth.uid\n              && request.resource.data.ownerUid == request.auth.uid\n              && request.resource.data.investments.size() >= resource.data.investments.size()));\n        allow delete: if isOwner() || oAdmin(office);\n      }\n    }\n  }\n}\n";
   function vaultAdmin() { return !TEAM.on || isAdmin(); }
   function vaultSrc() { return TEAM.on ? VAULT.list : (state.vault || (state.vault = {})); }
   function vaultRecords() {
@@ -21894,16 +22036,26 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   // Early warning: a sudden collapse in answer rate is the clearest sign a number got labeled spam.
   function spamSignal(uidOrNull) {
-    var today = dayStart(0), from = Date.now() - 14 * 86400000, t = [0, 0], b = [0, 0];
-    state.callLog.forEach(function (c) {
-      if (uidOrNull ? !(c.by && c.by.uid === uidOrNull) : !myCall(c)) return;
-      var ts = new Date(c.timestamp).getTime(), r = CONTACT_OUTCOMES[c.outcomeKey] ? 1 : 0;
-      if (ts >= today) { t[0]++; t[1] += r; } else if (ts >= from) { b[0]++; b[1] += r; }
-    });
+    var today = dayStart(0), from = Date.now() - 14 * 86400000;
+    // the 14-day baseline moves slowly: worked out again every 10 minutes; today's part after every call
+    var key = (uidOrNull || "") + "|" + today, bm = SPAMB[key];
+    if (!bm || Date.now() - bm.at > 10 * 60000) { bm = SPAMB[key] = { at: Date.now(), b: spamCount(uidOrNull, callsBetween(from, today), 0) }; }
+    var t = logMemo("spam", key, function () { var a = []; todayCallsFrom(state.callLog, todayFromIso(), function (c) { a.push(c); }); return spamCount(uidOrNull, a, today); }), b = bm.b;
     if (t[0] < 25 || b[0] < 100) return null;
     var tr = t[1] / t[0], br = b[1] / b[0];
     return br >= 0.08 && tr < br * 0.5 ? { today: Math.round(tr * 100), usual: Math.round(br * 100), calls: t[0] } : null;
   }
+  var SPAMB = {};
+  function spamCount(uidOrNull, calls, after) {   // [calls, reached] by this rep (or this phone), at or after `after`
+    var n = [0, 0];
+    calls.forEach(function (c) {
+      if (uidOrNull ? !(c.by && c.by.uid === uidOrNull) : !myCall(c)) return;
+      if (after && new Date(c.timestamp).getTime() < after) return;
+      n[0]++; if (CONTACT_OUTCOMES[c.outcomeKey]) n[1]++;
+    });
+    return n;
+  }
+
   function spamBannerHtml() {
     var sg = spamSignal(TEAM.on && TEAM.me ? TEAM.me.uid : null), cfg = pacingCfg(), st = dialStats(Date.now()), out = "";
     if (sg) out += '<button class="num-warn" id="spamWarnBtn"><b>Your number may be getting labeled \u201cSpam Likely.\u201d</b><span>Answer rate today is ' + sg.today + '% vs your usual ' + sg.usual + '%. Slow down and tap here for how to fix it.</span></button>';
@@ -22016,7 +22168,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (lead.stage !== stage) lead.stageLog = (lead.stageLog || []).concat([{ s: stage, at: Date.now() }]).slice(-12);
     lead.stage = stage;
   }
-  function leadMap() { var m = {}; state.leads.forEach(function (l) { m[l.id] = l; }); return m; }
+  var LMAP = { ref: null, len: -1, m: null };
+  function leadMap() {   // id -> lead, built once per change of the list (ids never change in place)
+    var ls = state.leads, n = ls.length; if (LMAP.ref === ls && LMAP.len === n && LMAP.m && (!n || (LMAP.m[ls[0].id] === ls[0] && LMAP.m[ls[n - 1].id] === ls[n - 1]))) return LMAP.m;
+    var m = {}; ls.forEach(function (l) { m[l.id] = l; }); LMAP = { ref: ls, len: ls.length, m: m }; return m;
+  }
   function featOpen(html) {
     closeMenuModal(); if (typeof closeAdminHub === "function") closeAdminHub();
     var m = document.getElementById("featModal"), b = document.getElementById("featModalBody");
@@ -23325,11 +23481,25 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   /* ----- contests and badges ----- */
   var CONTEST_METRICS = { reached: "Most conversations", calls: "Most calls", interested: "Most interested", handoffs: "Most appointments set" };
   function contestCfg() { return (TEAM.on ? (TEAM.infoCfg || {}).contest : state.contest) || null; }
+  // The calls between two times, found by halving the log (it's in time order) instead of reading all of it: a contest,
+  // a week or a month of a 50-rep floor is a slice of a log of 300,000+. Kept until the log changes.
+  var CB = { log: null, len: -1, key: "", out: null };
+  function callIso(c) { var ts = c.timestamp; return typeof ts === "string" && ts.length >= 20 && ts.charAt(10) === "T" ? ts : new Date(ts).toISOString(); }
+  function callsBetween(from, to) {
+    var log = state.callLog, key = from + "|" + to + "|" + (log.length ? log[log.length - 1].id : "");
+    if (CB.log === log && CB.len === log.length && CB.key === key) return CB.out;
+    var a = new Date(from).toISOString(), b = new Date(to).toISOString(), lo = 0, hi = log.length;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (callIso(log[mid]) < a) lo = mid + 1; else hi = mid; }
+    var out = [];
+    for (var i = Math.max(0, lo - 400); i < log.length; i++) { var ts = callIso(log[i]); if (ts >= a && ts < b) out.push(log[i]); }
+    CB = { log: log, len: log.length, key: key, out: out };
+    return out;
+  }
   function contestBoard(c) {
     var tally = {};
     if (c.metric === "handoffs") state.leads.forEach(function (l) { var h = l.handoff; if (h && h.from && h.at >= c.start && h.at < c.end) { var t = tally[h.from.uid] || (tally[h.from.uid] = { name: h.from.name, n: 0 }); t.n++; } });
-    else state.callLog.forEach(function (x) {
-      var ts = new Date(x.timestamp).getTime(); if (ts < c.start || ts >= c.end || !x.by) return;
+    else callsBetween(c.start, c.end).forEach(function (x) {
+      if (!x.by) return;
       if (c.metric === "reached" && !CONTACT_OUTCOMES[x.outcomeKey]) return; if (c.metric === "interested" && x.outcomeKey !== "interested") return;
       var t = tally[x.by.uid] || (tally[x.by.uid] = { name: x.by.name, n: 0 }); t.n++;
     });
@@ -23374,15 +23544,19 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var BADGES = [["first", "First call", "Made your first call"], ["first_int", "First yes", "First interested prospect"], ["c50", "50 in a day", "50 calls in one day"],
     ["c100", "100 club", "100 calls"], ["streak5", "5-day streak", "Calls 5 weekdays in a row"], ["long", "Deep talk", "A 10-minute conversation"], ["closer", "Closer", "A deal you own committed"]];
   function myBadges() {
-    var mine = state.callLog.filter(myCall), got = {}, perDay = {};
-    if (mine.length) got.first = 1;
-    if (mine.length >= 100) got.c100 = 1;
-    mine.forEach(function (c) { var d = localDateStr(new Date(c.timestamp)); perDay[d] = (perDay[d] || 0) + 1; if (c.outcomeKey === "interested") got.first_int = 1; if ((c.talk || 0) >= 600) got.long = 1; });
+    var got = Object.assign({}, logMemo("badges", localDateStr(new Date()), myBadgeCalls));
+    if (state.leads.some(function (l) { return l.stage === "Committed" && pipeScope(l) && (!TEAM.on || (l.owner && TEAM.me && l.owner.uid === TEAM.me.uid)); })) got.closer = 1;
+    return got;
+  }
+  function myBadgeCalls() {
+    var got = {}, perDay = {}, n = 0;
+    state.callLog.forEach(function (c) { if (!myCall(c)) return; n++; var d = localDateStr(new Date(c.timestamp)); perDay[d] = (perDay[d] || 0) + 1; if (c.outcomeKey === "interested") got.first_int = 1; if ((c.talk || 0) >= 600) got.long = 1; });
+    if (n) got.first = 1;
+    if (n >= 100) got.c100 = 1;
     if (Object.keys(perDay).some(function (d) { return perDay[d] >= 50; })) got.c50 = 1;
     var run = 0, d = new Date(); d.setHours(12, 0, 0, 0);
     for (var i = 0; i < 20 && run < 5; i++) { var wd = d.getDay(); if (wd !== 0 && wd !== 6) { if (perDay[localDateStr(d)]) run++; else if (i > 0) break; } d.setDate(d.getDate() - 1); }
     if (run >= 5) got.streak5 = 1;
-    if (state.leads.some(function (l) { return l.stage === "Committed" && pipeScope(l) && (!TEAM.on || (l.owner && TEAM.me && l.owner.uid === TEAM.me.uid)); })) got.closer = 1;
     return got;
   }
   function badgesHtml() {
@@ -23717,7 +23891,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
 
   /* ----- team Do Not Call list ----- */
-  function dncKey(phone) { var d = String(phone || "").replace(/\D/g, ""); if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1); return d.length === 10 ? "n" + d : ""; }
+  var DNCK = new Map();
+  function dncKey(phone) {
+    var p = String(phone || ""), k = DNCK.get(p); if (k !== undefined) return k;
+    var d = p.replace(/\D/g, ""); if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1); k = d.length === 10 ? "n" + d : "";
+    if (DNCK.size > 200000) DNCK.clear(); DNCK.set(p, k); return k;
+  }
   function dncNums() { return (TEAM.on ? TEAM.dnc : state.dncNums) || {}; }
   function isDnc(l) { return !!(l && (l.dnc || dncNums()[dncKey(l.phone)])); }
   function toggleLeadDnc(lead) {

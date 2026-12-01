@@ -109,8 +109,8 @@ const ev = (p, f, a) => p.evaluate(f, a);
     check(S.tag + ': once it\'s saved, the warning goes away by itself', rw && !rw.flags.some(f => /not saved/.test(f)) && /All saved/.test(rw.detail), rw);
     // a rep on an old version of the app: online, but their phone sends no report
     await rep.close();
-    await ev(boss, ([pre]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const k = Object.keys(fs).find(x => x.indexOf(pre + 'callDays/act_') === 0);
-      if (k && fs[k].live && fs[k].live.w1) delete fs[k].live.w1.h; fs[pre + 'members/w1'].lastSeen = Date.now(); localStorage.setItem('__mockfs', JSON.stringify(fs)); }, [S.pre]);
+    await ev(boss, ([pre]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).filter(x => x.indexOf(pre + 'callDays/act_') === 0).forEach(k => {   // the shared record and w1's own
+      if (fs[k].live && fs[k].live.w1) delete fs[k].live.w1.h; }); fs[pre + 'members/w1'].lastSeen = Date.now(); localStorage.setItem('__mockfs', JSON.stringify(fs)); }, [S.pre]);
     await boss.reload(); await boss.waitForTimeout(2800);
     await ev(boss, () => document.getElementById('adminBtn').click()); await boss.waitForTimeout(300);
     await ev(boss, () => document.getElementById('hubTrack').click()); await boss.waitForTimeout(500);

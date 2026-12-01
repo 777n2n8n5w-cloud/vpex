@@ -127,6 +127,11 @@ check('more than 3 reps: the first 3 and "+2 more"', /\(\+2 more\)/.test(L.saveM
   clock = Date.parse('2026-11-25T13:10:00Z'); await F.saveCheck();
   check('sent at 8 AM instead', to('tok-vince').length === 3 && /^William: 1 call didn't reach VPEX/.test(to('tok-vince')[2].webpush.notification.body), to('tok-vince').map(x => x.webpush.notification.body));
   check('it reads, and writes only its own note', Object.keys(store).filter(k => k.startsWith('pushMeta/')).length === 1);
+  // a rep's phone holding saves, reported in their own activity record (act_{date}_{uid}, what the app writes now)
+  clock = Date.parse('2026-11-25T16:10:00Z');
+  store['offices/acme/callDays/act_2026-11-25_aRep'] = { calls: {}, live: { aRep: { s: 'idle', at: clock - 120000, h: { w: 3, u: 0, b: '2027-03-20', at: clock - 120000 } } } };
+  await F.saveCheck();
+  check('a phone holding saves, from its own activity record: the office admin hears', to('tok-dana').length === 1 && /^Mia: 3 saves waiting on their phone/.test(to('tok-dana')[0].webpush.notification.body), to('tok-dana').map(x => x.webpush.notification.body));
   console.log('save_check: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
