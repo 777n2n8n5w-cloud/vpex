@@ -135,3 +135,25 @@ for d in days_docs("", "act_" + (datetime.datetime.utcnow() - datetime.timedelta
         if isinstance(h, dict) and isinstance(h.get("at"), (int, float)) and (u not in latest or h["at"] > latest[u]["at"]): latest[u] = h
 for u, h in latest.items(): print("  PHONE", code(u), "| waiting calls", h.get("w"), "| waiting changes", h.get("u"), "| app", h.get("b"), "| reported", et(h["at"]))
 if not latest: print("  PHONE no reports yet")
+
+# ---- field names saved with backticks (a write that escaped a name the web SDK doesn't need escaped): counts only ----
+def tick_report(parent, label):
+    bad_leads = 0; bad_live = 0; bad_notes = 0; leads = 0
+    for d in lst(parent, "leadChunks", []):
+        f = d.get("fields", {}).get("leads", {}).get("mapValue", {}).get("fields", {})
+        leads += len(f); bad_leads += sum(1 for k in f if k.startswith("`"))
+    for d in days_docs(parent, "act_2026-10-01"):
+        did = d["name"].split("/")[-1]
+        if not did.startswith("act_"): continue
+        fl = d.get("fields", {})
+        bad_live += sum(1 for k in fl.get("live", {}).get("mapValue", {}).get("fields", {}) if k.startswith("`"))
+        bad_notes += sum(1 for k in fl.get("notes", {}).get("mapValue", {}).get("fields", {}) if k.startswith("`"))
+    calls_bad = 0
+    for d in days_docs(parent, "2026-10-01"):
+        did = d["name"].split("/")[-1]
+        if not did[:1].isdigit(): continue
+        calls_bad += sum(1 for k in d.get("fields", {}).get("calls", {}).get("mapValue", {}).get("fields", {}) if k.startswith("`"))
+    print("  TICKS", label, "| leads", leads, "| lead keys with backticks", bad_leads, "| call keys", calls_bad, "| live keys", bad_live, "| note keys", bad_notes)
+for parent, label in scopes:
+    try: tick_report(parent, label)
+    except Exception as e: print("  TICKS", label, "error", str(e)[:100])
