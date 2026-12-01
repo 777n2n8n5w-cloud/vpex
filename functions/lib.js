@@ -356,8 +356,8 @@ function saveAudit(chunks, callDocs, acts, members, now) {
       var p = people[uid] || (people[uid] = { uid: uid, name: who(uid, o.name), missing: 0, holding: 0 }); p.missing++;
     });
   });
-  var latest = {};
-  (acts || []).forEach(function (a) { var lv = (a && a.live) || {}; Object.keys(lv).forEach(function (uid) { var h = lv[uid] && lv[uid].h; if (h && typeof h.at === "number" && (!latest[uid] || h.at > latest[uid].at)) latest[uid] = h; }); });
+  var latest = {};   // a key "`login`" is how the app saved a login starting with a digit before Dec 1: the same person
+  (acts || []).forEach(function (a) { var lv = (a && a.live) || {}; Object.keys(lv).forEach(function (k) { var uid = k.replace(/`/g, ""), h = lv[k] && lv[k].h; if (h && typeof h.at === "number" && (!latest[uid] || h.at > latest[uid].at)) latest[uid] = h; }); });
   Object.keys(latest).forEach(function (uid) {
     var h = latest[uid], n = (Number(h.w) || 0) + (Number(h.u) || 0);
     if (!n || now - h.at > SAVE_WINDOW || now - h.at < 0) return;   // a report from the last day saying work is waiting

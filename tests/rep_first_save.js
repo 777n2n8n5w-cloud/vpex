@@ -20,6 +20,9 @@ const LEADS = {}; for (let i = 1; i <= 12; i++) LEADS['L' + i] = { name: 'Lead N
 const SETUPS = [
   { tag: 'top-level team', pre: '', rep: { uid: 'w1', email: 'will@dovetail-f863c.firebaseapp.com' }, admin: { uid: 'v1', email: 'vince@dovetail-f863c.firebaseapp.com' } },
   { tag: 'office', pre: 'offices/acme/', rep: { uid: 'w1', email: 'will@acme.vpex.app' }, admin: { uid: 'v1', email: 'boss@acme.vpex.app' } },
+  // logins that start with a number (about 1 in 6 of real ones; Vincent's does): "on a call" and phone health were saved
+  // under the name in backticks (`2v1…`), which the app never read, until Dec 1
+  { tag: 'office, logins starting with a number', pre: 'offices/acme/', rep: { uid: '7w1', email: 'will@acme.vpex.app' }, admin: { uid: '2v1', email: 'boss@acme.vpex.app' } },
 ];
 const ev = (p, f, a) => p.evaluate(f, a);
 
@@ -27,18 +30,18 @@ const ev = (p, f, a) => p.evaluate(f, a);
   const br = await chromium.launch();
   const errs = [];
   for (const S of SETUPS) {
-    const db = {};
-    if (S.pre) db['offices/acme'] = { name: 'Acme Insurance', industry: 'insurance', plan: 'trial', trialEnds: T0 + 5 * 864e5, ownerUid: 'v1', createdAt: T0 - 864e5, invite: 'abc123xyz', locked: false };
-    db[S.pre + 'members/v1'] = { username: 'vince', name: 'Vince Admin', role: 'admin', active: true, lastSeen: T0 };
-    db[S.pre + 'members/w1'] = { username: 'will', name: 'Will Rep', role: 'rep', active: true, lastSeen: T0 };
-    db[S.pre + 'leadChunks/_team'] = { roster: [{ uid: 'v1', name: 'Vince Admin', role: 'admin', active: true }, { uid: 'w1', name: 'Will Rep', role: 'rep', active: true }] };
+    const db = {}, W = S.rep.uid, V = S.admin.uid;
+    if (S.pre) db['offices/acme'] = { name: 'Acme Insurance', industry: 'insurance', plan: 'trial', trialEnds: T0 + 5 * 864e5, ownerUid: V, createdAt: T0 - 864e5, invite: 'abc123xyz', locked: false };
+    db[S.pre + 'members/' + V] = { username: 'vince', name: 'Vince Admin', role: 'admin', active: true, lastSeen: T0 };
+    db[S.pre + 'members/' + W] = { username: 'will', name: 'Will Rep', role: 'rep', active: true, lastSeen: T0 };
+    db[S.pre + 'leadChunks/_team'] = { roster: [{ uid: V, name: 'Vince Admin', role: 'admin', active: true }, { uid: W, name: 'Will Rep', role: 'rep', active: true }] };
     db[S.pre + 'leadChunks/c001'] = { leads: JSON.parse(JSON.stringify(LEADS)) };
     const ctx = await br.newContext({ timezoneId: 'America/New_York' });
     await ctx.clock.install({ time: T0 });
     const boot = await ctx.newPage(); await boot.route(/gstatic\.com\/firebasejs|fonts\.googleapis|cloudfunctions/, r => r.abort());
     await boot.goto(BASE + '#mockbench'); await boot.waitForTimeout(300);
     await ev(boot, ([db, S]) => { localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
-      const a = {}; a[S.rep.email] = { uid: 'w1', pw: 'testpass1' }; a[S.admin.email] = { uid: 'v1', pw: 'testpass1' }; localStorage.setItem('__mockauth', JSON.stringify(a));
+      const a = {}; a[S.rep.email] = { uid: S.rep.uid, pw: 'testpass1' }; a[S.admin.email] = { uid: S.admin.uid, pw: 'testpass1' }; localStorage.setItem('__mockauth', JSON.stringify(a));
       if (S.pre) localStorage.setItem('vpex_office', 'acme'); }, [db, S]);
     await boot.close();
     const open = async (who, w, tag) => { const p = await ctx.newPage(); await p.setViewportSize({ width: w, height: w < 500 ? 844 : 900 });
@@ -47,34 +50,37 @@ const ev = (p, f, a) => p.evaluate(f, a);
       await p.addInitScript(([who]) => { sessionStorage.setItem('__mocksess', JSON.stringify(who));
         window.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (a) e.preventDefault(); }, true); }, [who]);
       await p.goto(BASE + (S.pre ? '?o=acme' : '')); await p.waitForTimeout(2800); return p; };
-    const server = p => ev(p, pre => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const k = Object.keys(fs);
-      const callDocs = k.filter(x => x.indexOf(pre + 'callDays/') === 0 && /_w1_\d\d$/.test(x));
+    const server = p => ev(p, ([pre, W]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const k = Object.keys(fs);
+      const callDocs = k.filter(x => x.indexOf(pre + 'callDays/') === 0 && x.endsWith('_' + W + '_' + x.slice(-2)) && /_\d\d$/.test(x));
       const calls = callDocs.reduce((a, x) => a.concat(Object.values(fs[x].calls || {})), []);
       const act = k.filter(x => x.indexOf(pre + 'callDays/act_') === 0).map(x => fs[x]);
-      const own = fs[pre + 'leadChunks/r_w1'] || null;
-      return { calls: calls.map(c => c.outcomeKey + '@' + (c.by && c.by.uid)), docs: callDocs.length, live: act.some(a => a.live && a.live.w1),
-        ownLeads: own ? Object.values(own.leads || {}).map(l => l.name) : null, prefs: own && own.prefs ? own.prefs.manualDial : undefined }; }, S.pre);
+      const own = fs[pre + 'leadChunks/r_' + W] || null;
+      return { calls: calls.map(c => (c.by && c.by.uid) === W ? c.outcomeKey + '@rep' : c.outcomeKey + '@' + (c.by && c.by.uid)), docs: callDocs.length, live: act.some(a => a.live && a.live[W]),
+        tick: act.some(a => Object.keys(a.live || {}).concat(Object.keys(a.notes || {})).some(x => x.indexOf('`') >= 0)),
+        ownLeads: own ? Object.values(own.leads || {}).map(l => l.name) : null, prefs: own && own.prefs ? own.prefs.manualDial : undefined }; }, [S.pre, W]);
 
     const rep = await open(S.rep, 390, S.tag + ' rep'), boss = await open(S.admin, 1366, S.tag + ' admin');
     await ev(boss, () => document.getElementById('adminBtn').click()); await boss.waitForTimeout(300);
     await ev(boss, () => document.getElementById('hubTrack').click()); await boss.waitForTimeout(400);
     // the first call of the day
     await ev(rep, () => document.getElementById('callBtn').click()); await rep.waitForTimeout(1500);
-    const onCall = await ev(boss, () => { const r = document.querySelector('#rtBody [data-rt-uid="w1"]'); return r ? r.className : ''; });
+    const rowOf = W => '#rtBody [data-rt-uid="' + W + '"]';
+    const onCall = await ev(boss, sel => { const r = document.querySelector(sel); return r ? r.className : ''; }, rowOf(W));
     check(S.tag + ': the admin sees the rep on a call (the day\'s first "on a call" record is the rep\'s)', /st-call/.test(onCall), { onCall, srv: await server(rep) });
     await ev(rep, () => document.querySelector('.out-btn[data-outcome="noanswer"]').click()); await rep.waitForTimeout(1500);
     let s = await server(rep);
-    check(S.tag + ': the rep\'s first call is in the database, under the rep', JSON.stringify(s.calls) === '["noanswer@w1"]', s);
-    const n = await ev(boss, () => { const b = document.querySelector('#rtBody [data-rt-uid="w1"] [data-rt-calls]'); return b ? +b.textContent : -1; });
+    check(S.tag + ': the rep\'s first call is in the database, under the rep', JSON.stringify(s.calls) === '["noanswer@rep"]', s);
+    const n = await ev(boss, sel => { const b = document.querySelector(sel + ' [data-rt-calls]'); return b ? +b.textContent : -1; }, rowOf(W));
     check(S.tag + ': the admin\'s Live rep tracker counts it', n === 1, n);
-    const left = await ev(rep, () => { const k = Object.keys(localStorage).find(k => /^(vpex|dovetail)_team_w1/.test(k)); const st = k ? JSON.parse(localStorage.getItem(k)) : {}; return (st.pendingCalls || []).length; });
+    const left = await ev(rep, W => { const k = Object.keys(localStorage).find(k => k.indexOf('_team_' + W) >= 0 && /^(vpex|dovetail)_team_/.test(k)); const st = k ? JSON.parse(localStorage.getItem(k)) : {}; return (st.pendingCalls || []).length; }, W);
     check(S.tag + ': nothing left waiting on the rep\'s phone', left === 0, left);
     // a second call in the same hour joins the same record
     await rep.clock.fastForward(30000); await rep.waitForTimeout(200);
     await ev(rep, () => document.getElementById('callBtn').click()); await rep.waitForTimeout(400);
     await ev(rep, () => document.querySelector('.out-btn[data-outcome="voicemail"]').click()); await rep.waitForTimeout(1500);
     s = await server(rep);
-    check(S.tag + ': a second call that hour is added to the same record', s.calls.length === 2 && s.calls.includes('voicemail@w1') && s.docs === 1, s);
+    check(S.tag + ': a second call that hour is added to the same record', s.calls.length === 2 && s.calls.includes('voicemail@rep') && s.docs === 1, s);
+    check(S.tag + ': "on a call" and phone health are saved under the rep\'s login, never `quoted`', s.live && !s.tick, s);
     // Manual dial: a new number, saved as a lead (the rep's own record is made), and the setting is saved with the login
     await rep.clock.fastForward(30000); await rep.waitForTimeout(200);
     await ev(rep, () => document.getElementById('mdToggle').click()); await rep.waitForTimeout(300);
@@ -89,14 +95,14 @@ const ev = (p, f, a) => p.evaluate(f, a);
     check(S.tag + ': the rep\'s settings are saved with their login (Manual dial on)', s.prefs === true, s);
     // what the admin sees about the rep's phone
     await boss.waitForTimeout(3500);
-    const row = () => ev(boss, () => { let r = document.querySelector('#rtBody [data-rt-uid="w1"]'); if (!r) return null; const t = r.querySelector('[data-rt-toggle]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
-      r = document.querySelector('#rtBody [data-rt-uid="w1"]');   // the row is drawn again when it opens
-      return { flags: [...r.querySelectorAll('.rt-flag')].map(f => f.textContent), detail: (r.querySelector('.rt-detail') || {}).innerText || '' }; });
+    const row = () => ev(boss, sel => { let r = document.querySelector(sel); if (!r) return null; const t = r.querySelector('[data-rt-toggle]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click();
+      r = document.querySelector(sel);   // the row is drawn again when it opens
+      return { flags: [...r.querySelectorAll('.rt-flag')].map(f => f.textContent), detail: (r.querySelector('.rt-detail') || {}).innerText || '', cls: r.className }; }, rowOf(W));
     await boss.waitForTimeout(200);
     let rw = await row();
     check(S.tag + ': the admin sees the rep\'s phone is saving and on the current app', rw && /All saved/.test(rw.detail) && /app 20\d\d-\d\d-\d\d/.test(rw.detail) && !rw.flags.some(f => /not saved|app/i.test(f)), rw);
     // the server refuses the rep's calls (what happened Nov 15-24): the admin is told
-    await ev(rep, () => { window.__mockDeny = 'callDays/\\d{4}-\\d\\d-\\d\\d_w1_'; });
+    await ev(rep, W => { window.__mockDeny = 'callDays/\\d{4}-\\d\\d-\\d\\d_' + W + '_'; }, W);
     await rep.clock.fastForward(30000); await rep.waitForTimeout(200);
     await ev(rep, () => { const b = document.querySelector('#viewTabs [data-view="dial"]'); b && b.click(); }); await rep.waitForTimeout(300);
     await ev(rep, () => { const t = document.getElementById('mdToggle'); if (t && t.getAttribute('aria-checked') === 'true') t.click(); }); await rep.waitForTimeout(300);
@@ -109,13 +115,22 @@ const ev = (p, f, a) => p.evaluate(f, a);
     check(S.tag + ': once it\'s saved, the warning goes away by itself', rw && !rw.flags.some(f => /not saved/.test(f)) && /All saved/.test(rw.detail), rw);
     // a rep on an old version of the app: online, but their phone sends no report
     await rep.close();
-    await ev(boss, ([pre]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).filter(x => x.indexOf(pre + 'callDays/act_') === 0).forEach(k => {   // the shared record and w1's own
-      if (fs[k].live && fs[k].live.w1) delete fs[k].live.w1.h; }); fs[pre + 'members/w1'].lastSeen = Date.now(); localStorage.setItem('__mockfs', JSON.stringify(fs)); }, [S.pre]);
+    await ev(boss, ([pre, W]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).filter(x => x.indexOf(pre + 'callDays/act_') === 0).forEach(k => {   // the shared record and the rep's own
+      if (fs[k].live && fs[k].live[W]) delete fs[k].live[W].h; }); fs[pre + 'members/' + W].lastSeen = Date.now(); localStorage.setItem('__mockfs', JSON.stringify(fs)); }, [S.pre, W]);
     await boss.reload(); await boss.waitForTimeout(2800);
     await ev(boss, () => document.getElementById('adminBtn').click()); await boss.waitForTimeout(300);
     await ev(boss, () => document.getElementById('hubTrack').click()); await boss.waitForTimeout(500);
     rw = await row();
     check(S.tag + ': an online rep whose phone runs an old app is flagged "Needs the app update"', rw && rw.flags.some(f => /Needs the app update/.test(f)), rw);
+    // what phones saved before Dec 1: a login starting with a digit, its updates under "`login`" — read as that person
+    await ev(boss, ([pre, W]) => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const k = Object.keys(fs).filter(x => x.indexOf(pre + 'callDays/act_') === 0).sort().pop();
+      fs[k].live = fs[k].live || {}; fs[k].live['`' + W + '`'] = { s: 'call', lead: 'old', name: 'Quoted Lead', at: Date.now() + 1000, dev: 'x', by: 'Old phone' }; localStorage.setItem('__mockfs', JSON.stringify(fs)); }, [S.pre, W]);
+    await boss.reload(); await boss.waitForTimeout(2800);
+    await ev(boss, () => document.getElementById('adminBtn').click()); await boss.waitForTimeout(300);
+    await ev(boss, () => document.getElementById('hubTrack').click()); await boss.waitForTimeout(500);
+    const rows = await ev(boss, () => document.querySelectorAll('#rtBody [data-rt-uid]').length);
+    rw = await row();
+    check(S.tag + ': a line saved under "`login`" shows on the rep\'s own row, not a second one', rw && /st-call/.test(rw.cls) && rows === 1, { rw, rows });
     await ctx.close();
   }
   check('no page errors', !errs.length, errs);

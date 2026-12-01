@@ -35,6 +35,10 @@ r = L.saveAudit(chunks, calls, acts, members, NOW);
 check('Lance\'s phone holding 3 calls and 1 change is reported (latest report wins)', r.holding.length === 1 && r.holding[0].uid === 'uLance' && r.holding[0].calls === 3 && r.holding[0].changes === 1, r.holding);
 check('a phone reporting all saved isn\'t; a removed rep isn\'t', !r.holding.some(x => x.uid === 'uWill' || x.uid === 'uGone'));
 check('Lance is listed with 4 saves waiting', r.people[0].name === 'Lance Sbarra' && r.people[0].holding === 4, r.people);
+// a login starting with a digit, its phone report saved under "`login`" by the app before Dec 1: still that person
+const m7 = Object.assign({}, members, { '7uMia': { name: 'Mia Lopez', active: true } });
+const r7 = L.saveAudit([{ leads: {} }], [], [{ live: { '7uMia': { s: 'idle', at: NOW - 3600000 }, '`7uMia`': { h: { w: 2, u: 0, at: NOW - 60000 } } } }], m7, NOW);
+check('a phone report saved under "`login`" counts for that login', r7.holding.length === 1 && r7.holding[0].uid === '7uMia' && r7.people[0].name === 'Mia Lopez' && r7.people[0].holding === 2, r7);
 // dates read
 check('call records read for the window (UTC dates)', JSON.stringify(L.saveDates(NOW)) === JSON.stringify(['2026-11-23', '2026-11-24']), L.saveDates(NOW));
 

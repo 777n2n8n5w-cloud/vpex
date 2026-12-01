@@ -11466,7 +11466,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       function clone(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
       var DEL = { __del: true };
       function err(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
-      function split(p) { var out = [], cur = "", q = false; for (var i = 0; i < p.length; i++) { var ch = p[i]; if (ch === "`") { q = !q; continue; } if (ch === "." && !q) { out.push(cur); cur = ""; continue; } cur += ch; } out.push(cur); return out; }
+      function split(p) { return String(p).split("."); }   // like the real web SDK: a dotted string path, no quoting (backticks are kept as part of the name)
       function isInc(v) { return !!(v && typeof v === "object" && v.__inc !== undefined); }
       function setIn(o, path, v) { var ps = split(path); for (var i = 0; i < ps.length - 1; i++) { if (typeof o[ps[i]] !== "object" || o[ps[i]] === null) o[ps[i]] = {}; o = o[ps[i]]; } var last = ps[ps.length - 1]; if (v === DEL) delete o[last]; else if (isInc(v)) o[last] = (typeof o[last] === "number" ? o[last] : 0) + v.__inc; else o[last] = clone(v); }
       function merge(t, s) { Object.keys(s).forEach(function (k) { var v = s[k]; if (v === DEL) { delete t[k]; return; } if (isInc(v)) { t[k] = (typeof t[k] === "number" ? t[k] : 0) + v.__inc; return; } if (v && typeof v === "object" && !Array.isArray(v) && t[k] && typeof t[k] === "object" && !Array.isArray(t[k])) merge(t[k], v); else t[k] = clone(v); }); }
@@ -18776,7 +18776,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return "{" + Object.keys(v).filter(function (k) { return v[k] !== undefined; }).sort()
       .map(function (k) { return JSON.stringify(k) + ":" + stableJson(v[k]); }).join(",") + "}";
   }
-  function fp(id) { return /^[A-Za-z_][A-Za-z0-9_]*$/.test(id) ? id : "`" + String(id).replace(/`/g, "") + "`"; }
+  // A name inside a dotted update path ("live.<uid>.h"). The web SDK reads the path as plain text split on dots: it does not
+  // unquote `backticks` (they were saved as part of the name), so ids go in as they are. Logins, lead and call ids have no dots.
+  function fp(id) { return String(id); }
   function chunkRef(ck) { return tcol("leadChunks").doc(ck); }
   function dayKey(d) { return d.toISOString().slice(0, 10); }
   function groupByLead(arr) {
@@ -19825,14 +19827,27 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var sm = document.getElementById("scoreModal"); if (sm && sm.classList.contains("show")) renderScoreboard();
     }, teamListenError);
   }
+  function actStamp(p) { return Math.max((p && p.at) || 0, (p && p.h && p.h.at) || 0); }
+  // Before Dec 1, a login starting with a digit had its updates saved under "`login`" (backticks and all). Read both as one.
+  function actUnquote(m, live) {
+    var out = {}, quoted = [];
+    Object.keys(m || {}).forEach(function (k) { if (k.charAt(0) === "`") quoted.push(k); else out[k] = m[k]; });
+    quoted.forEach(function (k) {
+      var n = k.replace(/`/g, ""), q = m[k], p = out[n];
+      if (live && q && p && q.at == null) q = Object.assign({}, p, q);   // only the phone-health part was updated
+      if (!p || actStamp(q) >= actStamp(p)) out[n] = q;
+    });
+    return out;
+  }
   function actMerge(day) {   // day = "act_YYYY-MM-DD": the shared record, then each person's own (the newer line wins)
-    var live = {}, notes = {}, stamp = function (p) { return Math.max((p && p.at) || 0, (p && p.h && p.h.at) || 0); };
+    var live = {}, notes = {}, stamp = actStamp;
     var ids = Object.keys(TEAM.actDocs).filter(function (id) { return id === day || id.indexOf(day + "_") === 0; }).sort();
     ids.forEach(function (id) {
       var d = TEAM.actDocs[id] || {};
       if (id === day) TEAM.actLegacy[day] = d;
-      Object.keys(d.live || {}).forEach(function (uid) { var p = d.live[uid]; if (!live[uid] || stamp(p) >= stamp(live[uid])) live[uid] = p; });
-      Object.keys(d.notes || {}).forEach(function (k) { notes[k] = d.notes[k]; });
+      var dl = actUnquote(d.live, true), dn = actUnquote(d.notes);
+      Object.keys(dl).forEach(function (uid) { var p = dl[uid]; if (!live[uid] || stamp(p) >= stamp(live[uid])) live[uid] = p; });
+      Object.keys(dn).forEach(function (k) { notes[k] = dn[k]; });
     });
     if (!ids.length) { delete TEAM.acts[day]; return; }
     TEAM.acts[day] = { live: live, notes: notes };
