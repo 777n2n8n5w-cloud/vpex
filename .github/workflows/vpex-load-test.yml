@@ -29,4 +29,6 @@ jobs:
           REPS: ${{ github.event.inputs.reps || '50' }}
           CALLS: ${{ github.event.inputs.calls || '300' }}
           NODE_PATH: ${{ github.workspace }}/tools/load/node_modules
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
+          FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
         run: npx --yes firebase-tools@13.29.1 emulators:exec --only firestore,auth --project demo-vpex "node tools/load/run.js"

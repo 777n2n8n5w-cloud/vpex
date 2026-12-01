@@ -23,6 +23,7 @@ const check = (n, ok, info) => { if (ok) { pass++; console.log('ok   ' + n); } e
 const stats = { calls: 0, claimLost: 0, denied: 0, errors: {}, writeMs: [], startedAt: 0 };
 const err = (e, what) => { const c = (e && e.code) || String(e).slice(0, 60); stats.errors[what + ':' + c] = (stats.errors[what + ':' + c] || 0) + 1; if (/permission/.test(c)) stats.denied++; };
 
+if (!process.env.FIRESTORE_EMULATOR_HOST) process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';   // never the live database
 admin.initializeApp({ projectId: PROJECT });
 const A = admin.firestore();
 
@@ -51,8 +52,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const users = [];
   for (let i = 0; i <= REPS; i++) {
     const email = (i ? 'rep' + i : 'boss') + '@' + OFFICE + '.vpex.app';
-    const u = await admin.auth().createUser({ email, password: 'loadtest-pass', displayName: i ? 'Rep ' + i : 'Boss' });
-    users.push({ i, uid: u.uid, email, name: i ? 'Rep ' + i + ' Load' : 'Boss Load', role: i ? 'rep' : 'admin' });
+    const r = await fetch(AUTH + '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'loadtest-pass', returnSecureToken: true }) });
+    const u = await r.json(); if (!u.localId) throw new Error('auth emulator: ' + JSON.stringify(u).slice(0, 200));
+    users.push({ i, uid: u.localId, email, name: i ? 'Rep ' + i + ' Load' : 'Boss Load', role: i ? 'rep' : 'admin' });
   }
   const bossU = users[0], reps = users.slice(1);
   await A.doc('offices/' + OFFICE).set({ name: 'Load Test', industry: 'insurance', ownerUid: bossU.uid, plan: 'comp', locked: false, invite: 'loadtest01' });
