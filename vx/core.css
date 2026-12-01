@@ -47,10 +47,11 @@ html[data-motion="on"][data-flash] #vxAtmo::after { animation: vxFlare 1.3s ease
 html.vx-idle #vxAtmo::before, html.vx-idle #vxAtmo::after, html.vx-idle #fxLayer::before, html.vx-idle #fxLayer::after { animation-play-state: paused !important; }
 
 /* ---------- Material: cards ---------- */
-:root[data-theme]:not([data-theme^="flow"]) :is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item) {
+:root[data-theme]:not([data-theme^="flow"]) :is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item, .cal-month, .cal-day-view, .cal-item) {
   background: var(--vx-card-light) padding-box, var(--vx-card-orn), var(--vx-art-layer, linear-gradient(transparent, transparent)), var(--card-tex, linear-gradient(transparent, transparent)) padding-box, var(--card-bg, linear-gradient(var(--surface), var(--surface))) padding-box, var(--card-frame, linear-gradient(var(--border), var(--border))) border-box !important; }
+:root[data-theme]:not([data-theme^="flow"]) :is(.cal-month, .cal-day-view) { border-color: transparent; }
 :root:not([data-theme]) :is(#mainArea .card, .deal-bar-card), :root[data-theme^="flow"] :is(#mainArea .card, .deal-bar-card) { background: var(--vx-card-light), var(--vx-card-orn), var(--vx-art-layer, linear-gradient(transparent, transparent)), var(--surface); }
-:is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item) { --vx-card-light: radial-gradient(140% 70% at var(--vx-lx) -12%, var(--vx-spec), transparent 62%), radial-gradient(90% 46% at 50% 118%, var(--vx-bounce), transparent 70%); --vx-card-orn: linear-gradient(transparent, transparent); }
+:is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item, .cal-month, .cal-day-view, .cal-item) { --vx-card-light: radial-gradient(140% 70% at var(--vx-lx) -12%, var(--vx-spec), transparent 62%), radial-gradient(90% 46% at 50% 118%, var(--vx-bounce), transparent 70%); --vx-card-orn: linear-gradient(transparent, transparent); }
 #mainArea .card { transition: box-shadow .35s ease, transform .35s ease, --vx-lx .5s ease; }
 @property --vx-lx { syntax: "<percentage>"; inherits: true; initial-value: 28%; }
 /* Card details (set per theme): a hairline inner frame, a stitched seam, or corner brackets. */

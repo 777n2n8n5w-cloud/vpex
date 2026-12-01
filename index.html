@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-26">
+<meta name="vpex-build" content="2027-03-27">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6394,6 +6394,15 @@ window.VPEX_SIG = [
   .cal-call, .cal-ic { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
   .cal-call { background: var(--accent-fill, var(--accent)); color: var(--accent-text); border-color: transparent; } .cal-call svg, .cal-ic svg { width: 16px; height: 16px; }
   .cal-empty { margin-top: 14px; padding: 18px 12px; text-align: center; color: var(--text-dim); font-size: 14px; border: 1px dashed var(--border); border-radius: 12px; }
+  .cal-prog { height: 6px; margin-top: 8px; border-radius: 99px; background: color-mix(in srgb, var(--interested) 14%, transparent); overflow: hidden; max-width: 320px; }
+  .cal-prog i { display: block; height: 100%; border-radius: inherit; background: var(--interested); transition: width .5s ease; }
+  .cal-prog-t { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+  .cal-now { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--notinterested); font-size: 12px; font-weight: 700; }
+  .cal-now::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+  .cal-now::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: currentColor; }
+  .cal-now span { order: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cal-item.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+  .cal-next { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--accent-fill, var(--accent)); color: var(--accent-text); white-space: nowrap; }
   .cal-done-t { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 12px; font-weight: 700; color: var(--interested); cursor: pointer; }
   @media (max-width: 420px) {
     .cal-item { grid-template-columns: auto minmax(0, 1fr); padding-left: 6px; }
@@ -9899,10 +9908,11 @@ html[data-motion="on"][data-flash] #vxAtmo::after { animation: vxFlare 1.3s ease
 html.vx-idle #vxAtmo::before, html.vx-idle #vxAtmo::after, html.vx-idle #fxLayer::before, html.vx-idle #fxLayer::after { animation-play-state: paused !important; }
 
 /* ---------- Material: cards ---------- */
-:root[data-theme]:not([data-theme^="flow"]) :is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item) {
+:root[data-theme]:not([data-theme^="flow"]) :is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item, .cal-month, .cal-day-view, .cal-item) {
   background: var(--vx-card-light) padding-box, var(--vx-card-orn), var(--vx-art-layer, linear-gradient(transparent, transparent)), var(--card-tex, linear-gradient(transparent, transparent)) padding-box, var(--card-bg, linear-gradient(var(--surface), var(--surface))) padding-box, var(--card-frame, linear-gradient(var(--border), var(--border))) border-box !important; }
+:root[data-theme]:not([data-theme^="flow"]) :is(.cal-month, .cal-day-view) { border-color: transparent; }
 :root:not([data-theme]) :is(#mainArea .card, .deal-bar-card), :root[data-theme^="flow"] :is(#mainArea .card, .deal-bar-card) { background: var(--vx-card-light), var(--vx-card-orn), var(--vx-art-layer, linear-gradient(transparent, transparent)), var(--surface); }
-:is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item) { --vx-card-light: radial-gradient(140% 70% at var(--vx-lx) -12%, var(--vx-spec), transparent 62%), radial-gradient(90% 46% at 50% 118%, var(--vx-bounce), transparent 70%); --vx-card-orn: linear-gradient(transparent, transparent); }
+:is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item, .cal-month, .cal-day-view, .cal-item) { --vx-card-light: radial-gradient(140% 70% at var(--vx-lx) -12%, var(--vx-spec), transparent 62%), radial-gradient(90% 46% at 50% 118%, var(--vx-bounce), transparent 70%); --vx-card-orn: linear-gradient(transparent, transparent); }
 #mainArea .card { transition: box-shadow .35s ease, transform .35s ease, --vx-lx .5s ease; }
 @property --vx-lx { syntax: "<percentage>"; inherits: true; initial-value: 28%; }
 /* Card details (set per theme): a hairline inner frame, a stitched seam, or corner brackets. */
@@ -13264,7 +13274,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     }
     if (FU.kind !== "callback" && FU.kind !== "move" && FU.stage && FU.stage !== lead.stage) setStage(lead, FU.stage);
     FU.taskId = t.id; FU.saved = FU.at;
-    if (FU.kind === "interested") apptMark(lead, FU);
+    if (FU.kind === "interested") { apptMark(lead, FU); t.appt = true; }   // it shows as an appointment on Tasks and the Calendar
     supersedeOthers(lead.id, t.id);
     saveState();
     return true;
@@ -16884,9 +16894,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (done.length) parts.push(done.length + " done");
     var calls = k <= today ? calCalls(k) : 0;
     if (calls) parts.push(calls + " call" + (calls === 1 ? "" : "s") + " made");
-    var rel = head === "Today" || head === "Tomorrow" || head === "Yesterday";
+    var rel = head === "Today" || head === "Tomorrow" || head === "Yesterday", isToday = k === today, tot = nt + done.length;
     var html = '<section class="cal-day-view" aria-label="' + escapeHtml(full) + '"><div class="cal-day-head"><div><h3>' + escapeHtml(rel ? head : full) + '</h3>' +
-      '<p>' + escapeHtml((rel ? full + " \u00b7 " : "") + (parts.length ? parts.join(" \u00b7 ") : "Nothing scheduled")) + '</p></div>' +
+      '<p>' + escapeHtml((rel ? full + " \u00b7 " : "") + (parts.length ? parts.join(" \u00b7 ") : "Nothing scheduled")) + '</p>' +
+      // today: how much of the day's plan is done
+      (isToday && tot ? '<div class="cal-prog" role="progressbar" aria-label="Today’s follow-ups done" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + done.length + '"><i style="width:' + Math.round(done.length / tot * 100) + '%"></i></div><span class="cal-prog-t">' + done.length + ' of ' + tot + ' done</span>' : '') + '</div>' +
       '<button type="button" class="btn-primary cal-add" data-cal-add="' + k + '">+ Add</button></div>';
     html += calHolNote(k, open);
     // still open from earlier days (on today only): where the day really starts
@@ -16895,12 +16907,21 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       html += '<div class="cal-group late"><h4>Still open from earlier <span>' + late.length + '</span></h4>' + late.slice(0, lim).map(function (t) { return calRowHtml({ kind: "task", t: t, lead: t.leadId ? m[t.leadId] : null, at: t.dueAt || 0 }, now, true); }).join("") +
         (late.length > lim ? '<button type="button" class="tk-more" data-cal-late="1">Show all ' + late.length + '</button>' : '') + '</div>';
     }
+    // today: a "Now" line between what's behind you and what's next, and the next thing marked with how long until it
+    var nowMark = isToday ? '<div class="cal-now" role="separator" aria-label="Now, ' + escapeHtml(fmtFor(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(now))) + '"><span>Now · ' + escapeHtml(fmtFor(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(now))) + '</span></div>' : '';
+    var nextIt = isToday ? open.filter(function (it) { return it.at && it.at >= now - 10 * 60000; })[0] : null, nowPut = !isToday;
+    var row = function (it) {
+      var pre = '';
+      if (!nowPut && it.at && it.at >= now - 10 * 60000) { pre = nowMark; nowPut = true; }
+      return pre + calRowHtml(it, now, false, it === nextIt);
+    };
     if (open.length) {
       var groups = [["Anytime", function (it) { return !it.at; }], ["Morning", function (it) { return it.at && new Date(it.at).getHours() < 12; }], ["Afternoon", function (it) { var h = it.at && new Date(it.at).getHours(); return it.at && h >= 12 && h < 17; }], ["Evening", function (it) { return it.at && new Date(it.at).getHours() >= 17; }]];
       groups.forEach(function (g) {
         var items = open.filter(g[1]); if (!items.length) return;
-        html += '<div class="cal-group"><h4>' + g[0] + ' <span>' + items.length + '</span></h4>' + items.map(function (it) { return calRowHtml(it, now); }).join("") + '</div>';
+        html += '<div class="cal-group"><h4>' + g[0] + ' <span>' + items.length + '</span></h4>' + items.map(row).join("") + '</div>';
       });
+      if (!nowPut && open.some(function (it) { return it.at; })) html += nowMark;   // everything timed today is behind you
     } else if (!(k === today && ix.late.length)) {
       html += '<div class="cal-empty">' + (k < today ? 'Nothing was scheduled for this day.' : 'A free day so far. Tap <b>+ Add</b> to plan a follow-up for it.') + '</div>';
     }
@@ -16910,21 +16931,22 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     }
     return html + '</section>';
   }
-  function calRowHtml(it, now, showDay) {
+  function calNextHtml(at, now) { var m = Math.round((at - now) / 60000); return '<span class="cal-next">' + (m <= 1 ? "Now" : m < 60 ? "In " + m + " min" : "In " + Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "")) + '</span>'; }
+  function calRowHtml(it, now, showDay, next) {
     var lead = it.lead, tm = it.at ? fmtFor(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(it.at)) : "Anytime";
     if (it.kind === "appt") {
       var hd = it.hd, past = it.at < now - 3600000;
-      return '<div class="cal-item appt' + (past ? ' past' : '') + '"><time class="cal-time">' + escapeHtml(tm) + '</time><span class="cal-mark" aria-hidden="true">📅</span><div class="cal-body">' +
-        '<div class="cal-l1">' + (lead ? '<button type="button" class="linkish cal-name" data-open-lead="' + lead.id + '">' + escapeHtml(lead.name) + '</button>' : '<b>Appointment</b>') + '<span class="qi-status interested">Appointment</span></div>' +
+      return '<div class="cal-item appt' + (past ? ' past' : '') + (next ? ' next' : '') + '"><time class="cal-time">' + escapeHtml(tm) + '</time><span class="cal-mark" aria-hidden="true">📅</span><div class="cal-body">' +
+        '<div class="cal-l1">' + (lead ? '<button type="button" class="linkish cal-name" data-open-lead="' + lead.id + '">' + escapeHtml(lead.name) + '</button>' : '<b>Appointment</b>') + '<span class="qi-status interested">Appointment</span>' + (next ? calNextHtml(it.at, now) : '') + '</div>' +
         '<div class="cal-l2">' + escapeHtml((hd.to && hd.to.name ? "With " + hd.to.name : "Appointment") + (hd.from && hd.from.name && TEAM.on ? " · set by " + firstName(hd.from.name) : "") + (hd.note ? " · " + hd.note : "")) + calWarnHtml(past ? "" : calHolBan(lead, it.at, "")) + '</div></div>' +
         '<div class="cal-acts">' + (lead ? callLinkHtml(lead, "tasks", null, "cal-call", callIconSvg()) : '') + '</div></div>';
     }
     var t = it.t, k = taskKind(t, lead), over = !t.done && taskDueTs(t) < now - 3600000, their = lead && t.dueAt ? theirTime(t.dueAt, lead) : "";
-    var chip = t.pinned ? '<span class="qi-status interested">Booked</span>' : k === "int" ? '<span class="qi-status interested">Interested</span>' : k === "cb" ? '<span class="qi-status callback">Callback</span>' : k === "retry" ? '<span class="qi-status noanswer">Retry</span>' : '';
+    var chip = t.appt ? '<span class="qi-status interested">Appointment</span>' : t.pinned ? '<span class="qi-status interested">Booked</span>' : k === "int" ? '<span class="qi-status interested">Interested</span>' : k === "cb" ? '<span class="qi-status callback">Callback</span>' : k === "retry" ? '<span class="qi-status noanswer">Retry</span>' : '';
     var who = TEAM.on && isAdmin() && !myTask(t) && assigneeOf(t) ? ' · ' + firstName(assigneeOf(t).name) : '';
-    return '<div class="cal-item' + (t.done ? ' done' : '') + (over ? ' over' : '') + '"><time class="cal-time">' + escapeHtml(showDay ? dayLabel(new Date(taskDueTs(t) === Infinity ? Date.now() : taskDueTs(t))) : tm) + '</time>' +
+    return '<div class="cal-item' + (t.done ? ' done' : '') + (over ? ' over' : '') + (next ? ' next' : '') + '"><time class="cal-time">' + escapeHtml(showDay ? dayLabel(new Date(taskDueTs(t) === Infinity ? Date.now() : taskDueTs(t))) : tm) + '</time>' +
       '<button type="button" class="task-check cal-check' + (t.done ? ' done' : '') + '" data-toggle-task="' + t.id + '" aria-label="' + (t.done ? 'Mark not done' : 'Mark done') + '">' + (t.done ? checkIconSvg() : '') + '</button>' +
-      '<div class="cal-body"><div class="cal-l1">' + (lead ? '<button type="button" class="linkish cal-name" data-open-lead="' + lead.id + '">' + escapeHtml(lead.name) + '</button>' : '<b>' + escapeHtml(t.leadName || "Follow-up") + '</b>') + chip + '</div>' +
+      '<div class="cal-body"><div class="cal-l1">' + (lead ? '<button type="button" class="linkish cal-name" data-open-lead="' + lead.id + '">' + escapeHtml(lead.name) + '</button>' : '<b>' + escapeHtml(t.leadName || "Follow-up") + '</b>') + chip + (next ? calNextHtml(it.at, now) : '') + '</div>' +
         '<div class="cal-l2">' + escapeHtml(taskWhat(t) + (their ? " · " + their + " their time" : "") + who) + calWarnHtml(t.done ? "" : calHolBan(lead, t.dueAt, calTaskKey(t))) + '</div>' + (t.note ? '<div class="cal-note">' + escapeHtml(t.note) + '</div>' : '') + '</div>' +
       '<div class="cal-acts">' + (lead && !t.done ? callLinkHtml(lead, "tasks", t.id, "cal-call", callIconSvg()) + '<button type="button" class="cal-ic" data-move-task="' + t.id + '" aria-label="Move ' + escapeHtml(lead.name) + '’s follow-up" title="Move">' + clockIconSvgSafe() + '</button>' : '') +
         '<button type="button" class="cal-ic" data-edit-task="' + t.id + '" aria-label="Edit or delete" title="Edit or delete">' + editIconSvg() + '</button></div></div>';
@@ -16951,6 +16973,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       (hit ? ' ' + hit + (hit === 1 ? ' below is for a lead in ' + (sts.length === 1 ? 'that state' : 'those states') + '. Move it.' : ' below are for leads in ' + (sts.length === 1 ? 'that state' : 'those states') + '. Move them.') : '');
     return '<div class="cal-hol-note" role="note">' + txt + '</div>';
   }
+  // Another month: its agenda comes with it (today in this month, else the 1st), so the day below always belongs to the month above.
+  function calMonth(dir) { var d = new Date(CAL.y, CAL.m + dir, 1), t = new Date(); calGo(d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() ? calKey(t) : calKey(d)); }
   function calGo(k) { CAL.sel = k; var d = calParse(k); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); CAL.done = false; CAL.late = false; render(); }
   function calWire(main) {
     if (main.__calWired) return; main.__calWired = true;
@@ -16958,15 +16982,23 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     main.addEventListener("click", function (e) {
       if (!on()) return;
       var b = e.target.closest("[data-cal-day], [data-cal-nav], [data-cal-today], [data-cal-add], [data-cal-done], [data-cal-late], [data-tscope]"); if (!b) return;
-      if (b.hasAttribute("data-cal-day")) { calGo(b.getAttribute("data-cal-day")); var f = document.querySelector('[data-cal-day="' + CAL.sel + '"]'); if (f) try { f.focus({ preventScroll: true }); } catch (er) {}
+      if (b.hasAttribute("data-cal-day")) { if (CAL.swiped && Date.now() - CAL.swiped < 450) return; calGo(b.getAttribute("data-cal-day")); var f = document.querySelector('[data-cal-day="' + CAL.sel + '"]'); if (f) try { f.focus({ preventScroll: true }); } catch (er) {}
         if (window.innerWidth < 900) { var dv = document.querySelector(".cal-day-view"); if (dv && dv.getBoundingClientRect().top > window.innerHeight - 120) dv.scrollIntoView({ behavior: vxOn() ? "smooth" : "auto", block: "start" }); } }
-      else if (b.hasAttribute("data-cal-nav")) { var dir = +b.getAttribute("data-cal-nav"), d = new Date(CAL.y, CAL.m + dir, 1); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); render(); }
+      else if (b.hasAttribute("data-cal-nav")) calMonth(+b.getAttribute("data-cal-nav"));
       else if (b.hasAttribute("data-cal-today")) calGo(calKey(new Date()));
       else if (b.hasAttribute("data-cal-add")) openTaskModal(null, { due: b.getAttribute("data-cal-add") });
       else if (b.hasAttribute("data-cal-done")) { CAL.done = !CAL.done; render(); }
       else if (b.hasAttribute("data-cal-late")) { CAL.late = true; render(); }
       else { TEAM.taskScope = b.getAttribute("data-tscope"); render(); }
     });
+    // a sideways swipe across the month turns it (phones)
+    var sw = null;
+    main.addEventListener("touchstart", function (e) { if (!on() || !e.target.closest || !e.target.closest(".cal-grid") || e.touches.length !== 1) { sw = null; return; } sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+    main.addEventListener("touchend", function (e) {
+      if (!sw || !on()) return; var t = e.changedTouches && e.changedTouches[0], s0 = sw; sw = null; if (!t) return;
+      var dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s0.t < 700) { CAL.swiped = Date.now(); calMonth(dx < 0 ? 1 : -1); }
+    }, { passive: true });
     // arrow keys move through the days (a week up or down), Home/End to the week's ends
     main.addEventListener("keydown", function (e) {
       if (!on()) return;
@@ -16991,7 +17023,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<div class="task-body' + (t.done ? " done" : "") + '">' +
         '<div class="task-top-row">' + (lead ? '<button class="task-lead-name linkish" data-open-lead="' + lead.id + '">' + escapeHtml(lead.name) + '</button>'
           : '<span class="task-lead-name">' + escapeHtml(t.leadName || "Unlinked") + '</span>') +
-        (t.pinned ? '<span class="qi-status interested">' + (missed ? 'Missed their time' : 'Booked') + '</span>' : '') +
+        (t.pinned ? '<span class="qi-status interested">' + (missed ? 'Missed their time' : t.appt ? 'Appointment' : 'Booked') + '</span>' : '') +
         (t.priority === "High" && !t.pinned && !t.auto ? '<span class="qi-status notinterested">High</span>' : '') +
         (k === "int" && !t.pinned ? '<span class="qi-status interested">Interested</span>' : '') + progChipHtml(lead) +
         (TEAM.on && isAdmin() && !myTask(t) && assigneeOf(t) ? '<span class="qi-status voicemail">' + escapeHtml(firstName(assigneeOf(t).name)) + '</span>' : '') + '</div>' +
