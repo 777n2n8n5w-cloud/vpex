@@ -184,11 +184,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   console.log('Listening phones caught up ' + Math.round((Date.now() - w0) / 1000) + ' s after the last call.');
   watchers.forEach((W, i) => { const v = view(W);
     check('phone ' + (i + 1) + ' (' + W.who + ') shows every call (' + v.seenCalls + ') and every lead\'s latest result', v.seenCalls === expected && v.off === 0, { seenCalls: v.seenCalls, expected, off: v.off }); });
-  const avg = watchers.reduce((a, W) => a + W.bytes, 0) / watchers.length, perCall = avg / Math.max(1, expected), dayMB = perCall * REPS * 300 / 1e6;
+  const avg = watchers.reduce((a, W) => a + W.bytes, 0) / watchers.length;
   const ms = stats.writeMs.sort((a, b) => a - b), p95 = ms[Math.floor(ms.length * 0.95)] || 0;
-  console.log('Each listening phone received ' + Math.round(avg / 1e6 * 10) / 10 + ' MB of updates for ' + expected + ' calls (' + Math.round(perCall / 100) / 10 + ' KB a call; a full day of ' + (REPS * 300) + ' calls: ~' + Math.round(dayMB) + ' MB per phone).');
+  // At this test's pace the emulator merges back-to-back changes to one record into one update; a live floor sends each:
+  // a call is about two saves of its lead record, half an hour record on average, and two small activity lines.
+  let cks = 0, ckn = 0, hrs = 0, hrn = 0; chunks.forEach(d => { cks += JSON.stringify(d.data()).length; ckn++; }); days.forEach(d => { if (/^\d{4}-\d\d-\d\d_/.test(d.id)) { hrs += JSON.stringify(d.data()).length; hrn++; } });
+  const liveKB = (2 * cks / Math.max(1, ckn) + hrs / Math.max(1, hrn) / 2 + 240) / 1000;
+  console.log('Each listening phone received ' + Math.round(avg / 1e6 * 10) / 10 + ' MB here (merged). On a live floor: about ' + Math.round(liveKB) + ' KB a call, ~' + Math.round(liveKB * REPS * 300 / 1000) + ' MB per phone for a ' + (REPS * 300) + '-call day.');
   console.log('Saving a call: median ' + (ms[ms.length >> 1] || 0) + ' ms, 95th percentile ' + p95 + ' ms (emulator, all ' + REPS + ' reps at once).');
-  console.log('::notice title=Load test::' + REPS + ' reps x ' + CALLS + ' calls: ' + n + '/' + expected + ' saved, counter ' + counter + ', ' + stats.claimLost + ' pool claims lost to a teammate, ' + Math.round(perCall / 100) / 10 + ' KB per call to each phone, ' + pass + ' passed, ' + fail + ' failed');
+  console.log('::notice title=Load test::' + REPS + ' reps x ' + CALLS + ' calls: ' + n + '/' + expected + ' saved, counter ' + counter + ', ' + stats.claimLost + ' pool claims lost to a teammate, ' + Math.round(liveKB) + ' KB per call to each phone on a live floor, ' + pass + ' passed, ' + fail + ' failed');
   console.log('load test: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed: ' + (e && e.stack || e)); process.exit(1); });
