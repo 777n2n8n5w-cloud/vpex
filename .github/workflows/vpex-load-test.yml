@@ -31,4 +31,7 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/tools/load/node_modules
           FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
           FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
-        run: npx --yes firebase-tools@13.29.1 emulators:exec --only firestore,auth --project demo-vpex "node tools/load/run.js"
+        # the emulator reads VPEX's real rules (copied next to its config)
+        run: |
+          cp firestore-rules.txt tools/load/rules.txt
+          npx --yes firebase-tools@13.29.1 emulators:exec --config tools/load/firebase.json --only firestore,auth --project demo-vpex "node tools/load/run.js"
