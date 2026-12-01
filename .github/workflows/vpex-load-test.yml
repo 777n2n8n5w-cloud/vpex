@@ -1,12 +1,13 @@
 name: Load test (50-rep floor)
-# A full day on a 50-rep floor (50 reps x 300 calls) against Google's database emulator with VPEX's real database rules:
+# A 50-rep floor all calling at once (50 reps x 60 calls by default; the emulator can't hold a full 15,000-call day in
+# one run) against Google's database emulator with VPEX's real database rules:
 # every call saved once, the day's counter exact, no lead update lost, claims exclusive, records small, and what the
 # listening phones receive. Fake data only (an emulator, nothing touches the live database).
 on:
   workflow_dispatch:
     inputs:
       reps: { description: "Reps", default: "50" }
-      calls: { description: "Calls per rep", default: "300" }
+      calls: { description: "Calls per rep", default: "60" }
   push:
     paths:
       - "tools/load/**"
@@ -15,7 +16,7 @@ on:
 jobs:
   floor:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +28,9 @@ jobs:
       - name: A day on the floor
         env:
           REPS: ${{ github.event.inputs.reps || '50' }}
-          CALLS: ${{ github.event.inputs.calls || '300' }}
+          CALLS: ${{ github.event.inputs.calls || '60' }}
+          WATCH: "3"
+          JAVA_TOOL_OPTIONS: "-Xmx5g"
           NODE_PATH: ${{ github.workspace }}/tools/load/node_modules
           FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
           FIREBASE_AUTH_EMULATOR_HOST: 127.0.0.1:9099
