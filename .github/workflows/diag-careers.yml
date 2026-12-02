@@ -20,13 +20,18 @@ jobs:
         run: |
           gcloud functions describe careers --region us-central1 --gen2 --project $PROJECT --format='value(state,serviceConfig.uri,serviceConfig.ingressSettings)' || true
           gcloud run services get-iam-policy careers --region us-central1 --project $PROJECT --format='value(bindings)' || true
-      - name: Preflight and a harmless visit ping
+      - name: Compare with the functions that already worked
         run: |
-          U=https://us-central1-dovetail-f863c.cloudfunctions.net/careers
-          echo "--- OPTIONS"; curl -s -i -m 20 -X OPTIONS -H "Origin: https://dovetail-f863c.web.app" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" $U | grep -iE "^HTTP|^access-control" || true
-          echo "--- POST visit (unknown code, nothing saved)"; curl -s -i -m 20 -X POST -H "Origin: https://dovetail-f863c.web.app" -H "Content-Type: application/json" -d '{"t":"visit","ref":"ZZDIAG"}' $U | grep -iE "^HTTP|^access-control" || true
-          echo "--- POST apply with a missing field (refused, nothing saved)"; curl -s -i -m 20 -X POST -H "Origin: https://dovetail-f863c.web.app" -H "Content-Type: application/json" -d '{"t":"apply","d":{"firstName":"x"}}' $U | grep -iE "^HTTP|^access-control|error" || true
-      - name: Recent careers log lines (status and messages only)
+          gcloud beta billing projects describe $PROJECT --format='value(billingEnabled)' || true
+          for f in hit book careers; do
+            for U in https://us-central1-dovetail-f863c.cloudfunctions.net/$f $(gcloud run services describe $f --region us-central1 --project $PROJECT --format='value(status.url)' 2>/dev/null); do
+              c=$(curl -s -o /dev/null -w "%{http_code}" -m 20 -X OPTIONS -H "Origin: https://vpexdialer.com" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" $U)
+              echo "$f  $c  $U"
+            done
+          done
+      - name: Recent 5xx anywhere (status only)
         run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="careers"' --project $PROJECT --freshness=2h --limit=60 \
-            --format='table(timestamp,severity,httpRequest.requestMethod,httpRequest.status,jsonPayload.message,jsonPayload.err,textPayload.slice(0:200))' || true
+          gcloud logging read 'resource.type="cloud_run_revision" AND httpRequest.status>=500' --project $PROJECT --freshness=1h --limit=20 \
+            --format='table(timestamp,resource.labels.service_name,httpRequest.requestMethod,httpRequest.status)' || true
+          gcloud logging read 'resource.type="cloud_run_revision" AND severity>=WARNING' --project $PROJECT --freshness=1h --limit=20 \
+            --format='table(timestamp,resource.labels.service_name,severity,jsonPayload.message,textPayload.slice(0:160))' || true
