@@ -8,6 +8,9 @@
 @property --vx-art-dy { syntax: "<length>"; inherits: false; initial-value: 0px; }
 #mainArea .card { --vx-art-layer: var(--vx-art, linear-gradient(transparent, transparent)) right -46px top calc(-40px + var(--vx-art-dy)) / 224px 224px no-repeat; }
 #mainArea .card.done-panel { --vx-art-layer: linear-gradient(transparent, transparent); }
+/* the motif sits behind the card's top-right corner: Skip / Remove and the star get a soft plate of the card so they read over it */
+#mainArea .card .eyebrow-right { border-radius: 999px; background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+#mainArea .card .star-btn:not(.on) { background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 @keyframes vxArtIn { from { --vx-art-dy: 26px; } to { --vx-art-dy: 0px; } }
 
 /* ---- Every kit: an outcome rail on History rows and a stage rail on Pipeline rows ---- */
