@@ -16,6 +16,9 @@ async function open(br, theme, opts = {}) {
   await ctx.addInitScript(([t, o]) => { if (o.force) window.__vxForce = true; try { localStorage.setItem('dovetail_dialer_theme_v1', t); if (o.still) localStorage.setItem('dovetail_motion', 'off'); } catch (e) {} }, [theme, opts]);
   await ctx.route(/gstatic\.com\/firebasejs|cloudfunctions|fonts\.g/, r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  // a weekday afternoon, so the demo floor has calls and conversations today whatever time the test runs (at 1 AM the
+  // board is empty and nobody wears the crown)
+  await p.clock.setSystemTime(new Date(opts.at || '2026-11-17T14:30:00-05:00'));
   await p.goto(BASE + (opts.hash || '#demo-insurance')); await p.waitForTimeout(2600);
   await p.evaluate(() => window.__vpexTvTest.open());
   return { ctx, p, errs };
