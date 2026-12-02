@@ -9425,6 +9425,8 @@ window.VPEX_SIG = [
   .cx-hires .cx-tr:not(.cx-th) { cursor: pointer; }
   .cx-hires .cx-tr:not(.cx-th):hover, .cx-hires .cx-tr:focus-visible { background: color-mix(in srgb, var(--x-text) 4%, transparent); outline: none; }
   .cx-hires .cx-tr.new { box-shadow: inset 3px 0 0 var(--x-sig); }
+  .hr-sheet a[aria-disabled="true"] { opacity: 0.6; pointer-events: none; }
+  .cx-res { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--x-line2); color: var(--x-dim); margin-left: 4px; vertical-align: 1px; }
   .cx-hires small { display: block; color: var(--x-faint); font-size: 12px; overflow-wrap: anywhere; }
   .cx-hires b { overflow-wrap: anywhere; }
   .cx-hire-m { display: none; font-style: normal; }
@@ -25680,7 +25682,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var HIRE_SITE = "https://dovetail-f863c.web.app/";
   var HIRE_ST = ["New", "Reviewing", "Interview requested", "Interview scheduled", "Approved", "Rejected"];
   var HIRE_COL = { "New": "#e0115f", "Reviewing": "#d08a12", "Interview requested": "#3b7ded", "Interview scheduled": "#13a2b5", "Approved": "#22a45d", "Rejected": "#7b8396" };
-  var HIRE_EXP = ["New to sales — ready to learn", "Under 1 year", "1–2 years", "3–5 years", "5+ years"];
+  var HIRE_EXP = ["", "New to sales", "Under 1 year", "1–2 years", "3–5 years", "5+ years"];
   var HIRE_PLAT = ["Instagram", "TikTok", "LinkedIn", "YouTube", "Facebook", "X / Twitter", "Other"];
   CMD.hire = { apps: null, inf: [], stats: {}, locked: false, err: "", tab: "apps", st: "all", q: "", src: "all", sort: "new", open: "", known: null };
   function hireCol(n) { return TEAM.db.collection("hiring").doc(n).collection("items"); }
@@ -25755,7 +25757,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         : !list.length ? '<p class="cx-empty">No applicants match. <button type="button" class="cx-link" data-cx-hire-clear>Clear filters</button></p>'
         : '<div class="cx-table cx-hires" role="table" aria-label="Applicants"><div class="cx-tr cx-th" role="row"><span role="columnheader">Applicant</span><span role="columnheader">Applied</span><span role="columnheader">Source</span><span role="columnheader">Setting</span><span role="columnheader">Status</span></div>' +
           list.slice(0, 300).map(function (a) {
-            return '<div class="cx-tr' + (seen[a.id] ? '' : ' new') + '" role="row" tabindex="0" data-cx-hire="' + escapeHtml(a.id) + '"><span><b>' + escapeHtml(a.firstName + " " + a.lastName) + '</b><small>' + escapeHtml([a.city, a.state].filter(Boolean).join(", ")) +
+            return '<div class="cx-tr' + (seen[a.id] ? '' : ' new') + '" role="row" tabindex="0" data-cx-hire="' + escapeHtml(a.id) + '"><span><b>' + escapeHtml(a.firstName + " " + a.lastName) + '</b>' + (a.resumeFile || a.resumeUrl ? ' <i class="cx-res">Resume</i>' : '') + '<small>' + escapeHtml([a.city, a.state].filter(Boolean).join(", ")) +
               '<em class="cx-hire-m"> · ' + escapeHtml(hireSrc(a)) + ' · ' + cmdAgo(a.createdAt) + '</em></small></span><span>' + cmdAgo(a.createdAt) + '</span><span>' + escapeHtml(hireSrc(a)) + (a.refCode && hireInf(a.refCode) ? '<small>' + escapeHtml(a.refCode) + '</small>' : '') +
               '</span><span>' + escapeHtml(a.workSetting || "") + '</span><span>' + hirePill(a.status) + '</span></div>';
           }).join("") + '</div>' + (list.length > 300 ? '<p class="cx-note">Showing the first 300. Search or filter to find the rest.</p>' : ''));
@@ -25827,11 +25829,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="hr-acts"><a class="btn-primary" href="tel:' + escapeHtml(tel) + '">Call</a><a class="btn-secondary" href="sms:' + escapeHtml(tel) + '">Text</a><a class="btn-secondary" href="mailto:' + escapeHtml(a.email) + '">Email</a></div></div>' +
       '<div class="hr-sec"><h4>Role and availability</h4><dl>' + row("Work setting", (a.workSetting || "") + (a.officeLocation ? " · " + a.officeLocation : "")) + row("Schedule", a.schedule) + row("Earliest start", a.startDate) + '</dl></div>' +
       '<div class="hr-sec"><h4>Experience and qualifications</h4><dl>' + row("Sales experience", a.experience) + row("Background", (a.background || []).join(", ")) + row("Recent role", a.recentRole) +
-        row("Licenses", (a.licenses || []).join(", ")) + row("Education", a.education) + lnk("Resume", a.resumeUrl) + '</dl>' + (a.fitNote ? '<p class="hr-note">' + escapeHtml(a.fitNote) + '</p>' : '') + '</div>' +
+        row("Licenses", (a.licenses || []).join(", ")) + row("Education", a.education) + lnk("Resume link", a.resumeUrl) + '</dl>' +
+        (a.resumeFile && a.resumeFile.path ? '<div class="hr-acts"><a class="btn-primary" id="hrResume" target="_blank" rel="noopener" aria-disabled="true">Opening resume…</a><span class="hr-ok">' + escapeHtml(a.resumeFile.name || "Resume") + (a.resumeFile.size ? ' · ' + Math.max(1, Math.round(a.resumeFile.size / 1024)) + ' KB' : '') + '</span></div>' : '') + (a.fitNote ? '<p class="hr-note">' + escapeHtml(a.fitNote) + '</p>' : '') + '</div>' +
       '<div class="hr-sec"><h4>Notes</h4><textarea id="hrNotes" rows="4" maxlength="4000" placeholder="Private notes">' + escapeHtml(a.notes || "") + '</textarea><div class="hr-row"><button type="button" class="btn-secondary" id="hrNoteSave">Save note</button><span class="hr-ok" id="hrNoteOk"></span></div></div>' +
       '<div class="hr-sec"><h4>History</h4><ul class="hr-tl">' + hist.map(function (h) { return '<li><span>' + escapeHtml(h.status) + '</span><span>' + escapeHtml(fmtWhenFull(h.at)) + '</span></li>'; }).join("") + '</ul></div>' +
       '<button type="button" class="btn-secondary hr-del" id="hrDel">Delete applicant</button></div>');
     var ref = hireCol("apps").doc(id), fail = function () { showToast("Couldn’t save · check your connection", { kind: "err" }); };
+    if (a.resumeFile && a.resumeFile.path) lfCloudUrl(a.resumeFile.path).then(function (u) {
+      var el = document.getElementById("hrResume"); if (!el) return; el.href = u; el.removeAttribute("aria-disabled"); el.textContent = "Open resume";
+    }, function (e) { var el = document.getElementById("hrResume"); if (el) el.textContent = e && e.status === 0 ? "Resume: no connection" : "Couldn’t open the resume"; });
     b.querySelectorAll("[data-hr-st]").forEach(function (btn) { btn.addEventListener("click", function () {
       var s = btn.getAttribute("data-hr-st"); if (s === a.status) return;
       var h = (Array.isArray(a.statusHistory) ? a.statusHistory : []).concat([{ status: s, at: Date.now() }]).slice(-50);
@@ -25842,7 +25848,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var del = b.querySelector("#hrDel");
     del.addEventListener("click", function () {
       if (!del.getAttribute("data-sure")) { del.setAttribute("data-sure", "1"); del.textContent = "Tap again to delete " + a.firstName + " permanently"; return; }
-      ref.delete().then(function () { featClose(); CMD.hire.open = ""; showToast("Applicant deleted", { kind: "ok" }); }, fail);
+      ref.delete().then(function () {
+        if (a.resumeFile && a.resumeFile.path) lfCloudDel(a.resumeFile.path).catch(function () {});
+        featClose(); CMD.hire.open = ""; showToast("Applicant deleted", { kind: "ok" });
+      }, fail);
     });
     cmdSoon();
   }
@@ -25851,7 +25860,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var cols = [["Applied", function (a) { return new Date(a.createdAt).toISOString(); }], ["Status", "status"], ["First name", "firstName"], ["Last name", "lastName"], ["Email", "email"], ["Phone", "phone"],
       ["City", "city"], ["State", "state"], ["Source", hireSrc], ["Referral code", "refCode"], ["Campaign", "campaign"], ["UTM source", "utmSource"], ["Heard from", "heardFrom"], ["Work setting", "workSetting"],
       ["Office", "officeLocation"], ["Schedule", "schedule"], ["Earliest start", "startDate"], ["Experience", "experience"], ["Background", function (a) { return (a.background || []).join("; "); }],
-      ["Recent role", "recentRole"], ["Licenses", function (a) { return (a.licenses || []).join("; "); }], ["Education", "education"], ["LinkedIn", "linkedin"], ["Resume", "resumeUrl"],
+      ["Recent role", "recentRole"], ["Licenses", function (a) { return (a.licenses || []).join("; "); }], ["Education", "education"], ["LinkedIn", "linkedin"], ["Resume link", "resumeUrl"], ["Resume file", function (a) { return a.resumeFile ? a.resumeFile.name : ""; }],
       ["Interview", "interviewAt"], ["Notes", "notes"], ["Why a fit", "fitNote"]];
     var q = function (v) { var s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     var val = function (c, a) { return typeof c[1] === "function" ? c[1](a) : a[c[1]]; };

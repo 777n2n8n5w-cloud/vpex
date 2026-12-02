@@ -24,7 +24,7 @@ function seed() {
   db['hiring/inf/items/JBLAKE'] = { name: 'Jordan Blake', handle: 'jblake', platform: 'TikTok', campaign: '', contact: '', createdAt: NOW - 20 * DAY };
   db['hiring/stats/items/MAYA'] = { v: 40, at: NOW };
   db['hiring/stats/items/JBLAKE'] = { v: 10, at: NOW };
-  db['hiring/apps/items/a1'] = app('a1', { firstName: 'Ava', lastName: 'Martinez', refCode: 'MAYA', campaign: 'winter-push', utmSource: 'instagram', referrerHost: 'l.instagram.com', createdAt: NOW - 2 * 3600000, fitNote: 'Five years on the phones.\nI want private markets.', experience: '5+ years', licenses: ['SIE', 'Series 7'] });
+  db['hiring/apps/items/a1'] = app('a1', { firstName: 'Ava', lastName: 'Martinez', refCode: 'MAYA', campaign: 'winter-push', utmSource: 'instagram', referrerHost: 'l.instagram.com', createdAt: NOW - 2 * 3600000, fitNote: 'Five years on the phones.\nI want private markets.', experience: '5+ years', licenses: ['SIE', 'Series 7'], resumeFile: { path: 'hiring/resumes/a1/Ava Resume.pdf', name: 'Ava Resume.pdf', size: 92160, type: 'application/pdf' } });
   db['hiring/apps/items/a2'] = app('a2', { firstName: 'Liam', lastName: 'Chen', refCode: 'MAYA', workSetting: 'Remote', officeLocation: 'Anywhere in the U.S.', createdAt: NOW - 1 * DAY, experience: 'Under 1 year' });
   db['hiring/apps/items/a3'] = app('a3', { firstName: 'Noah', lastName: 'Patel', refCode: 'JBLAKE', status: 'Approved', createdAt: NOW - 3 * DAY, statusHistory: [{ status: 'Approved', at: NOW - 2 * DAY }] });
   db['hiring/apps/items/a4'] = app('a4', { firstName: 'Sofia', lastName: 'Rossi', refCode: '', status: 'Interview requested', createdAt: NOW - 9 * DAY, updatedAt: NOW - 5 * DAY });
@@ -93,6 +93,8 @@ function seed() {
     const sh = await txt(page, '#hrSheet');
     check('sheet: name, source, code, campaign' + tag, /Ava Martinez/.test(sh) && /Maya Torres/.test(sh) && /MAYA/.test(sh) && /winter-push/.test(sh) && /l\.instagram\.com/.test(sh), sh.slice(0, 400));
     check('sheet: contact, licenses, note' + tag, /a1@example\.com/.test(sh) && /\(732\) 555-0101/.test(sh) && /SIE, Series 7/.test(sh) && /private markets/.test(sh));
+    check('list marks who attached a resume' + tag, await ev(page, () => !!document.querySelector('#cx-hiring [data-cx-hire="a1"] .cx-res') && !document.querySelector('#cx-hiring [data-cx-hire="a2"] .cx-res')));
+    check('sheet: resume file with name and size, opened through the private file store' + tag, /Ava Resume\.pdf · 90 KB/.test(sh) && await ev(page, () => !!document.getElementById('hrResume')));
     check('sheet: call, text, email' + tag, await ev(page, () => { const a = [...document.querySelectorAll('#hrSheet .hr-acts a')].map(x => x.getAttribute('href')); return a[0] === 'tel:7325550101' && a[1] === 'sms:7325550101' && a[2] === 'mailto:a1@example.com'; }));
     check('opened applicant is no longer marked new' + tag, await ev(page, () => !document.querySelector('#cx-hiring [data-cx-hire="a1"]').classList.contains('new')));
     await ev(page, () => document.querySelector('#hrSheet [data-hr-st="Interview scheduled"]').click()); await page.waitForTimeout(500);

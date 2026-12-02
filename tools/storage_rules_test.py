@@ -81,7 +81,14 @@ def case(name, expect, method, path, auth=None, new=None, old=None):
 
 A = "offices/acme/leadFiles/L1/f1"
 T = "team/leadFiles/L1/f1"
+H = "hiring/resumes/a1/Ava Resume.pdf"
 CASES = [
+    case("hiring: the owner opens a resume", "ALLOW", "get", H, OWNER, old=obj(H, "x", "", 90000, "application/pdf")),
+    case("hiring: the owner deletes a resume", "ALLOW", "delete", H, OWNER, old=obj(H, "x", "", 90000, "application/pdf")),
+    case("hiring: an office admin can't open resumes", "DENY", "get", H, ADM1, old=obj(H, "x", "", 90000, "application/pdf")),
+    case("hiring: an original-team admin can't open resumes", "DENY", "get", H, TADM, old=obj(H, "x", "", 90000, "application/pdf")),
+    case("hiring: signed out can't open resumes", "DENY", "get", H, None, old=obj(H, "x", "", 90000, "application/pdf")),
+    case("hiring: nobody uploads a resume directly, not even the owner", "DENY", "create", H, OWNER, new=obj(H, "own1", "", 90000, "application/pdf")),
     case("rep opens a file in their office", "ALLOW", "get", A, REP1, old=obj(A, "rep2")),
     case("signed out can't open it", "DENY", "get", A, None, old=obj(A)),
     case("a login from another office can't open it", "DENY", "get", A, OTHER, old=obj(A)),

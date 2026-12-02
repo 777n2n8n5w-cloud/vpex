@@ -703,19 +703,56 @@ function bookMessage(office, leadId, lead, at, tz, moved) {
 // here and saves it in hiring/apps/items/{id}. Only VPEX's owner can read hiring/ (database rules); applicants never read anything.
 var CAREERS_ORIGINS = ["https://dovetail-f863c.web.app", "https://dovetail-f863c.firebaseapp.com"];
 var OWNER_EMAIL = "vincent@dovetail-f863c.firebaseapp.com";
+// The deploy's live check (tools/careers_live_check.py) applies with this address; it is saved like any application,
+// checked, then deleted, and never alerts the owner's phone.
+var CHECK_EMAIL = "careers-check@vpexdialer.com";
 var HIRE_STATUSES = ["New", "Reviewing", "Interview requested", "Interview scheduled", "Approved", "Rejected"];
 var HIRE_PICK = {
-  workSetting: ["In-office", "Remote", "Either"],
-  schedule: ["Full-time", "Part-time"],
-  startDate: ["Immediately", "Within 2 weeks", "Within 30 days", "More than 30 days"],
+  workSetting: ["", "In-office", "Remote", "Either"],
+  schedule: ["", "Full-time", "Part-time"],
+  startDate: ["", "Immediately", "Within 2 weeks", "Within 30 days", "More than 30 days"],
   contactTime: ["", "Morning", "Afternoon", "Evening"],
-  experience: ["New to sales — ready to learn", "Under 1 year", "1–2 years", "3–5 years", "5+ years"],
+  experience: ["", "New to sales", "Under 1 year", "1–2 years", "3–5 years", "5+ years"],
   education: ["", "High school / GED", "Some college", "Associate degree", "Bachelor's degree", "Master's or higher"],
   heardFrom: ["", "Instagram", "TikTok", "Facebook", "LinkedIn", "YouTube", "X / Twitter", "Friend or referral", "Job board", "Other"]
 };
 var HIRE_BG = ["Phone / inside sales", "Cold calling", "Financial services", "Investments / securities", "Insurance", "Real estate", "B2B / SaaS", "Retail / consumer", "Other"];
 var HIRE_LIC = ["SIE", "Series 7", "Series 63", "Series 65 / 66", "Series 82", "Life & Health", "None yet"];
-var HIRE_REQUIRED = ["firstName", "lastName", "email", "phone", "city", "state", "workSetting", "schedule", "startDate", "experience"];
+// Only what we need to reach someone is required; everything else is optional, so applying stays quick and friendly.
+var HIRE_REQUIRED = ["firstName", "lastName", "email", "phone"];
+// An attached resume: the careers page sends {name, data (base64)}. The type comes from the file's own first bytes and
+// its extension (never from the browser), and the file is saved with a content type from this list, as an attachment.
+var RESUME_MAX = 5 * 1024 * 1024;
+var RESUME_TYPES = {
+  pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  odt: "application/vnd.oasis.opendocument.text", pages: "application/vnd.apple.pages", rtf: "application/rtf", txt: "text/plain",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", heic: "image/heic"
+};
+function resumeKind(buf, ext) {
+  var b = buf, starts = function (arr) { return arr.every(function (v, i) { return b[i] === v; }); };
+  if (ext === "pdf") return starts([0x25, 0x50, 0x44, 0x46]);                                    // %PDF
+  if (ext === "docx" || ext === "odt" || ext === "pages") return starts([0x50, 0x4b, 0x03, 0x04]);  // zip
+  if (ext === "doc") return starts([0xd0, 0xcf, 0x11, 0xe0]);                                    // OLE
+  if (ext === "png") return starts([0x89, 0x50, 0x4e, 0x47]);
+  if (ext === "jpg" || ext === "jpeg") return starts([0xff, 0xd8, 0xff]);
+  if (ext === "heic") return b.length > 12 && b.toString("latin1", 4, 8) === "ftyp";
+  if (ext === "rtf") return b.toString("latin1", 0, 5) === "{\\rtf";
+  if (ext === "txt") return b.indexOf(0) < 0;
+  return false;
+}
+// Returns {name, ext, type, buf} for a good file, null for no file, or {bad: "why"}.
+function parseResume(f) {
+  if (!f || typeof f !== "object" || !f.data) return null;
+  var name = hStr(f.name, 120).replace(/[\\/:*?"<>|#%{}^~\[\]`]+/g, "-") || "resume";
+  var m = /\.([a-z0-9]{2,5})$/i.exec(name), ext = m ? m[1].toLowerCase() : "";
+  if (!RESUME_TYPES[ext]) return { bad: "type" };
+  var data = String(f.data).replace(/^data:[^,]*,/, "");
+  if (data.length > Math.ceil(RESUME_MAX / 3) * 4 + 8 || !/^[A-Za-z0-9+/=\s]+$/.test(data)) return { bad: "size" };
+  var buf = Buffer.from(data, "base64");
+  if (!buf.length || buf.length > RESUME_MAX) return { bad: "size" };
+  if (!resumeKind(buf, ext)) return { bad: "type" };
+  return { name: name, ext: ext, type: RESUME_TYPES[ext], buf: buf };
+}
 function careersOriginOk(origin) { return CAREERS_ORIGINS.indexOf(String(origin || "")) >= 0; }
 function hireCode(v) { return String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16); }
 function hStr(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
@@ -770,5 +807,5 @@ module.exports = {
   HIT_EVENTS, HIT_INDS, HIT_ORIGINS, HIT_DAY_KEYS, hitOriginOk, capHit, hitTok, parseHit, hitKey, unHitKey, nyDate, freshOffice,
   sha256hex, sameHash,
   SAVE_WINDOW, SAVE_GRACE, saveDates, saveAudit, saveDecision, saveMessage,
-  CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage,
+  CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged, CONSENT_METHODS, parseConsent, RETAIN };
