@@ -105,6 +105,15 @@ const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAI
     await ctx.close();
   }
   const fs = require('fs'), path = require('path');
+  // the link preview a text message shows
+  const html = fs.readFileSync(path.join(__dirname, '..', '_careers', 'index.html'), 'utf8');
+  const meta = k => (new RegExp('<meta (?:property|name)="' + k + '" content="([^"]+)"').exec(html) || [])[1];
+  check('link preview: title, description, large image', /Sales Representatives/.test(meta('og:title') || '') && /Apply in 2 minutes/.test(meta('og:description') || '') && meta('twitter:card') === 'summary_large_image');
+  check('link preview: image is an absolute https address on this site', meta('og:image') === 'https://dovetail-f863c.web.app/og.jpg' && meta('og:url') === 'https://dovetail-f863c.web.app/');
+  const og = fs.readFileSync(path.join(__dirname, '..', '_careers', 'og.jpg'));
+  const jpgSize = b => { for (let i = 2; i < b.length;) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + len; } return [0, 0]; };
+  check('link preview: image is 1200x630 and under 300 KB', jpgSize(og).join('x') === '1200x630' && og.length < 300000, [jpgSize(og), og.length]);
+  check('link preview: icons exist', fs.existsSync(path.join(__dirname, '..', '_careers', 'icon-180.png')) && fs.existsSync(path.join(__dirname, '..', '_careers', 'icon-64.png')));
   const cfg = fs.readFileSync(path.join(__dirname, '..', '_config.yml'), 'utf8');
   check('not published on vpexdialer.com (Jekyll skips "_" folders unless included)', !/^\s*-\s*_careers/m.test(cfg));
   const fb = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'firebase.json'), 'utf8'));
