@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers · Dovetail Investment Group</title>
+<meta name="description" content="Dovetail Investment Group is hiring Sales Representatives. In-office and remote seats open.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   SETTINGS for the careers page (Dovetail hiring). Applications are sent to VPEX's careers function
+   and show up only in the owner's Command Center → Hiring.
+   ===================================================================== */
+window.CONFIG = {
+  company: "Dovetail Investment Group",
+  role: "Sales Representative",
+  flyerHeadline: ["Sales", "Representatives"],
+  flyerTagline: "Build your sales career in pre-IPO investments.",
+  // Every seat you're hiring for. type must be "In-office" or "Remote".
+  locations: [
+    { type: "In-office", label: "New York, NY" },
+    { type: "Remote", label: "Anywhere in the U.S." }
+  ],
+  highlights: [
+    "Full training and a proven sales playbook",
+    "Work alongside senior closers",
+    "Performance-driven path to advancement",
+    "Full-time and part-time seats"
+  ],
+  // This page's own address: QR codes and influencer links point here.
+  publicUrl: "https://dovetail-f863c.web.app/",
+  // Applications go here and land in Command Center → Hiring (owner only).
+  endpoint: "https://us-central1-dovetail-f863c.cloudfunctions.net/careers"
+};
+</script>
+<style>
+/*
+VOICE  confident employer, clean and fast; a hiring desk, not a brochure
+IDEA   the firm's own term sheet: one blue band, white working panels, magenta marks what needs action
+PICTURE the form and the applicant board themselves; the flyer carries a rising chart line
+COLOUR oxford blue #0b1f4b, white panels, magenta #e0115f for action; night #070f26
+TYPE   Red Hat Display for titles, Red Hat Text for everything else
+*/
+:root{color-scheme:light dark;--blue:#0b1f4b;--mag:#e0115f;--bg:light-dark(#f3f4f8,#070f26);--panel:light-dark(#fff,#0d1736);--ink:light-dark(#0b1630,#e7ebf5);--mute:light-dark(#5b6479,#98a3bf);--line:light-dark(#e1e4ec,#1c2850);--field:light-dark(#fff,#091330);--soft:light-dark(#f6f7fa,#0a1532);--D:"Red Hat Display",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--T:"Red Hat Text",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--T);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--D);line-height:1.08;margin:0;text-wrap:balance}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+.hide{display:none!important}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.primary{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn.dark{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--mag) 60%,transparent);outline-offset:2px}
+label.f{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+label.f i{color:var(--mag);font-style:normal;white-space:nowrap}
+input.i,select.i,textarea.i{width:100%;min-height:48px;padding:11px 14px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+textarea.i{min-height:110px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--mag);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 18%,transparent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{margin-bottom:18px}
+.hint{font-size:13px;color:var(--mute);margin-top:5px}
+
+/* choice chips & cards */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-size:15px;font-weight:500;cursor:pointer}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--mag) 60%,transparent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{position:relative;display:block}
+.card input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.card div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--field);height:100%}
+.card b{display:block;font-family:var(--D);font-size:18px}
+.card small{color:var(--mute);font-size:14px}
+.card input:checked+div{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag);background:color-mix(in srgb,var(--mag) 6%,var(--field))}
+.card input:focus-visible+div{outline:3px solid color-mix(in srgb,var(--mag) 60%,transparent)}
+
+/* apply */
+.hero{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) max(5vw,16px) 120px;position:relative;overflow:hidden}
+.hero svg.line{position:absolute;right:0;bottom:0;width:min(780px,90%);height:100%;opacity:.5;pointer-events:none}
+.hero .in{position:relative;max-width:680px;margin:0 auto}
+.hero .co{font-weight:600;opacity:.8}
+.hero h1{font-size:clamp(36px,7vw,52px);margin:10px 0 10px}
+.hero p{margin:0;opacity:.88;font-size:17px}
+.locs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.locs span{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);font-weight:600;font-size:14px;white-space:nowrap}
+.locs span:first-child{background:#fff;color:var(--blue);border-color:#fff}
+.refpill{display:inline-flex;margin-top:14px;padding:6px 12px;border-radius:8px;background:var(--mag);font-weight:700;font-size:14px}
+.formwrap{max-width:680px;margin:-88px auto 0;padding:0 16px 64px;position:relative}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -24px rgba(11,31,75,.35)}
+.form{padding:clamp(20px,4vw,36px)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:22px}
+.steps div{height:5px;border-radius:5px;background:var(--line)}
+.steps div.on{background:var(--mag)}
+.stephead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:18px}
+.stephead h2{font-size:26px}
+fieldset{border:0;margin:0;padding:0}
+.legend{font-weight:600;font-size:15px;margin:0 0 8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute)}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--mag)}
+.hp{position:absolute;left:-9999px}
+.done{text-align:center;padding:48px 24px}
+.done .mark{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--mag);display:grid;place-items:center}
+.done h2{font-size:32px;margin-bottom:10px}
+.err{color:var(--mag);font-weight:600;font-size:14px;margin-top:10px}
+
+/* kit */
+.kit{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.kit .flyer img{width:100%;display:block;border-radius:14px;box-shadow:0 20px 40px -20px rgba(11,31,75,.5)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:0 14px;border:0;background:var(--panel);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.copyrow{display:flex;gap:8px;align-items:stretch}
+.copyrow input{flex:1}
+.cap{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft);margin-bottom:10px;font-size:15px;white-space:pre-wrap}
+
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;display:grid;gap:8px;width:min(420px,calc(100% - 32px))}
+.toast{background:var(--blue);color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:15px;display:flex;gap:10px;align-items:center;animation:up .25s ease-out}
+.toast b{color:#ff8db5}
+@keyframes up{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
+@media(max-width:900px){.kit{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.foot{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 40px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+</head>
+<body>
+<main id="app"><div class="band mute">Loading…</div></main>
+<p class="foot">© Dovetail Investment Group · Your answers go only to our hiring team.</p>
+<div id="toasts" aria-live="polite"></div>
+<script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+{
+const C = window.CONFIG;
+const DEMO = false;
+const EXP = ["New to sales — ready to learn","Under 1 year","1–2 years","3–5 years","5+ years"];
+const BACKGROUND = ["Phone / inside sales","Cold calling","Financial services","Investments / securities","Insurance","Real estate","B2B / SaaS","Retail / consumer","Other"];
+const LICENSES = ["SIE","Series 7","Series 63","Series 65 / 66","Series 82","Life & Health","None yet"];
+const EDU = ["High school / GED","Some college","Associate degree","Bachelor's degree","Master's or higher"];
+const HEARD = ["Instagram","TikTok","Facebook","LinkedIn","YouTube","X / Twitter","Friend or referral","Job board","Other"];
+const Q = new URLSearchParams(location.search);
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean = (s, n = 80) => String(s || "").trim().slice(0, n);
+const codeOf = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+const mem = {};
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] ?? d); } catch (e) { return mem[k] ?? d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+};
+const SS = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return mem["s_" + k]; } },
+  set(k, v) { mem["s_" + k] = v; try { sessionStorage.setItem(k, v); } catch (e) {} }
+};
+const base = () => C.publicUrl || (location.origin + location.pathname);
+const applyLink = (code, camp) => base() + "?ref=" + encodeURIComponent(code) + (camp ? "&c=" + encodeURIComponent(camp) : "");
+const infs = [], infBy = () => null;
+function toast(html) { const t = document.createElement("div"); t.className = "toast"; t.innerHTML = html; $("#toasts").append(t); setTimeout(() => t.remove(), 6000); }
+
+/* ---------------- attribution: a referral link is remembered on this device for 30 days ---------------- */
+let attr = (() => {
+  const ref = codeOf(Q.get("ref")), camp = clean(Q.get("c") || Q.get("utm_campaign"), 60);
+  let a = LS.get("dv_attr", null);
+  if (ref || camp) {
+    let host = ""; try { host = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+    a = {ref, campaign:camp, source:clean(Q.get("utm_source"), 40), medium:clean(Q.get("utm_medium"), 40), referrer:host, at:Date.now()};
+    LS.set("dv_attr", a);
+    if (ref && !SS.get("clk_" + ref)) { SS.set("clk_" + ref, "1"); try { fetch(C.endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({t:"visit", ref}), keepalive:true}).catch(() => {}); } catch (e) {} }
+  } else if (a && Date.now() - a.at > 30 * 864e5) a = null;
+  return a || {};
+})();
+
+/* ---------------- router: the application, or ?kit=CODE for an influencer's share kit ---------------- */
+let view = "";
+function render() {
+  const h = location.hash.slice(1);
+  view = h === "kit" || Q.get("kit") ? "kit" : "apply";
+  if (view === "apply") renderApply(); else renderKit();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", render);
+
+/* ---------------- application page ---------------- */
+const opts = (l, sel) => l.map(v => `<option${v === sel ? " selected" : ""}>${esc(v)}</option>`).join("");
+const chipset = (name, l) => `<div class="chips">${l.map(v => `<label class="chip"><input type="checkbox" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")}</div>`;
+function heroLine() { return `<svg class="line" viewBox="0 0 780 400" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M0 360 L120 330 L220 345 L330 260 L430 280 L540 170 L640 120 L780 40 L780 400 L0 400Z" fill="url(#hf)"/><path d="M0 360 L120 330 L220 345 L330 260 L430 280 L540 170 L640 120 L780 40" fill="none" stroke="#e0115f" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; }
+function renderApply(done) {
+  const ref = attr.ref, i = ref && infBy(ref);
+  const demoPick = "";
+  $("#app").innerHTML = `
+  <section class="hero"><div class="in">
+    <div class="co">${esc(C.company)} is hiring</div>
+    <h1>${esc(C.role)}</h1>
+    <p>${esc(C.flyerTagline)} Apply in about three minutes.</p>
+    <div class="locs">${C.locations.map(l => `<span>${esc(l.type)} · ${esc(l.label)}</span>`).join("")}</div>
+    ${ref ? `<div class="refpill">Referred by ${esc(i ? i.name : "code " + ref)}</div>` : ""}
+  </div>${heroLine()}</section>
+  <div class="formwrap"><div class="panel">${done ? doneHTML(done) : formHTML()}</div>${demoPick}</div>`;
+  if (!done) wireForm();
+}
+function doneHTML(name) {
+  return `<div class="done"><div class="mark"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Application received</h2><p class="mute">Thank you, ${esc(name)}. Our hiring team reviews every application personally. Qualified candidates hear from us directly by phone or email.</p></div>`;
+}
+function formHTML() {
+  const locCards = C.locations.map((l, k) => `<label class="card"><input type="radio" name="setting" value="${k}" required><div><b>${esc(l.type)}</b><small>${esc(l.label)}</small></div></label>`).join("") + `<label class="card"><input type="radio" name="setting" value="either"><div><b>Open to either</b><small>Office or remote</small></div></label>`;
+  return `<form class="form" novalidate autocomplete="on">
+  <div class="steps" aria-hidden="true"><div></div><div></div><div></div></div>
+  <fieldset data-step="0">
+    <div class="stephead"><h2>About you</h2><span class="mute small">Step 1 of 3</span></div>
+    <div class="grid2"><div class="field"><label class="f" for="firstName">First name <i>*</i></label><input class="i" id="firstName" name="firstName" required maxlength="60" autocomplete="given-name"></div>
+    <div class="field"><label class="f" for="lastName">Last name <i>*</i></label><input class="i" id="lastName" name="lastName" required maxlength="60" autocomplete="family-name"></div></div>
+    <div class="field"><label class="f" for="email">Email <i>*</i></label><input class="i" id="email" name="email" type="email" required maxlength="120" autocomplete="email" inputmode="email"></div>
+    <div class="field"><label class="f" for="phone">Mobile phone <i>*</i></label><input class="i" id="phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123"></div>
+    <div class="grid2"><div class="field"><label class="f" for="city">City <i>*</i></label><input class="i" id="city" name="city" required maxlength="60" autocomplete="address-level2"></div>
+    <div class="field"><label class="f" for="state">State <i>*</i></label><input class="i" id="state" name="state" required maxlength="30" autocomplete="address-level1" placeholder="NY"></div></div>
+    <div class="field"><label class="f" for="linkedin">LinkedIn profile</label><input class="i" id="linkedin" name="linkedin" type="url" maxlength="200" placeholder="https://linkedin.com/in/…"></div>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </fieldset>
+  <fieldset data-step="1" class="hide">
+    <div class="stephead"><h2>Role and availability</h2><span class="mute small">Step 2 of 3</span></div>
+    <div class="field"><p class="legend">Where do you want to work? <i style="color:var(--mag);font-style:normal">*</i></p><div class="cards">${locCards}</div></div>
+    <div class="field"><p class="legend">Schedule <i style="color:var(--mag);font-style:normal">*</i></p><div class="chips">${["Full-time","Part-time"].map(v => `<label class="chip"><input type="radio" name="schedule" value="${v}" required><span>${v}</span></label>`).join("")}</div></div>
+    <div class="grid2"><div class="field"><label class="f" for="startDate">Earliest start <i>*</i></label><select class="i" id="startDate" name="startDate" required><option value="">Choose…</option>${opts(["Immediately","Within 2 weeks","Within 30 days","More than 30 days"])}</select></div>
+    <div class="field"><label class="f" for="contactTime">Best time to call</label><select class="i" id="contactTime" name="contactTime"><option value="">Any time</option>${opts(["Morning","Afternoon","Evening"])}</select></div></div>
+  </fieldset>
+  <fieldset data-step="2" class="hide">
+    <div class="stephead"><h2>Experience</h2><span class="mute small">Step 3 of 3</span></div>
+    <div class="field"><label class="f" for="experience">Sales experience <i>*</i></label><select class="i" id="experience" name="experience" required><option value="">Choose…</option>${opts(EXP)}</select></div>
+    <div class="field"><p class="legend">Sales background</p>${chipset("background", BACKGROUND)}</div>
+    <div class="field"><label class="f" for="recentRole">Most recent role and company</label><input class="i" id="recentRole" name="recentRole" maxlength="120" placeholder="Account Executive, Acme Co."></div>
+    <div class="field"><p class="legend">Licenses held</p>${chipset("licenses", LICENSES)}</div>
+    <div class="grid2"><div class="field"><label class="f" for="education">Education</label><select class="i" id="education" name="education"><option value="">Choose…</option>${opts(EDU)}</select></div>
+    <div class="field"><label class="f" for="heardFrom">How did you hear about us?</label><select class="i" id="heardFrom" name="heardFrom"><option value="">Choose…</option>${opts(HEARD, guessHeard())}</select></div></div>
+    <div class="field"><label class="f" for="fitNote">Why would you be great in this role?</label><textarea class="i" id="fitNote" name="fitNote" maxlength="800" placeholder="A few sentences is plenty."></textarea></div>
+    <div class="grid2"><div class="field"><label class="f" for="resumeUrl">Resume link</label><input class="i" id="resumeUrl" name="resumeUrl" type="url" maxlength="300" placeholder="Google Drive, Dropbox…"></div>
+    <div class="field"><label class="f" for="refCode">Referral code</label><input class="i" id="refCode" name="refCode" maxlength="16" value="${esc(attr.ref || "")}" style="text-transform:uppercase" autocapitalize="characters"></div></div>
+    <label class="consent"><input type="checkbox" name="consent" required><span>I agree to be contacted about this application by phone, text and email. <i style="color:var(--mag);font-style:normal">*</i></span></label>
+  </fieldset>
+  <div class="err hide" role="alert"></div>
+  <div class="nav"><button type="button" class="btn ghost" data-back>Back</button><button type="submit" class="btn primary" data-next>Continue</button></div>
+  </form>`;
+}
+function guessHeard() { const s = (attr.source || attr.referrer || "").toLowerCase(); return [["instagram","Instagram"],["tiktok","TikTok"],["facebook","Facebook"],["fb","Facebook"],["linkedin","LinkedIn"],["youtube","YouTube"],["twitter","X / Twitter"],["t.co","X / Twitter"]].find(([k]) => s.includes(k))?.[1] || ""; }
+function wireForm() {
+  const f = $("form.form"), sets = $$("fieldset", f), err = $(".err", f);
+  let step = 0;
+  const draft = LS.get("dv_draft", {});
+  for (const [k, v] of Object.entries(draft)) { $$(`[name="${k}"]`, f).forEach(el => { if (el.type === "checkbox" || el.type === "radio") el.checked = [].concat(v).includes(el.value) || (el.name === "consent" && v === true); else if (!(k === "refCode" && attr.ref)) el.value = v; }); }
+  const save = () => { const o = {}; new FormData(f).forEach((v, k) => { if (k === "website") return; if (k === "background" || k === "licenses") (o[k] = o[k] || []).push(v); else o[k] = k === "consent" ? true : v; }); LS.set("dv_draft", o); };
+  f.addEventListener("input", save); f.addEventListener("change", save);
+  const show = () => { sets.forEach((s, k) => s.classList.toggle("hide", k !== step)); $$(".steps div", f).forEach((d, k) => d.classList.toggle("on", k <= step)); $("[data-back]", f).style.visibility = step ? "visible" : "hidden"; $("[data-next]", f).textContent = step === 2 ? "Submit application" : "Continue"; err.classList.add("hide"); };
+  const valid = () => { for (const el of $$("input,select,textarea", sets[step])) { if (el.classList.contains("hp")) continue; if (!el.checkValidity()) { el.reportValidity(); el.focus({preventScroll:false}); return false; } } if (step === 0 && f.phone.value.replace(/\D/g, "").length < 10) { f.phone.setCustomValidity("Enter a 10-digit phone number"); f.phone.reportValidity(); f.phone.setCustomValidity(""); return false; } return true; };
+  $("[data-back]", f).onclick = () => { step = Math.max(0, step - 1); show(); f.scrollIntoView({block:"start"}); };
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!valid()) return;
+    if (step < 2) { step++; show(); f.scrollIntoView({block:"start", behavior:"smooth"}); return; }
+    if (f.website.value) return renderApply(f.firstName.value);
+    const fd = new FormData(f), g = k => clean(fd.get(k), k === "fitNote" ? 800 : 300);
+    const set = fd.get("setting"), loc = set === "either" ? null : C.locations[+set];
+    const url = v => /^https:\/\//i.test(v) ? v : (v ? "https://" + v.replace(/^\w+:\/\//, "") : "");
+    const data = {
+      firstName:g("firstName"), lastName:g("lastName"), email:g("email").toLowerCase(), phone:g("phone"), city:g("city"), state:g("state"), linkedin:url(g("linkedin")),
+      workSetting: loc ? loc.type : "Either", officeLocation: loc ? loc.label : "", schedule:g("schedule"), startDate:g("startDate"), contactTime:g("contactTime"),
+      experience:g("experience"), background:fd.getAll("background").map(v => clean(v, 40)), recentRole:g("recentRole"), licenses:fd.getAll("licenses").map(v => clean(v, 40)), education:g("education"),
+      fitNote:g("fitNote"), resumeUrl:url(g("resumeUrl")), heardFrom:g("heardFrom"),
+      refCode:codeOf(fd.get("refCode")), campaign:clean(attr.campaign, 60), utmSource:clean(attr.source, 40), utmMedium:clean(attr.medium, 40), referrerHost:clean(attr.referrer, 80), consent:true
+    };
+    const btn = $("[data-next]", f); btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const r = await fetch(C.endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({t:"apply", d:data})});
+      if (!r.ok) throw new Error(String(r.status));
+      LS.del("dv_draft");
+      renderApply(data.firstName);
+    } catch (x) {
+      console.error(x); btn.disabled = false; btn.textContent = "Submit application";
+      err.textContent = x.message === "400" ? "Please check your answers and try again." : x.message === "429" ? "Too many tries from this connection. Please wait a few minutes." : "We couldn't send your application. Check your connection and try again."; err.classList.remove("hide");
+    }
+  });
+  show();
+}
+
+/* ---------------- influencer kit & flyer ---------------- */
+let kitFmt = "post";
+function renderKit() {
+  const code = codeOf(Q.get("kit")) || (DEMO ? (LS.get("dv_kitcode", "") || (infs[0] && infs[0].code) || "") : "");
+  $("#app").innerHTML = `<section class="band"><div class="wrap">
+    <h1 style="font-size:clamp(32px,5vw,46px)">Recruiting kit</h1>
+    <p class="mute" style="margin:8px 0 22px;max-width:62ch">Share the flyer and your personal link. Every applicant who comes through it is credited to your code automatically.</p>
+    <div id="kitpick"></div>
+    <div id="kitbody"></div>
+  </div></section>`;
+  renderKitPicker(code);
+}
+function renderKitPicker(force) {
+  const box = $("#kitpick"); if (!box) return;
+  const cur = force !== undefined ? force : ($("#kitcode") ? codeOf($("#kitcode").value) : "");
+  if (!DEMO && Q.get("kit")) { box.innerHTML = ""; drawKit(cur); return; }
+  box.innerHTML = `<div class="field" style="max-width:420px"><label class="f" for="kitcode">${DEMO ? "Influencer code" : "Your referral code"}</label><div class="copyrow"><input id="kitcode" class="i" value="${esc(cur)}" list="kitcodes" autocapitalize="characters" style="text-transform:uppercase"><datalist id="kitcodes">${infs.map(i => `<option value="${esc(i.code)}">${esc(i.name)}</option>`).join("")}</datalist><button class="btn dark" id="kitgo">Show</button></div></div>`;
+  $("#kitgo").onclick = () => { const c = codeOf($("#kitcode").value); LS.set("dv_kitcode", c); drawKit(c); };
+  drawKit(cur);
+}
+function drawKit(code) {
+  const body = $("#kitbody"); if (!body) return;
+  const link = code ? applyLink(code) : base();
+  const i = code && infBy(code);
+  const caps = [
+    `${C.company} is hiring ${C.role}s. In-office and remote seats open, full training provided. Apply in about 3 minutes: ${link}`,
+    `Know someone who can sell? ${C.company} is building its sales team (${C.locations.map(l => l.label).join(" + ")}). Apply here: ${link}${code ? `  ·  Code ${code}` : ""}`
+  ];
+  body.innerHTML = `<div class="kit">
+    <div class="flyer"><div class="seg" role="group" aria-label="Flyer size" style="margin-bottom:12px"><button data-f="post" aria-pressed="${kitFmt === "post"}">Feed post 4:5</button><button data-f="story" aria-pressed="${kitFmt === "story"}">Story 9:16</button></div><img id="flyimg" alt="Hiring flyer for ${esc(C.role)} positions${code ? ", referral code " + esc(code) : ""}"><canvas id="flycv" class="hide"></canvas>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="dl">Download flyer</button></p><p class="hint">On a phone you can also press and hold the image to save it.</p></div>
+    <div>
+      <div class="box"><h3>${i ? esc(i.name) + "'s link" : code ? "Your link" : "General application link"}</h3><div class="copyrow"><input class="i" readonly value="${esc(link)}" id="klink"><button class="btn dark" data-copy="#klink">Copy</button></div>${code ? `<p class="small mute" style="margin:10px 0 0">Referral code <span class="code">${esc(code)}</span></p>` : ""}</div>
+      <div class="box"><h3>Ready-to-post captions</h3>${caps.map((c, k) => `<div class="cap" id="cap${k}">${esc(c)}</div><p style="margin:-2px 0 12px"><button class="btn sm" data-copy="#cap${k}">Copy caption</button></p>`).join("")}<p class="hint">If you are paid for sharing, add #ad or turn on the platform's paid-partnership label.</p></div>
+    </div></div>`;
+  $$(".seg button", body).forEach(b => b.onclick = () => { kitFmt = b.dataset.f; drawKit(code); });
+  bindCopy(body);
+  const cv = $("#flycv");
+  drawFlyer(cv, code, kitFmt).then(() => { $("#flyimg").src = cv.toDataURL("image/png"); });
+  $("#dl").onclick = () => cv.toBlob(b => saveFile(`hiring-flyer-${(code || "general").toLowerCase()}-${kitFmt}.png`, b));
+}
+async function saveFile(name, blob) {
+  let d = null;
+  try { d = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+  if (d) { try { await d.save({filename:name, data:blob}); } catch (e) { if (e && e.code !== "declined") toast("Download isn't available here. Press and hold the image to save it."); } return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function bindCopy(root) { $$("[data-copy]", root).forEach(b => b.onclick = async () => { const el = $(b.dataset.copy); const txt = el.value ?? el.textContent; try { await navigator.clipboard.writeText(txt); b.textContent = "Copied"; } catch (e) { if (el.select) el.select(); b.textContent = "Select and copy"; } setTimeout(() => b.textContent = b.dataset.copy.startsWith("#cap") ? "Copy caption" : "Copy", 1600); }); }
+async function drawFlyer(cv, code, fmt) {
+  const W = 1080, H = fmt === "story" ? 1920 : 1350;
+  cv.width = W; cv.height = H;
+  const x = cv.getContext("2d");
+  try { await Promise.race([Promise.all(['900 100px "Red Hat Display"', '700 100px "Red Hat Display"', '500 40px "Red Hat Text"', '700 40px "Red Hat Text"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  const DF = '"Red Hat Display", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif', TF = '"Red Hat Text", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+  const S = fmt === "story"
+    ? {top:250, sales:660, rep:790, tag:880, chips:950, hl:1120, gap:64, hs:38, cy:1390, ch:330}
+    : {top:128, sales:410, rep:520, tag:600, chips:650, hl:800, gap:52, hs:34, cy:1010, ch:262};
+  const BLUE = "#0b1f4b", MAG = "#e0115f", M = 80;
+  x.fillStyle = BLUE; x.fillRect(0, 0, W, H);
+  const g = x.createRadialGradient(W * .85, H * .12, 0, W * .85, H * .12, W);
+  g.addColorStop(0, "rgba(70,120,230,.38)"); g.addColorStop(1, "rgba(11,31,75,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "rgba(255,255,255,.055)"; x.lineWidth = 2;
+  for (let gx = 0; gx <= W; gx += 108) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+  for (let gy = 0; gy <= H; gy += 108) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+  const P = [[0, .86], [.14, .8], [.26, .83], [.4, .66], [.53, .7], [.67, .48], [.8, .38], [.93, .17]].map(([a, b]) => [a * W, S.top + 70 + b * (S.cy - S.top - 120)]);
+  P[P.length - 1] = [W - M - 6, S.top + 78];
+  const ar = x.createLinearGradient(0, S.top, 0, S.cy); ar.addColorStop(0, "rgba(255,255,255,.10)"); ar.addColorStop(1, "rgba(255,255,255,0)");
+  x.beginPath(); x.moveTo(0, S.cy); P.forEach(([a, b]) => x.lineTo(a, b)); x.lineTo(P[P.length - 1][0], S.cy); x.closePath(); x.fillStyle = ar; x.fill();
+  x.beginPath(); P.forEach(([a, b], k) => k ? x.lineTo(a, b) : x.moveTo(a, b)); x.strokeStyle = "rgba(224,17,95,.5)"; x.lineWidth = 5; x.lineJoin = "round"; x.stroke();
+  const [ex, ey] = P[P.length - 1];
+  x.fillStyle = "rgba(224,17,95,.25)"; x.beginPath(); x.arc(ex, ey, 26, 0, 7); x.fill(); x.fillStyle = MAG; x.beginPath(); x.arc(ex, ey, 13, 0, 7); x.fill();
+  x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = `700 34px ${TF}`; x.fillText(C.company, M, S.top);
+  x.font = `700 30px ${TF}`; const pt = "Now hiring", pw = x.measureText(pt).width + 48;
+  rr(x, W - M - pw, S.top - 40, pw, 56, 28); x.fillStyle = MAG; x.fill(); x.fillStyle = "#fff"; x.fillText(pt, W - M - pw + 24, S.top - 2);
+  const [h1, h2] = [C.flyerHeadline[0] || "", C.flyerHeadline[1] || ""];
+  const fit = (t, w, max, wt, f) => { let s = max; x.font = `${wt} ${s}px ${f}`; while (x.measureText(t).width > w && s > 20) { s -= 2; x.font = `${wt} ${s}px ${f}`; } return s; };
+  x.fillStyle = "#fff"; fit(h1, W - 2 * M, fmt === "story" ? 260 : 236, 900, DF); x.fillText(h1, M - 6, S.sales);
+  fit(h2, W - 2 * M, 150, 900, DF); x.fillText(h2, M - 2, S.rep);
+  x.font = `500 ${fmt === "story" ? 42 : 38}px ${TF}`; x.fillStyle = "rgba(255,255,255,.88)";
+  const tl = wrap(x, C.flyerTagline, M, S.tag, W - 2 * M, 52, 2);
+  let cx = M, cyy = Math.max(S.chips, S.tag + (tl - 1) * 52 + 46); x.font = `700 30px ${TF}`;
+  C.locations.forEach((l, k) => { const t = `${l.type} · ${l.label}`, w = x.measureText(t).width + 44; if (cx + w > W - M) { cx = M; cyy += 72; } rr(x, cx, cyy, w, 60, 30); if (k === 0) { x.fillStyle = "#fff"; x.fill(); x.fillStyle = BLUE; } else { x.fillStyle = BLUE; x.fill(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 2.5; x.stroke(); x.fillStyle = "#fff"; } x.fillText(t, cx + 22, cyy + 41); cx += w + 14; });
+  const hy = Math.max(S.hl, cyy + 150);
+  x.font = `500 ${S.hs}px ${TF}`;
+  C.highlights.slice(0, 4).forEach((t, k) => { const y = hy + k * S.gap; x.fillStyle = MAG; x.fillRect(M, y - S.hs * .55, 14, 14); x.fillStyle = "rgba(255,255,255,.94)"; x.fillText(t, M + 34, y); });
+  const cw = W - 2 * M; rr(x, M, S.cy, cw, S.ch, 28); x.fillStyle = "#fff"; x.fill();
+  const qs = S.ch - 56, url = code ? applyLink(code) : base();
+  drawQR(x, url, M + 28, S.cy + 28, qs, BLUE);
+  const tx = M + 28 + qs + 40, tw = W - M - 28 - tx;
+  x.fillStyle = BLUE; fit("Scan to apply", tw, fmt === "story" ? 68 : 60, 900, DF); x.fillText("Scan to apply", tx, S.cy + (fmt === "story" ? 100 : 88));
+  x.font = `500 ${fmt === "story" ? 32 : 28}px ${TF}`; x.fillStyle = "#5b6479"; x.fillText("Takes about 3 minutes", tx, S.cy + (fmt === "story" ? 150 : 132));
+  const shown = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  x.fillStyle = BLUE; fit(shown, tw, 28, 600, TF); x.fillText(shown, tx, S.cy + (fmt === "story" ? 210 : 182));
+  if (code) {
+    const lb = "Referral code ", y = S.cy + S.ch - 40, f1 = `700 ${fmt === "story" ? 34 : 30}px ${TF}`, f2 = `900 ${fmt === "story" ? 38 : 34}px ${DF}`;
+    x.font = f1; x.fillStyle = "#5b6479"; x.fillText(lb, tx, y); const lw = x.measureText(lb).width;
+    x.font = f2; x.fillStyle = MAG; x.fillText(code, tx + lw, y);
+  }
+}
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function wrap(x, t, a, b, w, lh, max) { const words = String(t).split(" "); let line = "", n = 0; for (const wd of words) { const test = line ? line + " " + wd : wd; if (x.measureText(test).width > w && line) { x.fillText(line, a, b + n * lh); line = wd; if (++n >= max) return n; } else line = test; } if (line) { x.fillText(line, a, b + n * lh); n++; } return n; }
+function drawQR(x, text, a, b, size, col) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(), c = size / n; x.fillStyle = col; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(a + k * c), Math.floor(b + r * c), Math.ceil(c), Math.ceil(c)); } catch (e) { console.error(e); } }
+function qrSVG(text, size = 140) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(); let p = ""; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) p += `M${k} ${r}h1v1h-1z`; return `<svg width="${size}" height="${size}" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" style="background:#fff;border-radius:8px"><path d="${p}" fill="#0b1f4b"/></svg>`; } catch (e) { return ""; } }
+
+
+render();
+}
+</script>
+</body>
+</html>

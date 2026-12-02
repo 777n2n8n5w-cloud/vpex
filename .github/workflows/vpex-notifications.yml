@@ -1,5 +1,6 @@
 # Puts VPEX's notification code (functions/), database rules (firestore-rules.txt) and the rules for
 # lead files (storage-rules.txt, tested first) live in Firebase. Sets up the file store the first time.
+# Also publishes the careers page (_careers/) at its own address, https://dovetail-f863c.web.app (Firebase Hosting).
 # Before the Firebase project is on the Blaze plan, only the database rules go live.
 # Runs by itself when those files change, or from the Actions tab: "Deploy VPEX notifications" > Run workflow.
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT (the Google key file's text).
@@ -13,6 +14,7 @@ on:
       - "firebase.json"
       - "firestore-rules.txt"
       - "storage-rules.txt"
+      - "_careers/**"
       - "tools/storage_rules_test.py"
       - "tools/firestore_rules_test.py"
       - "tools/files_live_check.py"
@@ -256,4 +258,20 @@ jobs:
             if python3 tools/files_live_check.py; then exit 0; fi
             [ "$i" = "3" ] || { echo "Trying again in 2 minutes."; sleep 120; }
           done
+          exit 1
+
+      # The careers page (Dovetail hiring) at its own address. Last, so nothing above waits on it; if it fails, the
+      # notifications and rules above are still live and only the careers page is behind.
+      - if: steps.has.outputs.go == 'yes' && always()
+        name: Publish the careers page
+        run: |
+          for i in 1 2 3; do
+            if npx --yes firebase-tools@latest deploy --only hosting --project "$PROJECT" --force --non-interactive; then
+              echo "Careers page is live: https://$PROJECT.web.app"
+              exit 0
+            fi
+            echo "Attempt $i didn't finish. The first publish can wait while Google switches Hosting on. Trying again in 1 minute."
+            sleep 60
+          done
+          echo "::error title=Careers page::Couldn't publish the careers page. If the error mentions permission, give the FIREBASE_SERVICE_ACCOUNT key the Firebase Hosting Admin role in Google Cloud IAM, then run this workflow again."
           exit 1

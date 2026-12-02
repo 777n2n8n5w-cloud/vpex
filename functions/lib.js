@@ -698,6 +698,69 @@ function bookMessage(office, leadId, lead, at, tz, moved) {
     link: leadLink(office, leadId), tag: "vpex-book-" + str(leadId, 60), leadId: str(leadId, 80), office: office || "" };
 }
 
+// ---------- hiring (the careers page → Command Center) ----------
+// The careers page (its own address on Firebase Hosting) posts each application to the careers function, which checks it
+// here and saves it in hiring/apps/items/{id}. Only VPEX's owner can read hiring/ (database rules); applicants never read anything.
+var CAREERS_ORIGINS = ["https://dovetail-f863c.web.app", "https://dovetail-f863c.firebaseapp.com"];
+var OWNER_EMAIL = "vincent@dovetail-f863c.firebaseapp.com";
+var HIRE_STATUSES = ["New", "Reviewing", "Interview requested", "Interview scheduled", "Approved", "Rejected"];
+var HIRE_PICK = {
+  workSetting: ["In-office", "Remote", "Either"],
+  schedule: ["Full-time", "Part-time"],
+  startDate: ["Immediately", "Within 2 weeks", "Within 30 days", "More than 30 days"],
+  contactTime: ["", "Morning", "Afternoon", "Evening"],
+  experience: ["New to sales — ready to learn", "Under 1 year", "1–2 years", "3–5 years", "5+ years"],
+  education: ["", "High school / GED", "Some college", "Associate degree", "Bachelor's degree", "Master's or higher"],
+  heardFrom: ["", "Instagram", "TikTok", "Facebook", "LinkedIn", "YouTube", "X / Twitter", "Friend or referral", "Job board", "Other"]
+};
+var HIRE_BG = ["Phone / inside sales", "Cold calling", "Financial services", "Investments / securities", "Insurance", "Real estate", "B2B / SaaS", "Retail / consumer", "Other"];
+var HIRE_LIC = ["SIE", "Series 7", "Series 63", "Series 65 / 66", "Series 82", "Life & Health", "None yet"];
+var HIRE_REQUIRED = ["firstName", "lastName", "email", "phone", "city", "state", "workSetting", "schedule", "startDate", "experience"];
+function careersOriginOk(origin) { return CAREERS_ORIGINS.indexOf(String(origin || "")) >= 0; }
+function hireCode(v) { return String(v == null ? "" : v).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16); }
+function hStr(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
+function hText(v, max) { return String(v == null ? "" : v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, max); }
+function hUrl(v) {
+  var s = hStr(v, 300); if (!s) return "";
+  if (!/^https:\/\//i.test(s)) s = "https://" + s.replace(/^[a-z][a-z0-9+.-]*:\/*/i, "");
+  return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([/?#][^\s<>"']*)?$/i.test(s) ? s : "";
+}
+function hPick(v, list) { var s = hStr(v, 60); return list.indexOf(s) >= 0 ? s : null; }
+function hList(v, list) { if (!Array.isArray(v)) return []; var out = []; v.slice(0, 20).forEach(function (x) { var s = hStr(x, 40); if (list.indexOf(s) >= 0 && out.indexOf(s) < 0) out.push(s); }); return out; }
+// Returns the cleaned application, {spam: true} for a filled-in hidden field, or null when something required is missing.
+function parseApplication(body) {
+  var o;
+  try { o = typeof body === "string" ? JSON.parse(body) : body; } catch (e) { return null; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  if (o.website) return { spam: true };
+  if (o.consent !== true) return null;
+  var a = {
+    firstName: hStr(o.firstName, 60), lastName: hStr(o.lastName, 60), email: hStr(o.email, 120).toLowerCase(), phone: hStr(o.phone, 25),
+    city: hStr(o.city, 60), state: hStr(o.state, 30), linkedin: hUrl(o.linkedin), officeLocation: hStr(o.officeLocation, 60),
+    background: hList(o.background, HIRE_BG), recentRole: hStr(o.recentRole, 120), licenses: hList(o.licenses, HIRE_LIC),
+    fitNote: hText(o.fitNote, 800), resumeUrl: hUrl(o.resumeUrl), refCode: hireCode(o.refCode),
+    campaign: hitTok(o.campaign, 40), utmSource: hitTok(o.utmSource, 40), utmMedium: hitTok(o.utmMedium, 40),
+    referrerHost: String(o.referrerHost || "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 80), consent: true
+  };
+  for (var k in HIRE_PICK) { var p = hPick(o[k] == null ? "" : o[k], HIRE_PICK[k]); if (p === null) return null; a[k] = p; }
+  if (a.workSetting === "Either") a.officeLocation = "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) return null;
+  if (a.phone.replace(/\D/g, "").length < 10) return null;
+  for (var i = 0; i < HIRE_REQUIRED.length; i++) if (!a[HIRE_REQUIRED[i]]) return null;
+  return a;
+}
+// A visit to an influencer's link: {t:"visit", ref}. Returns the code, or "" when there is none.
+function parseVisit(body) {
+  var o; try { o = typeof body === "string" ? JSON.parse(body) : body; } catch (e) { return ""; }
+  return o && typeof o === "object" && o.t === "visit" ? hireCode(o.ref) : "";
+}
+function hiringMessage(id, a, inf) {
+  var who = a.firstName + (a.lastName ? " " + a.lastName.charAt(0) + "." : "");
+  var src = a.refCode ? (inf && inf.name ? "via " + inf.name : "code " + a.refCode) : (a.campaign ? "campaign " + a.campaign : "direct");
+  return { kind: "hiring", title: "New applicant: " + who, body: src + " · " + a.workSetting + " · " + a.experience,
+    link: APP_URL + "#command", tag: "vpex-hiring-" + String(id).slice(0, 40), leadId: "", office: "" };
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -707,4 +770,5 @@ module.exports = {
   HIT_EVENTS, HIT_INDS, HIT_ORIGINS, HIT_DAY_KEYS, hitOriginOk, capHit, hitTok, parseHit, hitKey, unHitKey, nyDate, freshOffice,
   sha256hex, sameHash,
   SAVE_WINDOW, SAVE_GRACE, saveDates, saveAudit, saveDecision, saveMessage,
+  CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged, CONSENT_METHODS, parseConsent, RETAIN };

@@ -11,6 +11,8 @@
 //  - hit: anonymous funnel counts from vpexdialer.com (page seen, demo opened, trial form, sign-up), by where people came from.
 //  - cal: each login's follow-ups and appointments as a calendar feed its phone can subscribe to (a secret address).
 //  - consent: proof of each cookie choice made on vpexdialer.com (random id, policy version, choice; no IP, nothing personal).
+//  - careers: applications and influencer-link visits from the careers page (its own address); a new application is
+//    saved for the owner's Command Center (Hiring) and sent to the owner's phone.
 //  - freeLogin: an office admin's request to delete the sign-in account of someone already removed from the team, so their
 //    username can be used again with nothing linking the new login to the old one.
 // Tokens live in pushTokens/{id} (written by the app, readable only here). The queue lives in pushQueue/{id}.
@@ -593,5 +595,62 @@ exports.freeLogin = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInsta
   } catch (e) {
     logger.error("freeLogin failed", { err: String(e && e.code || e) });
     res.status(500).json({ error: "server" });
+  }
+});
+
+// ---------- careers (hiring) ----------
+// The careers page posts here:  {t:"apply", d:{...}} → saves hiring/apps/items/{id} and alerts the owner's phone;
+//                                {t:"visit", ref} → counts a visit to that influencer's link (hiring/stats/items/{CODE}).
+// Only the careers page's own addresses may call it. Answers say nothing about what is stored. Duplicate applications
+// (same email within a day) are acknowledged but not saved twice.
+let careersWindow = 0, careersCount = 0;
+const careersPer = new Map();
+let ownerUid = "", ownerAt = 0;
+async function owner() {
+  if (ownerUid && Date.now() - ownerAt < 3600000) return ownerUid;
+  try { const u = await admin.auth().getUserByEmail(L.OWNER_EMAIL); ownerUid = u.uid; ownerAt = Date.now(); } catch (e) { logger.warn("owner lookup failed", { err: String(e && e.code || e) }); }
+  return ownerUid;
+}
+exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxInstances: 3, timeoutSeconds: 20 }, async function (req, res) {
+  const now = Date.now();
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  if (!L.careersOriginOk(req.get("origin"))) { res.status(403).json({ error: "origin" }); return; }
+  if (now - careersWindow > 600000) { careersWindow = now; careersCount = 0; careersPer.clear(); }
+  if (++careersCount > 3000) { res.status(429).json({ error: "busy" }); return; }
+  const ip = String(req.ip || req.get("x-forwarded-for") || "").split(",")[0].trim().slice(0, 64);
+  const raw = req.rawBody ? req.rawBody.toString("utf8") : (typeof req.body === "string" ? req.body : JSON.stringify(req.body || {}));
+  if (raw.length > 8000) { res.status(400).json({ error: "bad" }); return; }
+  let body;
+  try { body = JSON.parse(raw) || {}; } catch (e) { res.status(400).json({ error: "bad" }); return; }
+  try {
+    if (body.t === "visit") {
+      const code = L.parseVisit(body);
+      const n = (careersPer.get("v" + ip) || 0) + 1; careersPer.set("v" + ip, n);
+      if (code && n <= 60) {
+        const inf = await db.doc("hiring/inf/items/" + code).get();
+        if (inf.exists) await db.doc("hiring/stats/items/" + code).set({ v: admin.firestore.FieldValue.increment(1), at: now }, { merge: true });
+      }
+      res.status(204).end(); return;
+    }
+    if (body.t !== "apply") { res.status(400).json({ error: "bad" }); return; }
+    const n = (careersPer.get("a" + ip) || 0) + 1; careersPer.set("a" + ip, n);
+    if (n > 6) { res.status(429).json({ error: "busy" }); return; }
+    const a = L.parseApplication(body.d);
+    if (!a) { res.status(400).json({ error: "missing" }); return; }
+    if (a.spam) { res.status(200).json({ ok: true }); return; }
+    const dup = await db.collection("hiring/apps/items").where("email", "==", a.email).limit(10).get();
+    if (dup.docs.some(function (d) { return now - (Number(d.get("createdAt")) || 0) < 86400000; })) { res.status(200).json({ ok: true }); return; }
+    const ref = db.collection("hiring/apps/items").doc();
+    await ref.set(Object.assign({}, a, { status: "New", createdAt: now, statusHistory: [] }));
+    res.status(200).json({ ok: true });
+    try {
+      const inf = a.refCode ? await db.doc("hiring/inf/items/" + a.refCode).get() : null;
+      const uid = await owner();
+      if (uid) { const r = await sendTo(uid, [L.hiringMessage(ref.id, a, inf && inf.exists ? inf.data() : null)], 86400); logger.info("hiring alert", { sent: r.sent }); }
+    } catch (e) { logger.warn("hiring alert failed", { err: String(e).slice(0, 200) }); }
+  } catch (e) {
+    logger.error("careers failed", { err: String(e).slice(0, 200) });
+    if (!res.headersSent) res.status(500).json({ error: "later" });
   }
 });
