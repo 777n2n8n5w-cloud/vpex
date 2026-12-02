@@ -8,7 +8,7 @@ permissions:
 jobs:
   diag:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       PROJECT: dovetail-f863c
     steps:
@@ -20,14 +20,15 @@ jobs:
         run: |
           gcloud functions describe careers --region us-central1 --gen2 --project $PROJECT --format='value(state,serviceConfig.uri,serviceConfig.ingressSettings)' || true
           gcloud run services get-iam-policy careers --region us-central1 --project $PROJECT --format='value(bindings)' || true
-      - name: Compare with the functions that already worked
+      - name: Watch all three for 6 minutes
         run: |
-          gcloud beta billing projects describe $PROJECT --format='value(billingEnabled)' || true
-          for f in hit book careers; do
-            for U in https://us-central1-dovetail-f863c.cloudfunctions.net/$f $(gcloud run services describe $f --region us-central1 --project $PROJECT --format='value(status.url)' 2>/dev/null); do
-              c=$(curl -s -o /dev/null -w "%{http_code}" -m 20 -X OPTIONS -H "Origin: https://vpexdialer.com" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" $U)
-              echo "$f  $c  $U"
+          for i in $(seq 18); do
+            line="$(date -u +%H:%M:%S)"
+            for f in hit book careers; do
+              c=$(curl -s -o /dev/null -w "%{http_code}" -m 20 -X OPTIONS -H "Origin: https://dovetail-f863c.web.app" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" https://us-central1-dovetail-f863c.cloudfunctions.net/$f)
+              line="$line $f=$c"
             done
+            echo "WATCH $line"; sleep 20
           done
       - name: Recent 5xx anywhere (status only)
         run: |
