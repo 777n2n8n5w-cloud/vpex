@@ -132,6 +132,11 @@ service cloud.firestore {
       allow read: if isOwner() && (coll in ['posted', 'fb', 'th']
         || (coll == 'meta' && key in ['learnings', 'site_learnings', 'insights', 'last_post', 'comments', 'block_instagram', 'block_facebook', 'block_threads']));
     }
+    // Hiring (Command Center): applications from the careers page, the influencer roster and link-visit counts.
+    // Only VPEX's owner reads or changes them. Applicants send through the careers function and never read anything back.
+    match /hiring/{doc=**} {
+      allow read, write: if isOwner();
+    }
     // ---- Every other office: offices/{office}/... Only logins made for that office (name@office.vpex.app) can see it ----
     function inOffice(office) {
       return signedIn() && office.matches('^[a-z0-9-]{3,32}$') && request.auth.token.email is string
