@@ -1,0 +1,32 @@
+# Temporary: why does the careers page get "couldn't send"? Prints status codes and error messages only (no IPs, no applicant data).
+name: Diagnose careers
+on:
+  push:
+    branches: [diag-careers]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PROJECT: dovetail-f863c
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Function and who may call it
+        run: |
+          gcloud functions describe careers --region us-central1 --gen2 --project $PROJECT --format='value(state,serviceConfig.uri,serviceConfig.ingressSettings)' || true
+          gcloud run services get-iam-policy careers --region us-central1 --project $PROJECT --format='value(bindings)' || true
+      - name: Preflight and a harmless visit ping
+        run: |
+          U=https://us-central1-dovetail-f863c.cloudfunctions.net/careers
+          echo "--- OPTIONS"; curl -s -i -m 20 -X OPTIONS -H "Origin: https://dovetail-f863c.web.app" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" $U | grep -iE "^HTTP|^access-control" || true
+          echo "--- POST visit (unknown code, nothing saved)"; curl -s -i -m 20 -X POST -H "Origin: https://dovetail-f863c.web.app" -H "Content-Type: application/json" -d '{"t":"visit","ref":"ZZDIAG"}' $U | grep -iE "^HTTP|^access-control" || true
+          echo "--- POST apply with a missing field (refused, nothing saved)"; curl -s -i -m 20 -X POST -H "Origin: https://dovetail-f863c.web.app" -H "Content-Type: application/json" -d '{"t":"apply","d":{"firstName":"x"}}' $U | grep -iE "^HTTP|^access-control|error" || true
+      - name: Recent careers log lines (status and messages only)
+        run: |
+          gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="careers"' --project $PROJECT --freshness=2h --limit=60 \
+            --format='table(timestamp,severity,httpRequest.requestMethod,httpRequest.status,jsonPayload.message,jsonPayload.err,textPayload.slice(0:200))' || true
