@@ -51,6 +51,10 @@ service firebase.storage {
       allow create: if oActive(office) && oOpen(office) && okFile(lead);
       allow delete: if isOwner() || oAdmin(office) || (oActive(office) && addedBy());
     }
+    // ---- Hiring: resumes attached on the careers page. Only VPEX's server saves them; only VPEX's owner opens or deletes them ----
+    match /hiring/resumes/{app}/{file} {
+      allow get, delete: if isOwner();
+    }
     // Anything else: nobody. (No listing folders, no changing a file in place.)
   }
 }

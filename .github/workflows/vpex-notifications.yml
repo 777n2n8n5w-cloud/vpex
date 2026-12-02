@@ -15,6 +15,7 @@ on:
       - "firestore-rules.txt"
       - "storage-rules.txt"
       - "_careers/**"
+      - "tools/careers_live_check.py"
       - "tools/storage_rules_test.py"
       - "tools/firestore_rules_test.py"
       - "tools/files_live_check.py"
@@ -274,4 +275,15 @@ jobs:
             sleep 60
           done
           echo "::error title=Careers page::Couldn't publish the careers page. If the error mentions permission, give the FIREBASE_SERVICE_ACCOUNT key the Firebase Hosting Admin role in Google Cloud IAM, then run this workflow again."
+          exit 1
+
+      # A real application with a small resume, sent the way the careers page sends it, from the page's own address;
+      # checked in the database and the file store, then deleted. Uses the reserved check address, so no phone alert.
+      - if: steps.has.outputs.go == 'yes' && always()
+        name: Check the careers page end to end
+        run: |
+          for i in 1 2 3; do
+            if python3 tools/careers_live_check.py; then exit 0; fi
+            [ "$i" = "3" ] || { echo "Trying again in 1 minute."; sleep 60; }
+          done
           exit 1

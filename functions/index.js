@@ -611,7 +611,7 @@ async function owner() {
   try { const u = await admin.auth().getUserByEmail(L.OWNER_EMAIL); ownerUid = u.uid; ownerAt = Date.now(); } catch (e) { logger.warn("owner lookup failed", { err: String(e && e.code || e) }); }
   return ownerUid;
 }
-exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxInstances: 3, timeoutSeconds: 20 }, async function (req, res) {
+exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxInstances: 3, timeoutSeconds: 60, memory: "512MiB" }, async function (req, res) {
   const now = Date.now();
   res.set("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
@@ -620,7 +620,7 @@ exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxIns
   if (++careersCount > 3000) { res.status(429).json({ error: "busy" }); return; }
   const ip = String(req.ip || req.get("x-forwarded-for") || "").split(",")[0].trim().slice(0, 64);
   const raw = req.rawBody ? req.rawBody.toString("utf8") : (typeof req.body === "string" ? req.body : JSON.stringify(req.body || {}));
-  if (raw.length > 8000) { res.status(400).json({ error: "bad" }); return; }
+  if (raw.length > 7400000) { res.status(413).json({ error: "big" }); return; }
   let body;
   try { body = JSON.parse(raw) || {}; } catch (e) { res.status(400).json({ error: "bad" }); return; }
   try {
@@ -641,12 +641,26 @@ exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxIns
     if (a.spam) { res.status(200).json({ ok: true }); return; }
     const dup = await db.collection("hiring/apps/items").where("email", "==", a.email).limit(10).get();
     if (dup.docs.some(function (d) { return now - (Number(d.get("createdAt")) || 0) < 86400000; })) { res.status(200).json({ ok: true }); return; }
+    const rf = L.parseResume(body.f);
+    if (rf && rf.bad) { res.status(415).json({ error: rf.bad === "size" ? "file-size" : "file-type" }); return; }
     const ref = db.collection("hiring/apps/items").doc();
-    await ref.set(Object.assign({}, a, { status: "New", createdAt: now, statusHistory: [] }));
+    let file = null;
+    if (rf) {
+      // hiring/resumes/{application}/{name}: only the owner's login can open it (storage rules). Saved as an attachment
+      // with a download token, so Command Center opens it the same way it opens lead files.
+      const path = "hiring/resumes/" + ref.id + "/" + rf.name;
+      try {
+        await admin.storage().bucket().file(path).save(rf.buf, { resumable: false, contentType: rf.type,
+          metadata: { contentDisposition: "attachment; filename=\"" + rf.name.replace(/"/g, "") + "\"", cacheControl: "private, max-age=0",
+            metadata: { firebaseStorageDownloadTokens: require("crypto").randomUUID(), app: ref.id } } });
+        file = { path: path, name: rf.name, size: rf.buf.length, type: rf.type };
+      } catch (e) { logger.error("resume save failed", { err: String(e).slice(0, 200) }); }
+    }
+    await ref.set(Object.assign({}, a, { status: "New", createdAt: now, statusHistory: [] }, file ? { resumeFile: file } : {}));
     res.status(200).json({ ok: true });
     try {
       const inf = a.refCode ? await db.doc("hiring/inf/items/" + a.refCode).get() : null;
-      const uid = await owner();
+      const uid = a.email === L.CHECK_EMAIL ? "" : await owner();
       if (uid) { const r = await sendTo(uid, [L.hiringMessage(ref.id, a, inf && inf.exists ? inf.data() : null)], 86400); logger.info("hiring alert", { sent: r.sent }); }
     } catch (e) { logger.warn("hiring alert failed", { err: String(e).slice(0, 200) }); }
   } catch (e) {
