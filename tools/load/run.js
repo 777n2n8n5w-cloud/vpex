@@ -19,7 +19,9 @@ const pre = 'offices/' + OFFICE + '/', DAY = new Date().toISOString().slice(0, 1
 const localDate = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const ACT = 'act_' + localDate(new Date());
 let pass = 0, fail = 0;
-const check = (n, ok, info) => { if (ok) { pass++; console.log('ok   ' + n); } else { fail++; console.log('FAIL ' + n + (info === undefined ? '' : ' ' + JSON.stringify(info).slice(0, 400))); } };
+// A failed check also becomes an error note on the GitHub run (readable through the API's annotations when the log isn't).
+const note = t => String(t).replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
+const check = (n, ok, info) => { if (ok) { pass++; console.log('ok   ' + n); } else { fail++; const m = n + (info === undefined ? '' : ' ' + JSON.stringify(info).slice(0, 400)); console.log('FAIL ' + m); if (process.env.GITHUB_ACTIONS) console.log('::error title=Load test check failed::' + note(m)); } };
 const stats = { calls: 0, claimLost: 0, denied: 0, errors: {}, writeMs: [], startedAt: 0 };
 const err = (e, what) => { const c = (e && e.code) || String(e).slice(0, 60); stats.errors[what + ':' + c] = (stats.errors[what + ':' + c] || 0) + 1; if (/permission/.test(c)) stats.denied++; };
 

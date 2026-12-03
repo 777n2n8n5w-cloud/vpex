@@ -42,4 +42,13 @@ TOTAL=$(echo "$FILES" | tr ' ' '\n' | grep -c .)
   for n in $FAILED; do case " $BAD " in *" $n "*) ;; *) echo "- $n passed on the second run (timing on a busy machine)";; esac; done
   for n in $BAD; do echo "- **$n failed twice**"; echo '```'; grep -E '^FAIL' "$OUT/$n.log" | cut -c1-400 | head -20; grep -E 'Error|error' "$OUT/$n.log" | head -5; echo '```'; done
 } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+# On GitHub, each file that failed twice also becomes an error note on the run, which the API can read
+# (check-runs/<job>/annotations) when the full log can't be downloaded. Test data only: demo names and 555 numbers.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  for n in $BAD; do
+    msg=$(grep -E '^FAIL' "$OUT/$n.log" | cut -c1-300 | head -8; grep -E 'Error|error' "$OUT/$n.log" | cut -c1-300 | head -2)
+    msg=${msg//'%'/'%25'}; msg=${msg//$'\r'/}; msg=${msg//$'\n'/'%0A'}
+    echo "::error title=$n failed twice::${msg:-no FAIL lines; see the log}"
+  done
+fi
 [ -z "$BAD" ]
