@@ -979,6 +979,93 @@ function intelBrief(d, now) {
   return pts.slice(0, 5).map(function (p) { p.t = p.t.replace(/\.\.$/, "."); return p; });
 }
 
+// ---------- Agent City: VPEX Lead Gen finds prospects on its own ----------
+// Sales floors that dial: insurance agencies, real estate offices, mortgage lenders, financial advisors, solar companies.
+// From OpenStreetMap's public business listings (free; each prospect links to its listing), plus a business email when
+// the company's own website shows one. Business contact details only: no personal data is looked for.
+const LG_SEGS = {
+  insurance: { label: "Insurance agency", pl: "insurance agencies", q: 'nwr["office"="insurance"]["name"]' },
+  realestate: { label: "Real estate office", pl: "real estate offices", q: 'nwr["office"="estate_agent"]["name"]' },
+  mortgage: { label: "Mortgage lender", pl: "mortgage lenders", q: 'nwr["name"~"mortgage|lending|home loans",i]["office"]' },
+  advisors: { label: "Financial advisor", pl: "financial advisors", q: 'nwr["office"="financial_advisor"]["name"]' },
+  solar: { label: "Solar company", pl: "solar companies", q: 'nwr["name"~"solar",i]["office"]' }
+};
+const LG_STATES = ["NJ", "NY", "PA", "CT", "FL", "TX", "CA", "GA", "NC", "IL", "OH", "AZ", "MA", "MD", "VA"];
+const LG_DEF = { states: ["NJ", "NY", "PA", "CT", "FL"], segs: Object.keys(LG_SEGS), perDay: 25 };
+const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+function lgCfg(plan) {
+  const g = (plan && plan.lg) || {};
+  const states = (Array.isArray(g.states) ? g.states : []).map(function (x) { return String(x).toUpperCase(); }).filter(function (x) { return LG_STATES.indexOf(x) >= 0; });
+  const segs = (Array.isArray(g.segs) ? g.segs : []).filter(function (x) { return LG_SEGS[x]; });
+  const per = Number(g.perDay);
+  return { states: states.length ? states : LG_DEF.states, segs: segs.length ? segs : LG_DEF.segs, perDay: isFinite(per) && per >= 1 && per <= 100 ? Math.round(per) : LG_DEF.perDay, on: g.on !== false };
+}
+// which segment and state to search today: walks every pair over the days, so the same one isn't asked twice in a row
+function lgCombos(cfg, dayN, n) {
+  const all = [];
+  cfg.segs.forEach(function (sg) { cfg.states.forEach(function (st) { all.push([sg, st]); }); });
+  const out = [];
+  for (let i = 0; i < Math.min(n, all.length); i++) out.push(all[(dayN * n + i) % all.length]);
+  return out;
+}
+function overpassQuery(seg, st) {
+  return '[out:json][timeout:40];area["ISO3166-2"="US-' + st + '"]["admin_level"="4"]->.a;(' + LG_SEGS[seg].q + '(area.a););out tags center 400;';
+}
+function lgDigits(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 11 && d[0] === "1" ? d.slice(1) : d.length === 10 ? d : ""; }
+function lgDomain(u) { return String(u || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0]; }
+function lgPhone(d) { return d ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : ""; }
+function parseOverpass(j, seg, st) {
+  const out = [];
+  ((j && j.elements) || []).forEach(function (e) {
+    const t = e.tags || {}, name = String(t.name || "").trim().slice(0, 120);
+    if (!name || !e.id || !e.type) return;
+    let web = String(t.website || t["contact:website"] || t.url || "").trim();
+    if (web && !/^https?:\/\//i.test(web)) web = "https://" + web.replace(/^\/+/, "");
+    if (web && !/^https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(web)) web = "";
+    const ph = lgDigits(t.phone || t["contact:phone"] || "");
+    let em = String(t.email || t["contact:email"] || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) em = "";
+    if (!ph && !web) return;   // nothing to reach them by
+    out.push({ osm: e.type + "/" + e.id, co: name, phone: lgPhone(ph), web: web.slice(0, 200), email: em.slice(0, 120),
+      city: String(t["addr:city"] || "").slice(0, 60), state: st, seg: LG_SEGS[seg].label, src: "https://www.openstreetmap.org/" + e.type + "/" + e.id });
+  });
+  return out;
+}
+// a business email the company shows on its own website (the same domain first; never an image name or a tracking address)
+function emailFromHtml(html, web) {
+  const dom = lgDomain(web).replace(/^[^.]+\.(?=[^.]+\.[^.]+$)/, "");
+  const found = [], seen = {};
+  const re = /(?:mailto:)?([a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,120}\.[a-z]{2,10})/gi;
+  let m; const h = String(html || "").slice(0, 400000);
+  while ((m = re.exec(h)) && found.length < 40) {
+    const e = m[1].toLowerCase();
+    if (seen[e] || /\.(png|jpe?g|gif|svg|webp|css|js)$/.test(e) || /(sentry|wixpress|example\.|domain\.com|email\.com|yourcompany|godaddy|squarespace|@2x)/.test(e)) continue;
+    seen[e] = 1; found.push(e);
+  }
+  const same = found.filter(function (e) { return dom && e.split("@")[1].endsWith(dom); });
+  return same[0] || found.filter(function (e) { return !/^(noreply|no-reply|donotreply)@/.test(e); })[0] || "";
+}
+// new ones only: not seen before by listing, phone or website
+function lgFresh(list, known) {
+  const out = [], k = { osm: Object.assign({}, known.osm), ph: Object.assign({}, known.ph), dom: Object.assign({}, known.dom) };
+  list.forEach(function (p) {
+    const d = lgDigits(p.phone), dm = lgDomain(p.web);
+    if (k.osm[p.osm] || (d && k.ph[d]) || (dm && k.dom[dm])) return;
+    k.osm[p.osm] = 1; if (d) k.ph[d] = 1; if (dm) k.dom[dm] = 1;
+    out.push(p);
+  });
+  return out;
+}
+function lgKnown(docs) {
+  const k = { osm: {}, ph: {}, dom: {} };
+  docs.forEach(function (p) { if (p.osm) k.osm[p.osm] = 1; const d = lgDigits(p.phone); if (d) k.ph[d] = 1; const dm = lgDomain(p.web); if (dm && !/^(facebook|instagram|linkedin|yelp|google)\./.test(dm)) k.dom[dm] = 1; });
+  return k;
+}
+function lgRecord(p, now, i) {
+  return { co: p.co, name: "", title: "", email: p.email || "", phone: p.phone || "", web: p.web || "", seg: p.seg + (p.city ? " · " + p.city + ", " + p.state : " · " + p.state),
+    src: p.src, osm: p.osm, notes: "", st: "new", at: now + i, by: "lg_v", hist: [{ st: "new", at: now, n: "found by VPEX Lead Gen" }] };
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -991,4 +1078,5 @@ module.exports = {
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
-  IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN };
+  IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
+  LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };

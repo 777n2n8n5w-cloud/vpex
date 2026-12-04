@@ -1,0 +1,38 @@
+name: Lead Gen diagnosis
+on:
+  push:
+    branches: [lg-diag]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Ask the listings and read a few websites
+        run: |
+          node -e '
+          const L = require("./functions/lib.js");
+          (async () => {
+            for (const [seg, st] of [["insurance","NJ"],["realestate","NY"],["mortgage","PA"],["advisors","FL"],["solar","NJ"]]) {
+              const t0 = Date.now();
+              try {
+                const r = await fetch(L.OVERPASS_URL, { method: "POST", headers: { "User-Agent": L.INTEL_UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(L.overpassQuery(seg, st)), signal: AbortSignal.timeout(60000) });
+                const j = r.ok ? await r.json() : {};
+                const P = L.parseOverpass(j, seg, st), fresh = L.lgFresh(P, { osm: {}, ph: {}, dom: {} });
+                console.log(seg, st, "HTTP", r.status, "elements", (j.elements||[]).length, "usable", P.length, "unique", fresh.length, "phone", P.filter(p=>p.phone).length, "web", P.filter(p=>p.web).length, "osm email", P.filter(p=>p.email).length, (Date.now()-t0)+"ms", "e.g.", P.slice(0,3).map(p=>p.co).join(" | "));
+                if (seg === "insurance") {
+                  let got = 0, tried = 0;
+                  for (const p of P.filter(p => p.web && !p.email).slice(0, 12)) {
+                    tried++;
+                    try { const h = await (await fetch(p.web, { headers: { "User-Agent": L.INTEL_UA }, redirect: "follow", signal: AbortSignal.timeout(6000) })).text(); if (L.emailFromHtml(h, p.web)) got++; } catch (e) {}
+                  }
+                  console.log("websites tried", tried, "with a business email on the homepage", got);
+                }
+              } catch (e) { console.log(seg, st, "FAILED", String(e).slice(0,150)); }
+              await new Promise(r => setTimeout(r, 2000));
+            }
+          })();'
