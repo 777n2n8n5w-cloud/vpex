@@ -28418,7 +28418,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<h5>VPEX Lead Gen</h5><label class="so-auto"><input type="checkbox" id="soLgOn"' + (soLg().on ? ' checked' : '') + '><span><b>Find prospects every weekday</b> From public business listings, up to <input id="soLgN" type="number" min="1" max="100" value="' + soLg().perDay + '" class="so-n" aria-label="Prospects a day"> a day.</span></label>' +
       '<div class="so-chips" id="soLgSegs">' + SO_LG_SEGS.map(function (x) { return '<label><input type="checkbox" value="' + x[0] + '"' + (soLg().segs.indexOf(x[0]) >= 0 ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join("") + '</div>' +
       '<div class="so-chips" id="soLgStates">' + SO_LG_STATES.map(function (x) { return '<label><input type="checkbox" value="' + x + '"' + (soLg().states.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + x + '</span></label>'; }).join("") + '</div>' +
-      '<label class="so-auto"><input type="checkbox" id="soAuto"' + (soAutoOn() ? ' checked' : '') + '><span><b>Autopilot</b> Agents book follow-ups, move late ones to reps who are dialing, give stalled deals a next step, write call prep and move prospects along on their own. Every action is logged with Undo. Messages and security changes still wait for your OK.</span></label>' +
+      '<label class="so-auto"><input type="checkbox" id="soAuto"' + (soAutoOn() ? ' checked' : '') + '><span><b>Autopilot</b> Agents book follow-ups, move ones more than 2 days late to reps who are dialing, give stalled deals a next step, write call prep and move prospects along on their own. Every action is logged with Undo. Messages and security changes still wait for your OK.</span></label>' +
       '<div class="ag-acts"><button type="button" class="cx-b pri" id="soSave">Save the plan</button><span class="so-note">Every target and grade recalculates from these.</span></div></div>';
   }
   function soWorkToday() { var t0 = dayStart(0); return AG.log.filter(function (x) { return x.w && !x.undone && x.at >= t0; }).length; }
@@ -28533,12 +28533,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       }
       done++; changed = true;
     });
-    // 2. Follow-Up (firm): a follow-up over a day late moves to a rep who is dialing right now (not to the one who's late)
+    // 2. Follow-Up (firm): a follow-up more than 2 days late moves to a rep who is dialing right now (not to the one who's late)
     var reps = soActiveReps();
     if (TEAM.on && reps.length) {
       var moved = 0;
       overdueWarm().forEach(function (x) {
-        if (moved >= SO_WORK_CAP || !x.l || soHeld(x.l, "move")) return;
+        if (moved >= SO_WORK_CAP || !x.l || soHeld(x.l, "move") || x.late <= 48) return;   // only once it's more than 2 days late
         var cur = x.a, curLive = cur && reps.some(function (r) { return r.uid === cur.uid; });
         if (curLive) return;   // the owner is on the phones today: leave it with them
         var cm = cur && TEAM.members && TEAM.members[cur.uid]; if (cm && cm.role === "admin") return;   // an admin's own relationships stay theirs

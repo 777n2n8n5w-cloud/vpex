@@ -181,6 +181,9 @@ const SHEET = [
     check('autopilot: a warm lead with nothing booked gets a follow-up' + tag, W.amelia === 1, W);
     check('autopilot: an interested lead gone cold gets a reconnect call booked' + tag, W.cora === 1, W);
     check('autopilot: a late follow-up moves from a rep who isn\'t dialing to one who is' + tag, W.l2 && W.l2.uid !== 'r3' && W.l2t.every(u => u === W.l2.uid), W);
+    check('autopilot: a follow-up only 30 hours late stays where it is (it moves after 2 days)' + tag, await ev(() => { const T = window.__ag.so.tasks(), L = window.__ag.so.leads(); L.push({ id: 'L30', name: 'Thirty Hours', phone: '(201) 555-0130', stage: 'Pitched', outcome: 'interested', status: 'done', calledAt: new Date(Date.now() - 3 * 864e5).toISOString(), owner: { uid: 'r3', name: 'Jordan Lee' }, tasks: [] });
+      T.push({ id: 't30', leadId: 'L30', leadName: 'Thirty Hours', type: 'Follow-up', priority: 'High', dueAt: Date.now() - 30 * 3600000, due: '', note: '', done: false, assignee: { uid: 'r3', name: 'Jordan Lee' } }); window.__ag.so.work();
+      const ok = T.filter(t => t.id === 't30')[0].assignee.uid === 'r3'; T.splice(T.findIndex(t => t.id === 't30'), 1); L.splice(L.findIndex(l => l.id === 'L30'), 1); return ok; }));
     check('autopilot: a stalled deal gets its next step booked' + tag, W.quinn.length === 1 && /Qualified, quiet 10 days/.test(W.quinn[0]), W.quinn);
     check('autopilot: call prep is written onto the big call, where the rep sees it' + tag, /^Funding call · Prep: /.test(W.big) && /Angle|Lock in|decision|next step/i.test(W.big), W.big);
     check('autopilot: a prospect that\'s already a customer office is marked as on trial' + tag, W.acme === 'trial', [W.acme, await ev(() => window.__ag.so.offices())]);
