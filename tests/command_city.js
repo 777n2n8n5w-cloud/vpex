@@ -19,7 +19,7 @@ const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async
   for (const c of [{ w: 390, h: 844, n: 'phone' }, { w: 1280, h: 860, n: 'desktop' }]) {
     const tag = ' (' + c.n + ')';
     const ctx = await br.newContext({ viewport: { width: c.w, height: c.h }, isMobile: c.w < 500, hasTouch: c.w < 500, timezoneId: 'America/New_York' });
-    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+    const page = await ctx.newPage(); const errs = [], warns = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (/Command City/.test(m.text())) warns.push(m.text()); });
     await page.clock.install({ time: new Date(M.NOW) });
     await page.route(/gstatic\.com\/firebasejs|fonts\.googleapis/, r => r.abort());
     await page.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(M.GH) }));
@@ -45,6 +45,8 @@ const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async
     check('beams over what needs you: offices urgent, floor, systems urgent, content' + tag, S.beac.some(x => /^offices!/.test(x)) && S.beac.some(x => /^floor/.test(x)) && S.beac.some(x => /^systems!/.test(x)) && S.beac.some(x => /^content/.test(x)), S.beac);
     check('HQ stands in the middle' + tag, S.hq);
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
+    check('the dock scrolls sideways on a phone (only the city itself takes over touch)' + tag, await ev(() => getComputedStyle(document.getElementById('cxcDock')).touchAction !== 'none' && getComputedStyle(document.getElementById('cxcCv')).touchAction === 'none'));
+    check('district names are on the city and can be tapped' + tag, await ev(() => window.__city.s.hits.filter(h => h.dist).length >= 6));
     check('dock: Needs you count first, then every district' + tag, /^Needs you 10 Headquarters Your floor \d+ Offices \d+ Hiring Growth Content \d+ Systems \d+ City Hall$/.test(dock), dock);
     check('ticker shows the latest pulse' + tag, /interested|callback|signup|started dialing/i.test(await ev(() => document.getElementById('cxcTick').innerText)));
     check('status line still reads like the panels' + tag, /^3 urgent · 9 need you · 3 ideas$|^3 urgent · 10 need you/.test(await ev(() => document.getElementById('cxStatus').textContent)), await ev(() => document.getElementById('cxStatus').textContent));
@@ -76,6 +78,8 @@ const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async
     // Brief's KPI tiles fly to their district instead of scrolling
     await ev(() => window.__city.open('hq')); await page.clock.runFor(1500); await page.waitForTimeout(200);
     check('HQ holds the brief' + tag, /Good afternoon, Vincent/.test(await ev(() => document.getElementById('cxcBody').innerText)));
+    check('the brief\u2019s tiles fit the card (two across, nothing overlapping)' + tag, await ev(() => { const k = [...document.querySelectorAll('#cxcBody .cx-kpi')]; if (k.length < 6) return false;
+      const cols = new Set(k.map(x => Math.round(x.getBoundingClientRect().left))).size; return cols === 2 && k.every(x => { const v = x.querySelector('.cx-kv'); return v.scrollWidth <= v.clientWidth + 1 && x.scrollWidth <= x.clientWidth + 1; }); }));
     await ev(() => document.querySelector('#cxcBody .cx-kpi[data-cx-go="floor"]').click()); await page.clock.runFor(1500); await page.waitForTimeout(200);
     check('a brief tile flies to its district' + tag, await ev(() => window.__city.s.open === 'floor' && document.getElementById('cxcTitle').textContent === 'Your floor'));
     // Esc: out of the district first, then out of Command
@@ -102,6 +106,7 @@ const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async
     check('City again' + tag, await ev(() => document.getElementById('cmd').classList.contains('cxc-on') && window.__city.s.on));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     check('Esc from the city closes Command and stops drawing' + tag, await ev(() => document.getElementById('cmd').hidden && !window.__city.s.on));
+    check('every frame drew cleanly' + tag, !warns.length, warns.slice(0, 3));
     check('no page errors' + tag, errs.length === 0, errs.slice(0, 5));
     await ctx.close();
   }
