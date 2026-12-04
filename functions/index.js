@@ -859,7 +859,7 @@ exports.leadGenNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInst
 // booked, new prospects were found (agents/log items marked n: 1, written by VPEX's server and the agents inbox).
 // At most 6 an hour, so a big batch can't flood anyone.
 let agentPushWin = 0, agentPushN = 0;
-exports.agentsNotify = onDocumentCreated({ document: "agents/log/items/{id}", retry: false }, async function (event) {
+exports.agentLogAlert = onDocumentCreated({ document: "agents/log/items/{id}", retry: false }, async function (event) {
   const x = event.data && event.data.data(); if (!x || x.n !== 1) return;
   const now = Date.now(); if (now - agentPushWin > 3600000) { agentPushWin = now; agentPushN = 0; }
   if (++agentPushN > 6) return;
