@@ -137,6 +137,12 @@ service cloud.firestore {
     match /hiring/{doc=**} {
       allow read, write: if isOwner();
     }
+    // Agent City (Command Center): the agents' findings, activity log, your approval queue, and the intelligence desk's
+    // daily facts (written by VPEX's server). Only VPEX's owner reads or changes them; nothing an agent proposes runs
+    // until the owner approves it here.
+    match /agents/{doc=**} {
+      allow read, write: if isOwner();
+    }
     // ---- Every other office: offices/{office}/... Only logins made for that office (name@office.vpex.app) can see it ----
     function inOffice(office) {
       return signedIn() && office.matches('^[a-z0-9-]{3,32}$') && request.auth.token.email is string

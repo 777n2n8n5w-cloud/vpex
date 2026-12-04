@@ -845,6 +845,140 @@ function ivMessage(id, app, at, tz, moved) {
     link: APP_URL + "#command", tag: "vpex-hiring-iv-" + str(id, 40), leadId: "", office: "" };
 }
 
+// ---------- Agent City: the intelligence desk (agents/intel, owner only) ----------
+// Every morning (and after the close) the server reads free public sources and keeps what it found, each fact with the
+// link it came from: index and Treasury-yield levels (Yahoo Finance), the effective fed funds rate (NY Fed), new IPO
+// registrations (SEC EDGAR's latest S-1 and F-1 filings) and headlines (Google News). The Daily Brief is built only from
+// those facts: numbers are stated as the source gives them and headlines are quoted, never rewritten.
+const INTEL_INDEXES = [["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"], ["^DJI", "Dow"], ["^RUT", "Russell 2000"], ["^VIX", "VIX"]];
+const INTEL_YIELDS = [["^TNX", "10-year Treasury yield"], ["^FVX", "5-year Treasury yield"], ["^IRX", "3-month T-bill yield"]];
+const INTEL_NEWS = {
+  markets: "stock market today when:1d",
+  ipo: "(IPO OR \"pre-IPO\" OR \"files to go public\" OR \"IPO filing\") when:2d",
+  ai: "(AI startup raises OR \"AI funding round\" OR \"AI valuation\") when:2d",
+  aiipo: "(AI IPO OR \"AI company\" \"go public\") when:4d",
+  macro: "(Federal Reserve OR inflation OR \"Treasury yields\" OR jobs report) when:1d",
+  private: "(\"private markets\" OR \"private equity\" OR \"private credit\" OR \"secondary market\" OR \"pre-IPO shares\") when:3d"
+};
+const INTEL_UA = "VPEX Command Center intel@vpexdialer.com";
+function yahooUrl(sym) { return "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=5d&interval=1d"; }
+function yahooPage(sym) { return "https://finance.yahoo.com/quote/" + encodeURIComponent(sym) + "/"; }
+function newsUrl(q) { return "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=en-US&gl=US&ceid=US:en"; }
+function secUrl(form) { return "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=" + encodeURIComponent(form) + "&company=&dateb=&owner=include&start=0&count=100&output=atom"; }
+const EFFR_URL = "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json", EFFR_PAGE = "https://www.newyorkfed.org/markets/reference-rates/effr";
+function rnd(n, d) { const m = Math.pow(10, d); return Math.round(n * m) / m; }
+// One quote: the latest level, the session before it, and when. Yahoo's chartPreviousClose is the close before the whole
+// range, so the day's change is worked out from the last two daily closes.
+function parseYahoo(j, sym, name) {
+  try {
+    const r = j && j.chart && j.chart.result && j.chart.result[0], m = r && r.meta;
+    if (!m || typeof m.regularMarketPrice !== "number") return null;
+    const closes = ((((r.indicators || {}).quote || [])[0] || {}).close || []).filter(function (x) { return typeof x === "number" && isFinite(x); });
+    const last = m.regularMarketPrice, prev = closes.length >= 2 ? closes[closes.length - 2] : null;
+    const out = { sym: sym, name: name || m.shortName || sym, last: rnd(last, 2), at: (Number(m.regularMarketTime) || 0) * 1000, u: yahooPage(sym) };
+    if (prev) { out.prev = rnd(prev, 2); out.chg = rnd(last - prev, 2); out.pct = rnd((last - prev) / prev * 100, 2); }
+    return out;
+  } catch (e) { return null; }
+}
+function parseEffr(j) {
+  try {
+    const r = j && j.refRates && j.refRates[0];
+    if (!r || typeof r.percentRate !== "number") return null;
+    return { rate: r.percentRate, date: str(r.effectiveDate, 12), lo: typeof r.targetRateFrom === "number" ? r.targetRateFrom : null, hi: typeof r.targetRateTo === "number" ? r.targetRateTo : null, u: EFFR_PAGE };
+  } catch (e) { return null; }
+}
+function xmlText(s) {
+  return String(s == null ? "" : s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(Number(n)); }).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+}
+function xmlTag(block, tag) { const m = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">").exec(block); return m ? m[1] : ""; }
+function okLink(u) { u = String(u || "").trim(); return /^https:\/\/[^\s"<>]+$/.test(u) ? u : ""; }
+// Google News search results: the headline (without its " - Source" tail), the outlet, the link and when.
+function parseNews(xml, max) {
+  const out = [], seen = new Set(), items = String(xml || "").split("<item>").slice(1);
+  for (const it of items) {
+    const raw = xmlText(xmlTag(it, "title")), src = xmlText(xmlTag(it, "source")), u = okLink(xmlText(xmlTag(it, "link")));
+    let t = raw; if (src && t.endsWith(" - " + src)) t = t.slice(0, -(src.length + 3)).trim();
+    const at = Date.parse(xmlText(xmlTag(it, "pubDate"))) || 0, key = t.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
+    if (!t || !u || seen.has(key)) continue;
+    seen.add(key); out.push({ t: str(t, 240), src: str(src || "News", 60), u: u, at: at });
+    if (out.length >= (max || 8)) break;
+  }
+  return out;
+}
+// SEC EDGAR's latest filings: "S-1 - Company (CIK) (Filer)". New registrations (S-1, F-1) and amendments (S-1/A, F-1/A)
+// are kept apart; one line per company.
+function parseSec(xml) {
+  const out = [], entries = String(xml || "").split("<entry>").slice(1);
+  for (const e of entries) {
+    const title = xmlText(xmlTag(e, "title")), m = /^([A-Z0-9\-\/]+) - (.+?) \((\d{6,10})\)/.exec(title);
+    const link = /<link[^>]*href="([^"]+)"/.exec(e), filed = /Filed:\s*(?:<\/b>|&lt;\/b&gt;)?\s*(\d{4}-\d{2}-\d{2})/.exec(e);
+    if (!m || !link) continue;
+    const form = m[1], u = okLink(link[1].replace(/&amp;/g, "&"));
+    if (!u) continue;
+    out.push({ form: form, co: str(m[2], 120), cik: m[3], u: u, filed: filed ? filed[1] : "", at: Date.parse(xmlText(xmlTag(e, "updated"))) || 0 });
+  }
+  return out;
+}
+function secNew(list, now, days) {
+  const cut = new Date(now - (days || 7) * 86400000).toISOString().slice(0, 10), seen = new Set(), out = [];
+  (list || []).forEach(function (f) {
+    if (!/^(S-1|F-1)$/.test(f.form) || (f.filed && f.filed < cut) || seen.has(f.cik)) return;
+    seen.add(f.cik); out.push(f);
+  });
+  return out;
+}
+function secAmended(list, now, days) {
+  const cut = new Date(now - (days || 7) * 86400000).toISOString().slice(0, 10), seen = new Set();
+  (list || []).forEach(function (f) { if (/^(S-1|F-1)\/A$/.test(f.form) && (!f.filed || f.filed >= cut)) seen.add(f.cik); });
+  return seen.size;
+}
+function moveWord(q) { return Math.abs(q.pct) < 0.005 ? "was flat" : (q.pct > 0 ? "rose " : "fell ") + Math.abs(q.pct).toFixed(2) + "%"; }
+function fmtLevel(n) { return Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function closeDay(at, now) {
+  const d = nyDate(at), t = nyDate(now), y = nyDate(now - 86400000);
+  if (d === t) return "today";
+  if (d === y) return "yesterday";
+  return "on " + new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long" }).format(new Date(at));
+}
+function joinNames(a) { return a.length <= 1 ? a.join("") : a.length === 2 ? a[0] + " and " + a[1] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+// 3 to 5 talking points, each built from facts the server just read, each with the links those facts came from.
+function briefMessage(d) {
+  const b = d.brief || [];
+  return { kind: "brief", title: "Your morning brief: " + b.length + " talking point" + (b.length === 1 ? "" : "s"), body: str(b[0] ? b[0].t : "", 170),
+    link: APP_URL + "#command", tag: "vpex-brief-" + str(d.date, 12), leadId: "", office: "" };
+}
+function intelBrief(d, now) {
+  const pts = [], by = {}; (d.markets || []).forEach(function (q) { by[q.sym] = q; });
+  const sp = by["^GSPC"], nq = by["^IXIC"], dj = by["^DJI"];
+  if (sp && typeof sp.pct === "number") {
+    const parts = ["the S&P 500 " + moveWord(sp) + " to " + fmtLevel(sp.last)], src = [{ l: "S&P 500 · Yahoo Finance", u: sp.u }];
+    if (nq && typeof nq.pct === "number") { parts.push("the Nasdaq " + moveWord(nq)); src.push({ l: "Nasdaq · Yahoo Finance", u: nq.u }); }
+    if (dj && typeof dj.pct === "number") { parts.push("the Dow " + moveWord(dj)); src.push({ l: "Dow · Yahoo Finance", u: dj.u }); }
+    pts.push({ k: "markets", t: "Stocks: " + joinNames(parts) + " " + closeDay(sp.at, now) + ".", src: src });
+  }
+  const y10 = (d.yields || []).filter(function (q) { return q.sym === "^TNX"; })[0], ef = d.effr;
+  if (y10 || ef) {
+    const bits = [], src = [];
+    if (y10) { bits.push("the 10-year Treasury yield is " + y10.last.toFixed(2) + "%" + (typeof y10.chg === "number" && Math.round(Math.abs(y10.chg) * 100) >= 1 ? " (" + (y10.chg > 0 ? "up " : "down ") + Math.round(Math.abs(y10.chg) * 100) + " basis points on the day)" : "")); src.push({ l: "10-year yield · Yahoo Finance", u: y10.u }); }
+    if (ef) { bits.push("the effective fed funds rate is " + ef.rate.toFixed(2) + "%" + (typeof ef.lo === "number" && typeof ef.hi === "number" ? " (target range " + ef.lo.toFixed(2) + "–" + ef.hi.toFixed(2) + "%)" : "")); src.push({ l: "Effective fed funds rate · NY Fed", u: ef.u }); }
+    pts.push({ k: "rates", t: "Rates: " + joinNames(bits) + ".", src: src });
+  }
+  const fl = d.filings || [];
+  if (fl.length) {
+    const names = fl.slice(0, 3).map(function (f) { return f.co; });
+    pts.push({ k: "ipo", t: "IPO pipeline: " + fl.length + " compan" + (fl.length === 1 ? "y" : "ies") + " filed new S-1 or F-1 registration statements with the SEC in the past week (the forms used for IPOs and other share offerings), including " + joinNames(names) + ".",
+      src: [{ l: "SEC EDGAR latest filings", u: secUrl("S-1") }].concat(fl.slice(0, 3).map(function (f) { return { l: f.co + " · " + f.form, u: f.u }; })) });
+  }
+  const N = d.news || {}, quote = function (k, label) { const a = (N[k] || [])[0]; if (!a) return false; pts.push({ k: k, t: label + ": “" + a.t + "” (" + a.src + ").", src: [{ l: a.src, u: a.u }] }); return true; };
+  quote("ai", "AI");
+  if (!fl.length) quote("ipo", "IPO news");
+  if (pts.length < 5 && !quote("private", "Private markets")) quote("macro", "Macro");
+  if (pts.length < 3) quote("macro", "Macro");
+  return pts.slice(0, 5).map(function (p) { p.t = p.t.replace(/\.\.$/, "."); return p; });
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -856,4 +990,5 @@ module.exports = {
   SAVE_WINDOW, SAVE_GRACE, saveDates, saveAudit, saveDecision, saveMessage,
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
+  INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN };

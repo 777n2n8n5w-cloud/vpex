@@ -105,6 +105,13 @@ CASES = [
     case("hiring: a rep can't list applicants", "DENY", "list", "hiring/apps/items", TEAM1),
     case("hiring: nobody signed out reads anything", "DENY", "get", "hiring/apps/items/a1", None, old={"firstName": "Ava"}),
     case("hiring: nobody adds an application directly", "DENY", "create", "hiring/apps/items/a2", None, new={"firstName": "X", "status": "Approved"}),
+    case("agents: owner reads the morning brief", "ALLOW", "get", "agents/intel/items/latest", OWNER, old={"brief": []}),
+    case("agents: owner approves a proposal", "ALLOW", "update", "agents/queue/items/q1", OWNER, new={"status": "approved"}, old={"status": "pending"}),
+    case("agents: owner reads the activity log", "ALLOW", "list", "agents/log/items", OWNER),
+    case("agents: an office admin can't read the queue", "DENY", "list", "agents/queue/items", ADM1),
+    case("agents: an original-team admin can't approve anything", "DENY", "update", "agents/queue/items/q1", who("tadm", "lee@dovetail-f863c.firebaseapp.com"), new={"status": "approved"}, old={"status": "pending"}),
+    case("agents: a rep can't read the brief", "DENY", "get", "agents/intel/items/latest", TEAM1, old={"brief": []}),
+    case("agents: nobody signed out writes intel", "DENY", "create", "agents/intel/items/latest", None, new={"brief": []}),
     case("hiring: a signed-in rep can't add or change one", "DENY", "update", "hiring/apps/items/a1", TEAM1, new={"status": "Approved"}, old={"status": "New"}),
     case("hiring: a rep can't edit the influencer roster", "DENY", "create", "hiring/inf/items/ME", TEAM1, new={"name": "Me"}),
     # ---- known-good controls (rules already live) ----

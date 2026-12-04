@@ -123,7 +123,7 @@ const GH = { workflow_runs: [
     const before = items.length;
     await ev(page, () => { const li = [...document.querySelectorAll('#cx-needs .cx-in')].find(x => /Quiet Co/.test(x.innerText)); li.querySelector('[data-cx-snooze]').click(); }); await page.waitForTimeout(300);
     check('needs: Later hides it until tomorrow' + tag, await ev(page, () => ![...document.querySelectorAll('#cx-needs .cx-in')].some(x => /Quiet Co/.test(x.innerText))) && await ev(page, () => document.querySelectorAll('#cx-needs .cx-in').length) === before - 1);
-    check('status line: urgent, needs you, ideas' + tag, /^3 urgent · 9 need you · 3 ideas$/.test(await txt(page, '#cxStatus')), await txt(page, '#cxStatus'));
+    check('status line: urgent, needs you, ideas (agents\' proposals waiting for your OK count as one)' + tag, /^3 urgent · 10 need you · 3 ideas$/.test(await txt(page, '#cxStatus')), await txt(page, '#cxStatus'));
     // a one-tap fix: +7 trial days for Acme, from the trial-ending card
     await ev(page, () => { const li = [...document.querySelectorAll('#cx-needs .cx-in')].find(x => /Acme Auto Sales: trial ends/.test(x.innerText)); [...li.querySelectorAll('button')].find(b => /\+7 trial days/.test(b.innerText)).click(); }); await page.waitForTimeout(700);
     let d = await fs(page);

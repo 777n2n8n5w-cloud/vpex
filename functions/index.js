@@ -709,3 +709,61 @@ exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxIns
     if (!res.headersSent) res.status(500).json({ error: "later" });
   }
 });
+
+// ---------- Agent City: the intelligence desk ----------
+// The Market Analyst, AI Sector Scout, Finance Desk and Daily Brief read what this writes: agents/intel/items/latest (and a
+// copy per New York day in agents/intel/days/{date}), owner-only by the database rules. Free public sources, every fact
+// with its link; a source that doesn't answer is named in errs and the rest still go out.
+async function intelGet(url, kind) {
+  const r = await fetch(url, { headers: { "User-Agent": L.INTEL_UA, "Accept": kind === "json" ? "application/json" : "application/xml,text/xml,*/*" }, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text();
+  if (t.length > 3000000) throw new Error("too big");
+  return kind === "json" ? JSON.parse(t) : t;
+}
+async function intelRun(why) {
+  const now = Date.now(), errs = [];
+  const take = function (name, p) { return p.catch(function (e) { errs.push(name); logger.warn("intel source failed", { src: name, err: String(e && e.message || e).slice(0, 120) }); return null; }); };
+  const quotes = function (list) { return Promise.all(list.map(function (q) { return take(q[1], intelGet(L.yahooUrl(q[0]), "json").then(function (j) { return L.parseYahoo(j, q[0], q[1]); })); })); };
+  const [markets, yields, effrJ, s1, f1, ...news] = await Promise.all([
+    quotes(L.INTEL_INDEXES), quotes(L.INTEL_YIELDS),
+    take("NY Fed", intelGet(L.EFFR_URL, "json")),
+    take("SEC S-1", intelGet(L.secUrl("S-1"), "xml")), take("SEC F-1", intelGet(L.secUrl("F-1"), "xml"))
+  ].concat(Object.keys(L.INTEL_NEWS).map(function (k) { return take("News: " + k, intelGet(L.newsUrl(L.INTEL_NEWS[k]), "xml")); })));
+  const filingsAll = L.parseSec(s1 || "").concat(L.parseSec(f1 || ""));
+  const d = { at: now, date: L.nyDate(now), why: why || "schedule",
+    markets: markets.filter(Boolean), yields: yields.filter(Boolean), effr: effrJ ? L.parseEffr(effrJ) : null,
+    filings: L.secNew(filingsAll, now, 7).slice(0, 30), amended: L.secAmended(filingsAll, now, 7), news: {} };
+  Object.keys(L.INTEL_NEWS).forEach(function (k, i) { d.news[k] = news[i] ? L.parseNews(news[i], 8) : []; });
+  d.brief = L.intelBrief(d, now);
+  d.errs = errs;
+  await db.doc("agents/intel/items/latest").set(d);
+  await db.doc("agents/intel/days/" + d.date).set(d);
+  await db.collection("agents/log/items").add({ agent: "brief", t: d.brief.length ? "Brief ready: " + d.brief.length + " talking points" : "No brief: the sources didn't answer", d: errs.length ? "Didn't answer: " + errs.join(", ") : "Every source answered", at: now }).catch(function () {});
+  logger.info("intel", { why: why || "schedule", points: d.brief.length, errs: errs.length });
+  return d;
+}
+exports.intelMorning = onSchedule({ schedule: "15 6 * * *", timeZone: "America/New_York", retryCount: 1, timeoutSeconds: 120 }, async function () {
+  const d = await intelRun("morning");
+  // the first talking point on the owner's lock screen, the rest one tap away
+  try { const uid = await owner(); if (uid && d.brief.length) await sendTo(uid, [L.briefMessage(d)], 4 * 3600); } catch (e) { logger.warn("brief alert failed", { err: String(e).slice(0, 200) }); }
+});
+exports.intelClose = onSchedule({ schedule: "35 16 * * 1-5", timeZone: "America/New_York", retryCount: 1, timeoutSeconds: 120 }, async function () { await intelRun("close"); });
+// "Refresh" in Command → Agents: the owner's own login only (Authorization: Bearer <ID token>), at most every 2 minutes.
+exports.intelNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstances: 1, timeoutSeconds: 120 }, async function (req, res) {
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  const m = /^Bearer (.{20,4096})$/.exec(String(req.get("Authorization") || ""));
+  if (!m) { res.status(401).json({ error: "sign-in" }); return; }
+  let caller; try { caller = await admin.auth().verifyIdToken(m[1]); } catch (e) { res.status(401).json({ error: "sign-in" }); return; }
+  if (caller.email !== L.OWNER_EMAIL) { res.status(403).json({ error: "owner" }); return; }
+  try {
+    const cur = await db.doc("agents/intel/items/latest").get();
+    if (cur.exists && Date.now() - (Number(cur.get("at")) || 0) < 120000) { res.status(200).json({ ok: true, cached: true }); return; }
+    const d = await intelRun("refresh");
+    res.status(200).json({ ok: true, points: d.brief.length, errs: d.errs });
+  } catch (e) {
+    logger.error("intelNow failed", { err: String(e).slice(0, 200) });
+    res.status(500).json({ error: "later" });
+  }
+});

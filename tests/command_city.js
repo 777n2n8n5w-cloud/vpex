@@ -47,9 +47,9 @@ const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
     check('the dock scrolls sideways on a phone (only the city itself takes over touch)' + tag, await ev(() => getComputedStyle(document.getElementById('cxcDock')).touchAction !== 'none' && getComputedStyle(document.getElementById('cxcCv')).touchAction === 'none'));
     check('district names are on the city and can be tapped' + tag, await ev(() => window.__city.s.hits.filter(h => h.dist).length >= 6));
-    check('dock: Needs you count first, then every district' + tag, /^Needs you 10 Headquarters Your floor \d+ Offices \d+ Hiring Growth Content \d+ Systems \d+ City Hall$/.test(dock), dock);
+    check('dock: Agents, Approvals waiting, Needs you count, then every district' + tag, /^Agents Approvals \d+ Needs you 11 Headquarters Your floor \d+ Offices \d+ Hiring Growth Content \d+ Systems \d+ City Hall$/.test(dock), dock);
     check('ticker shows the latest pulse' + tag, /interested|callback|signup|started dialing/i.test(await ev(() => document.getElementById('cxcTick').innerText)));
-    check('status line still reads like the panels' + tag, /^3 urgent · 9 need you · 3 ideas$|^3 urgent · 10 need you/.test(await ev(() => document.getElementById('cxStatus').textContent)), await ev(() => document.getElementById('cxStatus').textContent));
+    check('status line still reads like the panels' + tag, /^3 urgent · 1[01] need you · 3 ideas$/.test(await ev(() => document.getElementById('cxStatus').textContent)), await ev(() => document.getElementById('cxStatus').textContent));
 
     // into Your floor from the dock
     await ev(() => document.querySelector('[data-cxc-go="floor"]').click()); await page.clock.runFor(2000); await page.waitForTimeout(200);
