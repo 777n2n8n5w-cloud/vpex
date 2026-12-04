@@ -159,6 +159,46 @@ const SHEET = [
     check('prospects: a replied prospect is on the VPEX follow-up list' + tag, await ev(() => window.__ag.all().fu_v.finds.some(f => /Kim Park/.test(f.t))));
     check('prospects: one with no email or phone is flagged, not silently stuck' + tag, await ev(() => { const S = window.__ag.so.SO; S.pros.push({ id: 'pz', co: 'Nowhere Inc', name: '', email: '', phone: '', st: 'new', at: Date.now(), hist: [{ st: 'new', at: Date.now() }] }); window.__ag.AG.cache = null; const a = window.__ag.all(); S.pros.pop(); return a.msg_v.finds.some(f => /no email or phone/.test(f.t) && /Nowhere Inc/.test(f.d)); }));
 
+    // ---- autopilot: agents do the internal work themselves, each step logged with Undo ----
+    await ev(() => { const L = window.__ag.so.leads(), T = window.__ag.so.tasks(), now = Date.now();
+      // a late follow-up with Jordan, who isn't dialing today (Mia is)
+      T.filter(t => t.leadId === 'L2').forEach(t => { t.assignee = { uid: 'r3', name: 'Jordan Lee' }; }); L.filter(l => l.id === 'L2')[0].owner = { uid: 'r3', name: 'Jordan Lee' };
+      // a qualified deal nobody has touched in 10 days, nothing booked
+      L.push({ id: 'Lq', name: 'Quinn Stall', phone: '(201) 555-0111', stage: 'Qualified', amount: 30000, outcome: 'noanswer', status: 'done', calledAt: new Date(now - 10 * 864e5).toISOString(), owner: { uid: 'r1', name: 'Mia Chen' }, tasks: [] });
+      // a big call in 3 hours
+      T.push({ id: 'tBig', leadId: 'L1', leadName: 'Grace Hayes', type: 'Call', priority: 'High', dueAt: now + 3 * 3600000, due: '', note: 'Funding call', done: false, appt: true, assignee: { uid: 'r1', name: 'Mia Chen' } });
+      // a prospect who turns out to be a customer office (same phone as Acme's owner)
+      window.__ag.so.calls().push({ id: 'cNow', leadId: 'L1', name: 'Grace Hayes', outcomeKey: 'noanswer', outcome: 'No answer', attempt: 1, timestamp: new Date(now - 10 * 60000).toISOString(), by: { uid: 'r1', name: 'Mia Chen' } });
+      window.__ag.so.SO.pros.push({ id: 'pAcme', co: 'Newco Solar LLC', name: 'Kim Lo', phone: '', email: '', st: 'contacted', at: now, hist: [{ st: 'new', at: now }, { st: 'contacted', at: now }] });
+      window.__ag.so.SO.plan = Object.assign({}, window.__ag.so.SO.plan || {}, { auto: true }); });
+    const nWork = await ev(() => window.__ag.so.work()); await page.waitForTimeout(400);
+    const W = await ev(() => { const T = window.__ag.so.tasks(), L = window.__ag.so.leads(); return {
+      amelia: T.filter(t => t.leadId === 'L3' && !t.done && t.by === 'fu_d').length, cora: T.filter(t => t.leadId === 'Lcold' && !t.done && /Reconnect/.test(t.note)).length,
+      l2: L.filter(l => l.id === 'L2')[0].owner, l2t: T.filter(t => t.leadId === 'L2' && !t.done).map(t => t.assignee && t.assignee.uid),
+      quinn: T.filter(t => t.leadId === 'Lq' && !t.done && t.by === 'cl_d').map(t => t.note), big: T.filter(t => t.id === 'tBig')[0].note,
+      acme: window.__ag.so.SO.pros.filter(p => p.id === 'pAcme')[0].st, log: window.__ag.AG.log.filter(x => x.w).map(x => x.agent + ': ' + x.t) }; });
+    check('autopilot: it did the work, not just reported it' + tag, nWork >= 5, [nWork, W.log]);
+    check('autopilot: a warm lead with nothing booked gets a follow-up' + tag, W.amelia === 1, W);
+    check('autopilot: an interested lead gone cold gets a reconnect call booked' + tag, W.cora === 1, W);
+    check('autopilot: a late follow-up moves from a rep who isn\'t dialing to one who is' + tag, W.l2 && W.l2.uid !== 'r3' && W.l2t.every(u => u === W.l2.uid), W);
+    check('autopilot: a stalled deal gets its next step booked' + tag, W.quinn.length === 1 && /Qualified, quiet 10 days/.test(W.quinn[0]), W.quinn);
+    check('autopilot: call prep is written onto the big call, where the rep sees it' + tag, /^Funding call · Prep: /.test(W.big) && /Angle|Lock in|decision|next step/i.test(W.big), W.big);
+    check('autopilot: a prospect that\'s already a customer office is marked as on trial' + tag, W.acme === 'trial', [W.acme, await ev(() => window.__ag.so.offices())]);
+    const again = await ev(() => window.__ag.so.work());
+    check('autopilot: running again doesn\'t book anything twice' + tag, again === 0, again);
+    db = await fs1();
+    check('autopilot: every action is in the log with what to undo' + tag, Object.keys(db).filter(k => k.startsWith('agents/log/items/') && db[k].w && db[k].u).length >= nWork);
+    await ev(() => window.__ag.open('fu_d')); await page.waitForTimeout(250);
+    check('autopilot: the agent\'s panel lists what it did today, with Undo' + tag, await ev(() => /Done on its own/.test(document.querySelector('#cxcBody').innerText) && document.querySelectorAll('#cxcBody [data-ag-undo]').length >= 2));
+    // undo puts things back
+    const uids = await ev(() => { const L = window.__ag.AG.log.filter(x => x.w && !x.undone); return { task: (L.filter(x => x.u.k === 'task' && x.u.lid === 'L3')[0] || {}).id, move: (L.filter(x => x.u.k === 'move')[0] || {}).id, note: (L.filter(x => x.u.k === 'note' && x.u.tid === 'tBig')[0] || {}).id, pros: (L.filter(x => x.u.k === 'pros')[0] || {}).id }; });
+    await ev(id => document.querySelector('[data-ag-undo="' + id + '"]').click(), uids.task); await page.waitForTimeout(300);
+    for (const k of ['move', 'note', 'pros']) { await ev(id => window.__ag.so.undo(id), uids[k]); await page.waitForTimeout(150); }
+    const U = await ev(() => { const T = window.__ag.so.tasks(), L = window.__ag.so.leads(); return { amelia: T.filter(t => t.leadId === 'L3' && !t.done && t.by === 'fu_d').length, l2: L.filter(l => l.id === 'L2')[0].owner, big: T.filter(t => t.id === 'tBig')[0].note, acme: window.__ag.so.SO.pros.filter(p => p.id === 'pAcme')[0].st }; });
+    check('undo: the booked follow-up is gone, the late one is back with Jordan, the prep note is removed, the prospect is back' + tag, U.amelia === 0 && U.l2 && U.l2.uid === 'r3' && U.big === 'Funding call' && U.acme === 'contacted', U);
+    check('undo: an undone step isn\'t redone on the next run' + tag, await ev(() => { window.__ag.so.work(); const T = window.__ag.so.tasks(); return T.filter(t => t.id === 'tBig')[0].note === 'Funding call' && !T.some(t => t.leadId === 'L3' && !t.done && t.by === 'fu_d') && window.__ag.so.leads().filter(l => l.id === 'L2')[0].owner.uid === 'r3' && window.__ag.so.SO.pros.filter(p => p.id === 'pAcme')[0].st === 'contacted'; }));
+    check('autopilot off: nothing happens' + tag, await ev(() => { window.__ag.so.SO.plan.auto = false; const T = window.__ag.so.tasks(); T.push({ id: 'tBig2', leadId: 'L1', type: 'Call', dueAt: Date.now() + 3600000, note: 'x', done: false, appt: true }); const n = window.__ag.so.work(); const ok = n === 0 && T.filter(t => t.id === 'tBig2')[0].note === 'x'; window.__ag.so.SO.plan.auto = true; return ok; }));
+
     // ---- the plan ----
     await ev(() => window.__ag.open('dir')); await page.waitForTimeout(300);
     await ev(() => { const v = { soTarget: 2000000, soBy: '2028-12-31', soShare: 25, soFirm: 'Northwind Capital', soCheck: 100000, soFee: 5, soA2c: 20, soAtt: 3, soReps: 10, soTtp: 30, soChurn: 3, soReply: 5, soR2t: 40 };

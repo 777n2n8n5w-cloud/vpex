@@ -21,6 +21,7 @@ function seed() {
   db['members/r2'] = { username: 'sam', name: 'Sam Ortiz', role: 'rep', active: true };
   db['members/r3'] = { username: 'jordan', name: 'Jordan Lee', role: 'rep', active: true };
   db['config/billing'] = { price: 49, foundingPrice: 29 };
+  db['agents/cfg/items/plan'] = { auto: false };   // agents' autopilot off here: these checks read the floor as it was left (tests/sales_org.js turns it on)
   // the owner's floor today: Mia 30 calls up to a minute ago (8 conversations, 4 interested), Sam 8 calls, last one 50 minutes ago
   const calls = {};
   const call = (uid, name, i, ts, o) => { calls[uid + i] = { leadId: 'L' + (i % 5), name: 'Lead ' + i, outcomeKey: o, outcome: o, attempt: 1, timestamp: iso(ts), by: { uid, name } }; };

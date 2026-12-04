@@ -112,6 +112,8 @@ CASES = [
     case("agents: an original-team admin can't approve anything", "DENY", "update", "agents/queue/items/q1", who("tadm", "lee@dovetail-f863c.firebaseapp.com"), new={"status": "approved"}, old={"status": "pending"}),
     case("agents: a rep can't read the brief", "DENY", "get", "agents/intel/items/latest", TEAM1, old={"brief": []}),
     case("agents: nobody signed out writes intel", "DENY", "create", "agents/intel/items/latest", None, new={"brief": []}),
+    case("server keys: not even the owner's login can read them", "DENY", "get", "serverKeys/agentsInbox", OWNER, old={"pem": "x"}),
+    case("server keys: nobody can write one", "DENY", "create", "serverKeys/agentsInbox", OWNER, new={"pem": "x"}),
     case("hiring: a signed-in rep can't add or change one", "DENY", "update", "hiring/apps/items/a1", TEAM1, new={"status": "Approved"}, old={"status": "New"}),
     case("hiring: a rep can't edit the influencer roster", "DENY", "create", "hiring/inf/items/ME", TEAM1, new={"name": "Me"}),
     # ---- known-good controls (rules already live) ----

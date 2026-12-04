@@ -1,0 +1,14 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.1 084b4234",
+  "osm3s": { "timestamp_osm_base": "2026-12-04T07:00:00Z", "timestamp_areas_base": "2026-12-03T22:00:00Z", "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL." },
+  "elements": [
+    { "type": "node", "id": 4410000001, "lat": 40.4401, "lon": -74.1601, "tags": { "name": "Bayshore Insurance Agency", "office": "insurance", "phone": "+1 732-555-0101", "website": "https://www.bayshoreins.example", "addr:city": "Hazlet", "addr:state": "NJ" } },
+    { "type": "way", "id": 512000002, "center": { "lat": 40.35, "lon": -74.07 }, "tags": { "name": "Shore Point Insurance", "office": "insurance", "contact:phone": "(732) 555-0102", "contact:email": "Info@ShorePointIns.example", "addr:city": "Red Bank" } },
+    { "type": "node", "id": 4410000003, "lat": 40.5, "lon": -74.3, "tags": { "name": "Raritan Valley Insurance", "office": "insurance", "website": "raritanvalleyins.example" } },
+    { "type": "node", "id": 4410000004, "lat": 40.6, "lon": -74.2, "tags": { "office": "insurance", "phone": "+1 908-555-0104" } },
+    { "type": "node", "id": 4410000005, "lat": 40.7, "lon": -74.1, "tags": { "name": "No Contact Insurance", "office": "insurance" } },
+    { "type": "node", "id": 4410000006, "lat": 40.8, "lon": -74.0, "tags": { "name": "Bayshore Insurance (2nd office)", "office": "insurance", "phone": "732.555.0101" } },
+    { "type": "node", "id": 4410000007, "lat": 40.9, "lon": -74.0, "tags": { "name": "Garden State Brokers", "office": "insurance", "phone": "+1 201 555 0107", "website": "https://www.facebook.com/gsbrokers" } }
+  ]
+}

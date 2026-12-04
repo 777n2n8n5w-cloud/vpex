@@ -779,3 +779,78 @@ exports.intelNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstan
     res.status(500).json({ error: "later" });
   }
 });
+
+// ---------- Agent City: VPEX Lead Gen finds new prospects every weekday morning, on its own ----------
+// Asks OpenStreetMap's public business listings for sales floors (see L.LG_SEGS) in your states, skips any it has seen,
+// looks on each new company's own website for a business email, and adds them to agents/prospects/items as "new".
+// The Email & Text agent then drafts openers for your OK. Settings: plan.lg in agents/cfg/items/plan.
+async function lgFetchText(url, ms, max) {
+  const r = await fetch(url, { headers: { "User-Agent": L.INTEL_UA, "Accept": "text/html,*/*" }, redirect: "follow", signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text(); return t.slice(0, max || 400000);
+}
+async function lgRun(why) {
+  const now = Date.now(), planD = await db.doc("agents/cfg/items/plan").get().catch(function () { return null; });
+  const cfg = L.lgCfg(planD && planD.exists ? planD.data() : {});
+  if (!cfg.on) return { added: 0, off: true };
+  const prosQ = await db.collection("agents/prospects/items").select("osm", "phone", "web").get();
+  const known = L.lgKnown(prosQ.docs.map(function (d) { return d.data() || {}; }));
+  const dayN = Math.floor(now / 864e5), combos = L.lgCombos(cfg, dayN, 3), errs = [], picked = [], where = [];
+  for (const c of combos) {
+    if (picked.length >= cfg.perDay) break;
+    try {
+      let j = null, why = "";
+      for (const url of L.OVERPASS_URLS) {   // a busy server answers 502/504 or an error page: ask the next copy
+        try {
+          const r = await fetch(url, { method: "POST", headers: { "User-Agent": L.INTEL_UA, "Content-Type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(L.overpassQuery(c[0], c[1])), signal: AbortSignal.timeout(65000) });
+          if (!r.ok) { why = "HTTP " + r.status; continue; }
+          const t = await r.text(); j = JSON.parse(t); if (!Array.isArray(j.elements)) { j = null; why = "no list"; continue; }
+          break;
+        } catch (e) { why = String(e && e.name || e).slice(0, 40); }
+      }
+      if (!j) throw new Error(why || "no answer");
+      const found = L.lgFresh(L.parseOverpass(j, c[0], c[1]), known);
+      const take = found.slice(0, cfg.perDay - picked.length);
+      take.forEach(function (p) { known.osm[p.osm] = 1; const d = L.lgDigits(p.phone); if (d) known.ph[d] = 1; const dm = L.lgDomain(p.web); if (dm) known.dom[dm] = 1; });
+      if (take.length) { picked.push.apply(picked, take); where.push(take.length + " " + (take.length === 1 ? L.LG_SEGS[c[0]].label.toLowerCase() : L.LG_SEGS[c[0]].pl) + " in " + c[1]); }
+    } catch (e) { errs.push(c.join(" ")); logger.warn("leadgen source failed", { combo: c.join(" "), err: String(e && e.message || e).slice(0, 120) }); }
+    await new Promise(function (r) { setTimeout(r, 1500); });   // one question at a time: the listings are a shared free service
+  }
+  // a business email from each company's own site, a few at a time
+  const sites = picked.filter(function (p) { return !p.email && p.web && !/facebook|instagram|linkedin|yelp|google\./i.test(p.web); });
+  for (let i = 0; i < sites.length; i += 5) {
+    await Promise.all(sites.slice(i, i + 5).map(async function (p) {
+      try { p.email = L.emailFromHtml(await lgFetchText(p.web, 6000), p.web); } catch (e) {}
+      if (!p.email) try { p.email = L.emailFromHtml(await lgFetchText(p.web.replace(/\/+$/, "") + "/contact", 5000), p.web); } catch (e) {}
+    }));
+  }
+  const batch = db.batch();
+  picked.forEach(function (p, i) { batch.set(db.collection("agents/prospects/items").doc(), L.lgRecord(p, now, i)); });
+  if (picked.length) await batch.commit();
+  const withEmail = picked.filter(function (p) { return p.email; }).length;
+  await db.collection("agents/log/items").add({ agent: "lg_v", w: 1, at: now,
+    t: picked.length ? "Found " + picked.length + " new prospect" + (picked.length === 1 ? "" : "s") : "No new prospects today",
+    d: (where.length ? where.join(", ") + ". " : "") + (picked.length ? withEmail + " with a business email, " + (picked.length - withEmail) + " phone only. " : "") + (errs.length ? "Listings didn't answer for: " + errs.join(", ") + "." : "") }).catch(function () {});
+  logger.info("leadgen", { why: why || "schedule", added: picked.length, email: withEmail, errs: errs.length });
+  return { added: picked.length, email: withEmail, errs: errs };
+}
+exports.leadGenDaily = onSchedule({ schedule: "20 7 * * 1-5", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 540, memory: "512MiB" }, async function () { await lgRun("morning"); });
+// "Find prospects now" in Command → VPEX Lead Gen: the owner's own login only, at most every 10 minutes
+exports.leadGenNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstances: 1, timeoutSeconds: 540, memory: "512MiB" }, async function (req, res) {
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  const m = /^Bearer (.{20,4096})$/.exec(String(req.get("Authorization") || ""));
+  if (!m) { res.status(401).json({ error: "sign-in" }); return; }
+  let caller; try { caller = await admin.auth().verifyIdToken(m[1]); } catch (e) { res.status(401).json({ error: "sign-in" }); return; }
+  if (caller.email !== L.OWNER_EMAIL) { res.status(403).json({ error: "owner" }); return; }
+  try {
+    const last = await db.doc("agents/state/items/leadgen").get();
+    if (last.exists && Date.now() - (Number(last.get("at")) || 0) < 600000) { res.status(200).json({ ok: true, wait: true }); return; }
+    await db.doc("agents/state/items/leadgen").set({ at: Date.now() });
+    const r = await lgRun("button");
+    res.status(200).json({ ok: true, added: r.added, email: r.email || 0, errs: r.errs || [] });
+  } catch (e) {
+    logger.error("leadGenNow failed", { err: String(e).slice(0, 200) });
+    res.status(500).json({ error: "later" });
+  }
+});
