@@ -202,6 +202,12 @@ const SHEET = [
     check('undo: an undone step isn\'t redone on the next run' + tag, await ev(() => { window.__ag.so.work(); const T = window.__ag.so.tasks(); return T.filter(t => t.id === 'tBig')[0].note === 'Funding call' && !T.some(t => t.leadId === 'L3' && !t.done && t.by === 'fu_d') && window.__ag.so.leads().filter(l => l.id === 'L2')[0].owner.uid === 'r3' && window.__ag.so.SO.pros.filter(p => p.id === 'pAcme')[0].st === 'contacted'; }));
     check('autopilot off: nothing happens' + tag, await ev(() => { window.__ag.so.SO.plan.auto = false; const T = window.__ag.so.tasks(); T.push({ id: 'tBig2', leadId: 'L1', type: 'Call', dueAt: Date.now() + 3600000, note: 'x', done: false, appt: true }); const n = window.__ag.so.work(); const ok = n === 0 && T.filter(t => t.id === 'tBig2')[0].note === 'x'; window.__ag.so.SO.plan.auto = true; return ok; }));
 
+    // what the inbox-and-calendar watch writes shows where you'd look for it
+    check('a demo from your calendar leads VPEX Closing, with its time and call prep' + tag, await ev(() => { const S = window.__ag.so.SO, now = Date.now(); S.pros.push({ id: 'pDemo', co: 'Peak Solar', name: 'Bo Hart', email: 'bo@peak.example', st: 'demo', demoAt: now + 5 * 3600000, prep: 'Peak Solar: 14 reps, hiring 6 more. Ask who dials today.', at: now, hist: [{ st: 'demo', at: now }] });
+      S.pros.push({ id: 'pRep', co: 'Harbor Two', email: 'h@h2.example', st: 'replied', lastReplyAt: now - 3600000, at: now, hist: [{ st: 'replied', at: now - 3600000 }] });
+      window.__ag.AG.cache = null; const a = window.__ag.all(); const f = a.cl_v.finds[0]; const r = a.fu_v.finds.filter(x => /Harbor Two/.test(x.t))[0]; S.pros.splice(-2, 2);
+      return /Peak Solar/.test(f.t) && /Demo today|Demo tomorrow|Demo .*(AM|PM)/.test(f.d) && /Prep: Peak Solar: 14 reps/.test(f.d) && r && /Replied by email/.test(r.d); }));
+
     // ---- the plan ----
     await ev(() => window.__ag.open('dir')); await page.waitForTimeout(300);
     await ev(() => { const v = { soTarget: 2000000, soBy: '2028-12-31', soShare: 25, soFirm: 'Northwind Capital', soCheck: 100000, soFee: 5, soA2c: 20, soAtt: 3, soReps: 10, soTtp: 30, soChurn: 3, soReply: 5, soR2t: 40 };

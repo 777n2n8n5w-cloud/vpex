@@ -107,6 +107,9 @@ check('saved as a new prospect with its journey started and its source', rec.st 
   r = await call({ authorization: 'Bearer ' + OWNER_TOKEN });
   check('button: pressed again within 10 minutes, it waits', r.s === 200 && r.j.wait === true, r);
   Date.now = realNow; global.setTimeout = realST;
+  // the inbox's own checks (replies, bounces, demos on the calendar) live in Python next to it
+  try { const o = require('child_process').execFileSync('python3', [path.join(__dirname, 'agents_inbox_check.py')], { encoding: 'utf8' }); check('inbox: replies, bounces and calendar demos (' + o.trim() + ')', /0 failed/.test(o), o); }
+  catch (e) { check('inbox: replies, bounces and calendar demos', false, String(e.stdout || e).slice(0, 400)); }
   console.log('agents_leadgen: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL crashed', e && e.stack); process.exit(1); });

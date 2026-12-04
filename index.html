@@ -9522,6 +9522,7 @@ window.VPEX_SIG = [
   .ag-modal { --x-panel: var(--surface); --x-panel2: var(--surface-raised); --x-line: var(--border); --x-text: var(--text); --x-dim: var(--text-dim); --x-faint: var(--text-dim); --x-sig: var(--accent); --x-good: #22a45d; --x-warn: #d08a12; --x-bad: #e0115f; --x-fill: var(--accent); --x-on-fill: #fff; }
   .ag-modal h3 { margin: 0 0 10px; }
   .ag-badge.lt, .ag-qi.lt { color: #1a1d26; }
+  .ag-f > div > p { white-space: pre-line; }
   .ag-p h4 em.ok { background: var(--x-good); }
   .ag-work li.undone b, .ag-work li.undone span { text-decoration: line-through; opacity: .6; }
   .ag-undo { font: inherit; font-size: 12px; font-weight: 700; color: var(--x-sig); background: color-mix(in srgb, var(--x-sig) 10%, transparent); border: 0; border-radius: 999px; padding: 2px 9px; margin-right: 6px; cursor: pointer; }
@@ -28224,7 +28225,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var proSrc = function (p) { return p.src ? { l: "Source", u: p.src } : p.web && /^https:/.test(p.web) ? { l: p.co || "Website", u: p.web } : { l: "Added by you " + cmdAgo(p.at || 0), run: function () { agOpen("lg_v"); } }; };
     var proFind = function (p, extra) {
       var stage = (SO_STAGES.filter(function (s) { return s[0] === p.st; })[0] || ["", p.st])[1], last = (p.hist || []).slice(-1)[0];
-      return { sev: extra && extra.sev || "info", t: (p.co || p.name) + (p.name && p.co ? " · " + p.name + (p.title ? ", " + p.title : "") : "") + " · " + stage, d: (extra && extra.d) || ((p.seg ? p.seg + ". " : "") + (last ? "Last step " + cmdAgo(last.at) + "." : "")),
+      return { sev: extra && extra.sev || "info", t: (p.co || p.name) + (p.name && p.co ? " · " + p.name + (p.title ? ", " + p.title : "") : "") + " · " + stage, d: (extra && extra.d) || ((p.seg ? p.seg + ". " : "") + (p.demoAt && p.demoAt > Date.now() - 3600000 ? "Demo " + whenLc(p.demoAt) + " (on your calendar). " : "") + (p.lastReplyAt ? "Replied by email " + cmdAgo(p.lastReplyAt) + ". " : "") + (p.badEmail && !p.email ? "Email bounced; " + (p.phone ? "call " + p.phone + "." : "needs a new contact.") + " " : "") + (last ? "Last step " + cmdAgo(last.at) + "." : "")) + (p.prep ? "\nPrep: " + p.prep : ""),
         src: [proSrc(p)], acts: SO_STAGES.filter(function (s) { return s[0] !== p.st && s[0] !== "new"; }).slice(0, 6).map(function (s) { return { l: s[1], run: function () { return soProsSave(p, { st: s[0] }, "by you").then(function () { agLog("fu_v", (p.co || p.name) + ": " + s[1], ""); return (p.co || p.name) + ": " + s[1]; }); } }; }) };
     };
     // Lead Gen · VPEX
@@ -28302,7 +28303,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     (function () {
       var finds = [], hot = OC.list.filter(function (o) { return (o.st.kind === "trial" || o.st.kind === "grace") && (o.calls || 0) >= 50; }).sort(function (a, b) { return (b.calls || 0) - (a.calls || 0); });
       hot.forEach(function (o) { var h = cmdSmsHref(o, "founding") || cmdSmsHref(o, "ending"); finds.push({ sev: "opp", t: "Ask " + (o.d.name || o.id) + " for the sale", d: (o.calls || 0) + " calls this week with " + o.reps + " rep" + (o.reps === 1 ? "" : "s") + " on trial. Usage like this is the moment.", src: [{ l: "Office", run: function () { cmdOpenOffice(o.id); } }], acts: h ? [{ l: "Text the offer", href: h }] : [] }); });
-      soPros("demo").concat(soPros("trial")).slice(0, 6).forEach(function (p) { finds.push(proFind(p)); });
+      var demos = SO.pros.filter(function (p) { return p.demoAt && p.demoAt > now - 3600000 && p.st !== "won"; }).sort(function (a, b) { return a.demoAt - b.demoAt; });
+      demos.forEach(function (p) { finds.unshift(proFind(p, { sev: p.demoAt - now < DAY ? "opp" : "info" })); });
+      soPros("demo").concat(soPros("trial")).filter(function (p) { return demos.indexOf(p) < 0; }).slice(0, 6).forEach(function (p) { finds.push(proFind(p)); });
       var need = T.v.perMonth.won, prorate = need * (new Date().getDate() / 30.44);
       R.cl_v = { finds: finds, tgt: prorate, act: A.v.won.month, unit: "new paying offices this month (so far)", line: A.v.paying + " paying office" + (A.v.paying === 1 ? "" : "s") + " · needs " + soN(need) + " new a month", stats: [["Paying offices", A.v.paying], ["Seats", A.v.seats], ["MRR", cmdMoney(A.v.mrr)], ["Hot trials", hot.length], ["Needed a month", soN(need)]] };
     })();
