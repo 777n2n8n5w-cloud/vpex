@@ -12,5 +12,5 @@ KEY=$(openssl rand -hex 32)
 D=$(gzip -9c "$F" | openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -pass "pass:$KEY" | base64 -w0)
 K=$(printf %s "$KEY" | openssl pkeyutl -encrypt -pubin -inkey tools/agents_inbox_pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | base64 -w0)
 [ ${#D} -lt 60000 ] || { echo "Too big for one message (${#D} characters): send fewer prospects"; exit 1; }
-gh workflow run vpex-agents-inbox.yml --ref main -f k="$K" -f d="$D"
+gh api -X POST repos/777n2n8n5w-cloud/vpex/actions/workflows/vpex-agents-inbox.yml/dispatches -f ref=main -f "inputs[k]=$K" -f "inputs[d]=$D" >/dev/null
 echo "Sent. It shows up in Command → Agents → VPEX Lead Gen within a couple of minutes."
