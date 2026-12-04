@@ -45,7 +45,9 @@ const expected = (page, day) => ev(page, day => {
   let open = 0, late = 0, appts = 0; const today = loc(Date.now());
   Object.keys(fs).filter(k => /leadChunks\/c/.test(k)).forEach(k => Object.values(fs[k].leads || {}).forEach(l => {
     (l.tasks || []).forEach(t => { const key = t.due || (t.dueAt ? loc(t.dueAt) : ''); if (!key || t.done) return; if (key === day) open++; if (key < today) late++; });
-    if (l.handoff && l.handoff.apptAt && loc(l.handoff.apptAt) === day) appts++;
+    // a handoff's appointment is listed once: as the closer's task the handoff made (counted above), else as its own row
+    const h = l.handoff, own = h && (l.tasks || []).some(t => (!t.assignee || !h.to || t.assignee.uid === h.to.uid) && ((h.at && t.createdAt === h.at) || (h.apptAt && t.dueAt === h.apptAt)));
+    if (h && h.apptAt && !own && loc(h.apptAt) === day) appts++;
   }));
   return { open, late, appts };
 }, day);

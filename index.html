@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-01">
+<meta name="vpex-build" content="2027-04-02">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -17163,19 +17163,29 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (isAdmin() && TEAM.taskScope === "all") return true;
     var me = TEAM.me && TEAM.me.uid; return !!me && ((hd.to && hd.to.uid === me) || (hd.from && hd.from.uid === me));
   }
+  // The closer's task a handoff made (sendHandoff and the demo create it with the handoff's time): it IS the appointment,
+  // so the Calendar lists it once, as that task (Call, Move, Done), labeled Appointment, not again as a second row.
+  function calHoTask(t, hd) {
+    if (!t || !hd || !t.leadId) return false;
+    var a = t.assignee && t.assignee.uid, to = hd.to && hd.to.uid;
+    if (a && to && a !== to) return false;
+    return (!!hd.at && t.createdAt === hd.at) || (!!hd.apptAt && t.dueAt === hd.apptAt);
+  }
   function calIndex(from, to) {   // items by day for [from, to) date keys, plus open ones from before today
-    var days = {}, today = calKey(new Date()), late = [], m = leadMap();
+    var days = {}, today = calKey(new Date()), late = [], m = leadMap(), hoShown = {};
     var slot = function (k) { return days[k] || (days[k] = { open: 0, done: 0, appts: 0, booked: 0, items: [] }); };
     state.tasks.forEach(function (t) {
       if (!taskScope(t)) return;
+      var lead = t.leadId ? m[t.leadId] : null, ho = lead && lead.handoff && calHoTask(t, lead.handoff) ? lead.handoff : null;
+      if (ho) hoShown[lead.id] = 1;
       var k = calTaskKey(t); if (!k) return;
       if (!t.done && k < today) late.push(t);
       if (k < from || k >= to) return;
-      var d = slot(k); d.items.push({ kind: "task", t: t, lead: t.leadId ? m[t.leadId] : null, at: t.dueAt || 0 });
-      if (t.done) d.done++; else { d.open++; if (t.pinned) d.booked++; }
+      var d = slot(k); d.items.push({ kind: "task", t: t, lead: lead, at: t.dueAt || 0, ho: ho });
+      if (t.done) d.done++; else if (ho) { d.appts++; d.hoOpen = (d.hoOpen || 0) + 1; } else { d.open++; if (t.pinned) d.booked++; }
     });
     state.leads.forEach(function (l) {
-      var hd = l.handoff; if (!hd || !hd.apptAt || !calApptMine(hd)) return;
+      var hd = l.handoff; if (!hd || !hd.apptAt || hoShown[l.id] || !calApptMine(hd)) return;
       var k = calKey(new Date(hd.apptAt)); if (k < from || k >= to) return;
       var d = slot(k); d.items.push({ kind: "appt", hd: hd, lead: l, at: hd.apptAt }); d.appts++;
     });
@@ -17209,7 +17219,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         var k = calKey(d), x = ix.days[k], other = d.getMonth() !== CAL.m, past = k < today, n = x ? x.open + x.appts : 0;
         var hol = calHoliday(k); if (hol && !other) holInMonth = true;
         var label = fmtFor(undefined, { weekday: "long", month: "long", day: "numeric" }).format(d) + (hol ? ", " + hol : "") + (n ? ", " + n + " scheduled" : "") + (x && x.done ? ", " + x.done + " done" : "");
-        html += '<button type="button" role="gridcell" class="cal-day' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (past && x && x.open ? ' late' : '') + (hol ? ' hol' : '') + (closedDayName(k) ? ' closed' : '') + '" data-cal-day="' + k + '" aria-label="' + escapeHtml(label) + '" aria-selected="' + (k === CAL.sel) + '"' + (k === CAL.sel ? '' : ' tabindex="-1"') + '>' +
+        html += '<button type="button" role="gridcell" class="cal-day' + (other ? ' other' : '') + (k === today ? ' today' : '') + (k === CAL.sel ? ' sel' : '') + (past && x && (x.open || x.hoOpen) ? ' late' : '') + (hol ? ' hol' : '') + (closedDayName(k) ? ' closed' : '') + '" data-cal-day="' + k + '" aria-label="' + escapeHtml(label) + '" aria-selected="' + (k === CAL.sel) + '"' + (k === CAL.sel ? '' : ' tabindex="-1"') + '>' +
           '<span class="cal-n">' + d.getDate() + '</span>' +
           (n ? '<span class="cal-c">' + n + '</span>' : x && x.done ? '<span class="cal-c done" aria-hidden="true">✓</span>' : '') +
           (x && (x.appts || x.booked) ? '<i class="cal-dot" aria-hidden="true"></i>' : '') + (hol ? '<i class="cal-hm" aria-hidden="true"></i>' : '') + '</button>';
@@ -17229,13 +17239,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var open = x.items.filter(function (it) { return it.kind === "appt" || !it.t.done; }), done = x.items.filter(function (it) { return it.kind === "task" && it.t.done; });
     open.sort(function (a, b) { return (a.at || 8.64e15) - (b.at || 8.64e15) || (a.kind === "appt" ? -1 : 1); });
     var parts = [];
-    var nt = open.filter(function (it) { return it.kind === "task"; }).length;
+    var nt = open.filter(function (it) { return it.kind === "task" && !it.ho; }).length;
     if (nt) parts.push(nt + " follow-up" + (nt === 1 ? "" : "s"));
     if (x.appts) parts.push(x.appts + " appointment" + (x.appts === 1 ? "" : "s"));
     if (done.length) parts.push(done.length + " done");
     var calls = k <= today ? calCalls(k) : 0;
     if (calls) parts.push(calls + " call" + (calls === 1 ? "" : "s") + " made");
-    var rel = head === "Today" || head === "Tomorrow" || head === "Yesterday", isToday = k === today, tot = nt + done.length;
+    var rel = head === "Today" || head === "Tomorrow" || head === "Yesterday", isToday = k === today, tot = open.filter(function (it) { return it.kind === "task"; }).length + done.length;
     var html = '<section class="cal-day-view" aria-label="' + escapeHtml(full) + '"><div class="cal-day-head"><div><h3>' + escapeHtml(rel ? head : full) + '</h3>' +
       '<p>' + escapeHtml((rel ? full + " \u00b7 " : "") + (parts.length ? parts.join(" \u00b7 ") : "Nothing scheduled")) + '</p>' +
       // today: how much of the day's plan is done
@@ -17283,7 +17293,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="cal-acts">' + (lead ? callLinkHtml(lead, "tasks", null, "cal-call", callIconSvg()) : '') + '</div></div>';
     }
     var t = it.t, k = taskKind(t, lead), over = !t.done && taskDueTs(t) < now - 3600000, their = lead && t.dueAt ? theirTime(t.dueAt, lead) : "";
-    var chip = t.appt ? '<span class="qi-status interested">Appointment</span>' : t.pinned ? '<span class="qi-status interested">Booked</span>' : k === "int" ? '<span class="qi-status interested">Interested</span>' : k === "cb" ? '<span class="qi-status callback">Callback</span>' : k === "retry" ? '<span class="qi-status noanswer">Retry</span>' : '';
+    var chip = t.appt || it.ho ? '<span class="qi-status interested">Appointment</span>' : t.pinned ? '<span class="qi-status interested">Booked</span>' : k === "int" ? '<span class="qi-status interested">Interested</span>' : k === "cb" ? '<span class="qi-status callback">Callback</span>' : k === "retry" ? '<span class="qi-status noanswer">Retry</span>' : '';
     var who = TEAM.on && isAdmin() && !myTask(t) && assigneeOf(t) ? ' · ' + firstName(assigneeOf(t).name) : '';
     return '<div class="cal-item' + (t.done ? ' done' : '') + (over ? ' over' : '') + (next ? ' next' : '') + '"><time class="cal-time">' + escapeHtml(showDay ? dayLabel(new Date(taskDueTs(t) === Infinity ? Date.now() : taskDueTs(t))) : tm) + '</time>' +
       '<button type="button" class="task-check cal-check' + (t.done ? ' done' : '') + '" data-toggle-task="' + t.id + '" aria-label="' + (t.done ? 'Mark not done' : 'Mark done') + '">' + (t.done ? checkIconSvg() : '') + '</button>' +
