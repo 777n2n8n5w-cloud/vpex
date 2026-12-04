@@ -13823,6 +13823,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var PUSH = { busy: false, booted: false, listening: false };
   var PUSH_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
   function pushIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  // what to call this device in the notification texts: VPEX's alerts work on computers too (Chrome, Edge, Firefox, Safari)
+  function pushHere() { var u = navigator.userAgent || ""; return pushIOS() ? (/iPad/.test(u) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad" : "iPhone") : /Android|Mobile/.test(u) ? "phone" : "computer"; }
+  function pushDesk() { return pushHere() === "computer"; }
   function pushHasApi() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
   function pushSdk() { return !!(window.firebase && typeof window.firebase.messaging === "function"); }
   function pushTeamOk() { return !!(TEAM.on && TEAM.me && TEAM.db && !DEMO && !CUSTOMER.firebase) && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)); }
@@ -13848,8 +13851,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var row = document.getElementById("pushRowBtn"), sub = document.getElementById("pushRowSub"); if (!row) return;
     var st = pushStatus();
     row.hidden = st === "na";
-    if (sub) sub.textContent = { on: "On for this phone", off: "Off · tap to turn on", install: "Add " + SHORT_NAME + " to your Home Screen first", update: "Needs iOS 16.4 or newer",
-      unsupported: "Not available in this browser", blocked: "Blocked in your phone’s settings" }[st] || "";
+    if (sub) sub.textContent = { on: "On for this " + pushHere(), off: "Off · tap to turn on", install: "Add " + SHORT_NAME + " to your Home Screen first", update: "Needs iOS 16.4 or newer",
+      unsupported: "Not available in this browser", blocked: "Blocked in your " + (pushDesk() ? "browser’s" : pushHere() + "’s") + " settings" }[st] || "";
   }
   function pushTimeout(p, ms, code) { return Promise.race([p, new Promise(function (res, rej) { setTimeout(function () { rej({ code: code || "timeout", message: "took longer than " + Math.round(ms / 1000) + "s" }); }, ms); })]); }
   async function pushTokenId(token) {
@@ -13901,11 +13904,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       return pushGetToken();
     }).then(pushSave).then(function () {
       PUSH.busy = false; pushListen(); pushRefreshUi(); render(); pushSheet();
-      showToast("Notifications turned on · Follow-ups and handoffs will reach this phone", { kind: "ok" });
+      showToast("Notifications turned on · Follow-ups and handoffs will reach this " + pushHere(), { kind: "ok" });
     }).catch(function (e) {
       PUSH.busy = false; pushRefreshUi();
       var code = e && e.code;
-      if (code === "blocked") { pushSheet(); showToast("Notifications are blocked · Turn them on in your phone’s settings", { kind: "warn" }); }
+      if (code === "blocked") { pushSheet(); showToast("Notifications are blocked · Turn them on in your " + (pushDesk() ? "browser’s" : pushHere() + "’s") + " settings", { kind: "warn" }); }
       else if (code === "dismissed") { pushSheetBusy(false); showToast("Notifications are still off", { kind: "warn" }); }
       else { pushLogErr(e); pushSheet(); showToast("Couldn’t turn on notifications · Check your connection and try again", { kind: "err" }); }
     });
@@ -13915,12 +13918,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     try { if (x && pushSdk() && pushHasApi()) await pushTimeout(firebase.messaging().deleteToken(), 8000, "delete-timeout"); } catch (e) {}
     try { if (x && x.id && TEAM.db) await pushTimeout(TEAM.db.collection("pushTokens").doc(x.id).delete(), 8000, "delete-timeout"); } catch (e) {}
     try { window.localStorage.removeItem(PUSH_KEY); } catch (e) {}
-    if (!silent) { pushRefreshUi(); render(); pushSheet(); showToast("Notifications turned off for this phone"); }
+    if (!silent) { pushRefreshUi(); render(); pushSheet(); showToast("Notifications turned off for this " + pushHere()); }
   }
   function pushSendTest() {
     var b = document.getElementById("pushTest"); if (b) { b.disabled = true; b.textContent = "Sending…"; }
     TEAM.db.collection("pushTests").doc(TEAM.me.uid + "_" + Date.now().toString(36)).set({ uid: TEAM.me.uid, office: TEAM.office || "", at: Date.now() }).then(function () {
-      showToast("Test on its way · Lock your phone now. It arrives in about 5 seconds", { kind: "bell" });
+      showToast(pushDesk() ? "Test on its way · It arrives in about 5 seconds, in the corner of your screen" : "Test on its way · Lock your " + pushHere() + " now. It arrives in about 5 seconds", { kind: "bell" });
     }).catch(function (e) { pushLogErr(e); showToast("Couldn’t send a test · Check your connection", { kind: "err" }); })
       .then(function () { setTimeout(function () { var b2 = document.getElementById("pushTest"); if (b2) { b2.disabled = false; b2.textContent = "Send a test"; } }, 4000); });
   }
@@ -13931,7 +13934,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     try {
       navigator.serviceWorker.addEventListener("message", function (ev) {
         var d = ev && ev.data && ev.data.vpexPush;
-        if (d && d.kind === "test" && document.visibilityState === "visible") showToast("Test notification received · Notifications work on this phone", { kind: "bell", tone: "interested" });
+        if (d && d.kind === "test" && document.visibilityState === "visible") showToast("Test notification received · Notifications work on this " + pushHere(), { kind: "bell", tone: "interested" });
       });
       PUSH.listening = true;
     } catch (e) { pushLogErr(e); }
@@ -13961,14 +13964,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<li>' + PUSH_BELL + '<span><b>A holiday heads-up</b> in that summary the weekday before a holiday, naming your follow-ups in states that ban sales calls on it</span></li>' +
       (TEAM.on && TEAM.me ? '<li>' + PUSH_BELL + '<span><b>Messages from your manager</b> to the whole floor, like “Back on the phones!”</span></li>' : '') +
       (TEAM.on && TEAM.me && (isAdmin() || isManager()) ? '<li>' + PUSH_BELL + '<span><b>Your floor’s week</b> on Monday mornings: calls, conversations, interested and the top caller</span></li>' : '') +
-      (TEAM.on && TEAM.me && isAdmin() ? '<li>' + PUSH_BELL + '<span><b>Calls not saving</b> when a rep’s calls aren’t reaching VPEX, checked every hour (8 AM to 9 PM)</span></li>' : '') + '</ul>';
+      (TEAM.on && TEAM.me && isAdmin() ? '<li>' + PUSH_BELL + '<span><b>Calls not saving</b> when a rep’s calls aren’t reaching VPEX, checked every hour (8 AM to 9 PM)</span></li>' : '') +
+      (typeof cmdCan === "function" && cmdCan() ? '<li>' + PUSH_BELL + '<span><b>Your agents</b>: a prospect replied, a demo is booked, new prospects found, and your morning brief</span></li>' : '') + '</ul>';
     var share = '<svg class="push-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
     var h = "";
     if (st === "on") {
-      h = '<h3>Notifications</h3><span class="push-state on"><i></i>On for this phone</span><p class="modal-sub" style="margin-top:10px">' + escapeHtml(SHORT_NAME) + ' sends these to this phone, even when the app is closed:</p>' + what +
+      h = '<h3>Notifications</h3><span class="push-state on"><i></i>On for this ' + pushHere() + '</span><p class="modal-sub" style="margin-top:10px">' + escapeHtml(SHORT_NAME) + ' sends these to this ' + pushHere() + ', even when the app is closed' + (pushDesk() ? ' (while your browser is open)' : '') + '. Turn them on on each phone and computer you use:</p>' + what +
         '<div class="modal-actions"><button class="btn-primary" id="pushTest" style="width:100%">Send a test</button><button class="btn-secondary" id="pushOff" style="width:100%">Turn off</button></div>';
     } else if (st === "off") {
-      h = '<h3>Turn on notifications</h3><p class="modal-sub">Get a notification on this ' + (ios ? "iPhone" : "device") + ', even when ' + escapeHtml(SHORT_NAME) + ' is closed:</p>' + what +
+      h = '<h3>Turn on notifications</h3><p class="modal-sub">Get a notification on this ' + pushHere() + ', even when ' + escapeHtml(SHORT_NAME) + ' is closed' + (pushDesk() ? ' (while your browser is open)' : '') + ':</p>' + what +
         '<p class="fu-hint">Routine next tries after a no answer stay in your call queue. They don’t buzz your phone.</p>' +
         '<div class="modal-actions"><button class="btn-primary" id="pushOn" style="width:100%">Turn on notifications</button></div>';
     } else if (st === "install") {

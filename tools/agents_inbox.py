@@ -135,7 +135,7 @@ def apply_updates(pros, upd, now):
         patch = {"lastReplyAt": at, "upd": now}
         if p.get("st") in ("new", "contacted", "lost"):
             patch.update(st="replied", hist=hist(p, "replied", "replied by email", at))
-            logs.append(("fu_v", name(p) + " replied by email", "Its follow-ups stopped. Reply from your inbox; move it to Demo booked when you set one."))
+            logs.append(("fu_v", name(p) + " replied by email", "Its follow-ups stopped. Reply from your inbox; move it to Demo booked when you set one.", 1))
         out.append((p["id"], patch)); p.update(patch)
     for b in (upd.get("bounces") or [])[:100]:
         e = b.get("email") if isinstance(b, dict) else b
@@ -145,7 +145,7 @@ def apply_updates(pros, upd, now):
             continue
         seen.add(("b", p["id"]))
         patch = {"email": "", "badEmail": e, "upd": now}
-        logs.append(("msg_v", "An email to " + name(p) + " bounced", "The address was removed so no more emails go to it." + (" Its phone is still on file." if p.get("phone") else " Add a new contact for it.")))
+        logs.append(("msg_v", "An email to " + name(p) + " bounced", "The address was removed so no more emails go to it." + (" Its phone is still on file." if p.get("phone") else " Add a new contact for it."), 0))
         out.append((p["id"], patch)); p.update(patch)
     for ev in (upd.get("events") or [])[:50]:
         if not isinstance(ev, dict):
@@ -169,7 +169,7 @@ def apply_updates(pros, upd, now):
             patch["prep"] = prep
         if p.get("st") not in ("demo", "trial", "won"):
             patch.update(st="demo", hist=hist(p, "demo", "on your calendar", now))
-        logs.append(("cl_v", "Demo with " + name(p) + " is on your calendar", ("Call prep is on the prospect. " if prep else "") + "Open VPEX Closing to see it."))
+        logs.append(("cl_v", "Demo with " + name(p) + " is on your calendar", ("Call prep is on the prospect. " if prep else "") + "Open VPEX Closing to see it.", 1))
         out.append((p["id"], patch)); p.update(patch)
     return out, logs
 
@@ -253,8 +253,8 @@ def main():
     for pid, patch in changes:
         mask = "&".join("updateMask.fieldPaths=" + k for k in patch)
         call("PATCH", base + "/agents/prospects/items/" + pid + "?" + mask, {"fields": {k: fs_val(v) for k, v in patch.items()}})
-    for i, (agent, t, d) in enumerate(logs):
-        call("POST", base + "/agents/log/items", {"fields": {k: fs_val(v) for k, v in {"agent": agent, "w": 1, "at": now + i, "t": t[:200], "d": d[:400]}.items()}})
+    for i, (agent, t, d, n) in enumerate(logs):
+        call("POST", base + "/agents/log/items", {"fields": {k: fs_val(v) for k, v in {"agent": agent, "w": 1, "n": n, "at": now + i, "t": t[:200], "d": d[:400]}.items()}})
     if not raw:
         print("Updated %d prospects" % len(changes))
         return
@@ -270,7 +270,7 @@ def main():
         added += 1
     note = str(msg.get("note") or "")[:300]
     call("POST", base + "/agents/log/items", {"fields": {k: fs_val(v) for k, v in {
-        "agent": "lg_v", "w": 1, "at": now,
+        "agent": "lg_v", "w": 1, "at": now, "n": 1 if added else 0,
         "t": ("Research run added %d prospect%s" % (added, "" if added == 1 else "s")) if added else "Research run: nothing new to add",
         "d": ((note + " ") if note else "") + "%d researched, %d already on your list or incomplete." % (len(raw), len(raw) - added)}.items()}})
     print("Added %d, skipped %d; updated %d" % (added, len(raw) - added, len(changes)))

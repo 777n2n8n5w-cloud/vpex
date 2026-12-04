@@ -944,6 +944,11 @@ function closeDay(at, now) {
 }
 function joinNames(a) { return a.length <= 1 ? a.join("") : a.length === 2 ? a[0] + " and " + a[1] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 // 3 to 5 talking points, each built from facts the server just read, each with the links those facts came from.
+// An agent's news worth a notification on every phone and computer the owner turned them on for (agents/log items with n: 1)
+function agentMessage(x, id) {
+  const who = { lg_v: "VPEX Lead Gen", fu_v: "VPEX Follow-Up", cl_v: "VPEX Closing", msg_v: "VPEX Email & Text" }[x && x.agent] || "Your agents";
+  return { kind: "agent", title: str(who + ": " + (x && x.t || ""), 90), body: str(x && x.d || "", 170), link: APP_URL + "#command", tag: "vpex-agent-" + str(id, 40), leadId: "", office: "" };
+}
 function briefMessage(d) {
   const b = d.brief || [];
   return { kind: "brief", title: "Your morning brief: " + b.length + " talking point" + (b.length === 1 ? "" : "s"), body: str(b[0] ? b[0].t : "", 170),
@@ -1081,4 +1086,4 @@ module.exports = {
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
-  LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };
+  agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };

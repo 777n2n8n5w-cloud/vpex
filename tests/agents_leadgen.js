@@ -107,6 +107,18 @@ check('saved as a new prospect with its journey started and its source', rec.st 
   r = await call({ authorization: 'Bearer ' + OWNER_TOKEN });
   check('button: pressed again within 10 minutes, it waits', r.s === 200 && r.j.wait === true, r);
   Date.now = realNow; global.setTimeout = realST;
+  // agents' news goes out as a notification to the owner's devices
+  const sent = [];
+  admin.messaging = () => ({ sendEach: async ms => { sent.push(...ms); return { responses: ms.map(() => ({ success: true })) }; } });
+  store['pushTokens/t1'] = { uid: 'ownerUid1', token: 'tok-desktop', ua: 'Mac' }; store['pushTokens/t2'] = { uid: 'ownerUid1', token: 'tok-phone', ua: 'iPhone' };
+  db.collection = (orig => c => Object.assign(orig(c), { where: (f, op, v) => ({ limit: () => ({ get: async () => { const docs = Object.keys(store).filter(k => k.startsWith(c + '/') && store[k][f] === v).map(k => Object.assign(snap(k), { ref: docRef(k) })); return { empty: !docs.length, size: docs.length, docs }; } }) }) }))(db.collection);
+  await X.agentsNotify({ params: { id: 'L1' }, data: { data: () => ({ agent: 'fu_v', n: 1, t: 'Harbor Insurance replied by email', d: 'Its follow-ups stopped.' }) } });
+  check('a reply reaches every device with notifications on (phone and computer), opening Command', sent.length === 2 && sent.map(m => m.token).sort().join() === 'tok-desktop,tok-phone' && /VPEX Follow-Up: Harbor Insurance replied/.test(sent[0].webpush.notification.title) && /#command$/.test(sent[0].webpush.fcmOptions.link), sent[0]);
+  sent.length = 0;
+  await X.agentsNotify({ params: { id: 'L2' }, data: { data: () => ({ agent: 'msg_v', n: 0, t: 'An email bounced' }) } });
+  check('routine log lines don\'t notify', sent.length === 0);
+  for (let i = 0; i < 8; i++) await X.agentsNotify({ params: { id: 'B' + i }, data: { data: () => ({ agent: 'lg_v', n: 1, t: 'x' + i }) } });
+  check('at most 6 agent notifications an hour', sent.length === 2 * 5, sent.length);
   // the inbox's own checks (replies, bounces, demos on the calendar) live in Python next to it
   try { const o = require('child_process').execFileSync('python3', [path.join(__dirname, 'agents_inbox_check.py')], { encoding: 'utf8' }); check('inbox: replies, bounces and calendar demos (' + o.trim() + ')', /0 failed/.test(o), o); }
   catch (e) { check('inbox: replies, bounces and calendar demos', false, String(e.stdout || e).slice(0, 400)); }

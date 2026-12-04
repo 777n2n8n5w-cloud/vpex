@@ -828,7 +828,7 @@ async function lgRun(why) {
   picked.forEach(function (p, i) { batch.set(db.collection("agents/prospects/items").doc(), L.lgRecord(p, now, i)); });
   if (picked.length) await batch.commit();
   const withEmail = picked.filter(function (p) { return p.email; }).length;
-  await db.collection("agents/log/items").add({ agent: "lg_v", w: 1, at: now,
+  await db.collection("agents/log/items").add({ agent: "lg_v", w: 1, at: now, n: picked.length ? 1 : 0,
     t: picked.length ? "Found " + picked.length + " new prospect" + (picked.length === 1 ? "" : "s") : "No new prospects today",
     d: (where.length ? where.join(", ") + ". " : "") + (picked.length ? withEmail + " with a business email, " + (picked.length - withEmail) + " phone only. " : "") + (errs.length ? "Listings didn't answer for: " + errs.join(", ") + "." : "") }).catch(function () {});
   logger.info("leadgen", { why: why || "schedule", added: picked.length, email: withEmail, errs: errs.length });
@@ -853,4 +853,15 @@ exports.leadGenNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInst
     logger.error("leadGenNow failed", { err: String(e).slice(0, 200) });
     res.status(500).json({ error: "later" });
   }
+});
+
+// Agents' news reaches every phone and computer the owner turned notifications on for: a prospect replied, a demo is
+// booked, new prospects were found (agents/log items marked n: 1, written by VPEX's server and the agents inbox).
+// At most 6 an hour, so a big batch can't flood anyone.
+let agentPushWin = 0, agentPushN = 0;
+exports.agentsNotify = onDocumentCreated({ document: "agents/log/items/{id}", retry: false }, async function (event) {
+  const x = event.data && event.data.data(); if (!x || x.n !== 1) return;
+  const now = Date.now(); if (now - agentPushWin > 3600000) { agentPushWin = now; agentPushN = 0; }
+  if (++agentPushN > 6) return;
+  try { const uid = await owner(); if (uid) await sendTo(uid, [L.agentMessage(x, event.params.id)], 6 * 3600); } catch (e) { logger.warn("agent alert failed", { err: String(e).slice(0, 200) }); }
 });
