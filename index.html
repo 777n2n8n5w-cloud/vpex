@@ -27562,7 +27562,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   ];
   var AG_BY = {}; AGENTS.forEach(function (a) { AG_BY[a.id] = a; });
   var AG = { q: [], qOk: false, log: [], intel: null, intelOk: false, st: {}, stOk: false, cache: null, cacheAt: 0, acts: {}, open: "", view: "", pos: {}, walk: {}, scan: null, scanAt: 0,
-    sendQ: [], sending: false, autoAt: 0, sayAt: 0, sayI: 0, say: null, refreshing: false, P2: {} };
+    errs: {}, sendQ: [], sending: false, autoAt: 0, sayAt: 0, sayI: 0, say: null, refreshing: false, P2: {} };
   var INTEL_URL = "https://us-central1-dovetail-f863c.cloudfunctions.net/intelNow";
   var AG_STAGES = ["Qualified", "Pitched", "Objection", "Committed"];
   function agRgb(a, al) { return cc(a.col, al); }
@@ -27617,7 +27617,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var o = {}; agRoster(); SO.dir = null; SO.run = null;
     AGENTS.forEach(function (a) {
       var r;
-      try { r = AG_RUN[a.id]() || {}; } catch (e) { r = { status: "idle", line: "Couldn't read its data just now.", finds: [] }; }
+      try { r = AG_RUN[a.id]() || {}; delete AG.errs[a.id]; } catch (e) { AG.errs[a.id] = String(e && (e.stack || e.message) || e).slice(0, 300); r = { status: "idle", line: "Couldn't read its data just now.", finds: [] }; }
       r.finds = r.finds || []; r.stats = r.stats || []; r.watch = r.watch || []; r.props = r.props || [];
       r.wait = AG.q.filter(function (x) { return x.agent === a.id && x.status === "pending"; });
       if (!r.status) r.status = r.finds.some(function (f) { return f.sev === "alert"; }) ? "alert" : r.finds.some(function (f) { return f.sev === "warn"; }) || r.wait.length ? "watch" : "ok";
@@ -27793,7 +27793,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         acts: [{ l: "Open lead", run: agLeadSrc(l).run }].concat(tx ? [{ l: "Text " + textFirstName(l.name), href: tx }] : []) });
     });
     var com = by.Committed.amt, total = deals.reduce(function (a, l) { return a + (Number(l.amount) || 0); }, 0);
-    return { finds: finds, line: deals.length ? deals.length + " deal" + (deals.length === 1 ? "" : "s") + " · " + cmdMoney(com) + " committed · " + stalled.length + " stalled" : "No deals past New Lead yet",
+    return { finds: finds, line: deals.length ? deals.length.toLocaleString() + " deal" + (deals.length === 1 ? "" : "s") + " · " + cmdMoney(com) + " committed · " + stalled.length.toLocaleString() + " stalled" : "No deals past New Lead yet",
       stats: AG_STAGES.map(function (s) { return [s, by[s].n + (by[s].amt ? " · " + cmdMoney(by[s].amt) : "")]; }).concat([["In the pipeline", cmdMoney(total)]]) };
   };
 
@@ -28175,10 +28175,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       d: ch === "email" ? "Subject: " + soFill(T.s, ctx) + "\n\n" + soFill(T.b, ctx) : soFill(T.t, ctx), src: p.src ? [{ l: "Where this prospect came from", u: p.src }] : [],
       act: { type: "send", biz: "v", ch: ch, to: ch === "email" ? p.email : p.phone, subj: ch === "email" ? soFill(T.s, ctx) : "", body: ch === "email" ? soFill(T.b, ctx) : soFill(T.t, ctx), pid: p.id, tpl: key } };
   }
-  function soDraftLead(l, key, why) {
+  function soDraftLead(l, key, why) {   // its id carries the week: one draft per lead and kind a week, and one that expired unsent comes back next week
     var T = SO_TPL[key], num = l.phone || normalizePhone(l.phoneRaw); if (!T || !num || l.noText || l.dnc) return null;
     var body = soFill(T.t, { first: textFirstName(l.name), me: soMe(), firm: soFirm() });
-    return { id: "msg_d_" + l.id + "_" + key + "_" + cmdNyDate(Date.now()).slice(0, 7), agent: "msg_d", kind: "message", sev: "info", t: "Text " + (l.name || "a lead") + ": " + why, d: body, src: [],
+    return { id: "msg_d_" + l.id + "_" + key + "_" + cmdNyDate(soWeekStart()), agent: "msg_d", kind: "message", sev: "info", t: "Text " + (l.name || "a lead") + ": " + why, d: body, src: [],
       act: { type: "send", biz: "d", ch: "text", to: num, body: body, lid: l.id, tpl: key } };
   }
   // Approving a message opens it in Messages or Mail on this device, filled in; the send is yours. The prospect moves along.
@@ -28217,10 +28217,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var freshN = 0; state.leads.forEach(function (l) { if (l.status !== "done" && !l.calledAt && !l.dnc && l.stage !== "Closed Lost" && l.stage !== "Committed") freshN++; });
       var need = T.d.perDay.leads, days = need ? freshN / need : 0, finds = [], inv = [];
       try { inv = vaultRecords().filter(function (r) { return (r.investments || []).some(function (i) { return (i.status === "Funded" || i.status === "Closed") && Date.parse(i.date) < now - 30 * DAY; }); }); } catch (e) {}
-      if (need) finds.push({ sev: days < 5 ? "alert" : days < 15 ? "warn" : "ok", t: soN(freshN) + " fresh leads left: about " + soN(days) + " days at goal pace", d: "The goal needs about " + soN(need) + " new leads a day (" + soN(T.d.perDay.calls) + " calls at " + P.d.attempts + " tries each).", src: [{ l: "Your lead lists", run: function () { cmdClose(); state.activeView = "lists"; render(); } }] });
+      var dTxt = days < 1 ? "less than a day" : "about " + soN(days) + " day" + (Math.round(days) === 1 ? "" : "s");
+      if (need) finds.push({ sev: days < 5 ? "alert" : days < 15 ? "warn" : "ok", t: freshN ? soN(freshN) + " fresh lead" + (freshN === 1 ? "" : "s") + " left: " + dTxt + " at goal pace" : "No fresh leads left to call", d: "The goal needs about " + soN(need) + " new leads a day (" + soN(T.d.perDay.calls) + " calls at " + P.d.attempts + " tries each).", src: [{ l: "Your lead lists", run: function () { cmdClose(); state.activeView = "lists"; render(); } }] });
       if (inv.length) finds.push({ sev: "opp", t: inv.length + " funded investor" + (inv.length === 1 ? " is" : "s are") + " a referral source nobody has asked yet", d: "Referred investors usually trust you before the first call. The Email & Text agent drafts the ask for your OK.", src: [{ l: "Vault", run: function () { cmdClose(); state.activeView = "vault"; render(); } }] });
       SO_PLAYS.d.forEach(function (x) { if (x.dept === "lg") finds.push({ sev: "idea", t: x.t, d: x.d }); });
-      R.lg_d = { finds: finds, tgt: need, act: A.d.leads.day, unit: "new leads loaded today", line: soN(freshN) + " fresh leads · " + soN(days) + " days at goal pace", stats: [["Fresh leads", soN(freshN)], ["Needed a day", soN(need)], ["Loaded this week", A.d.leads.week], ["Funded investors", inv.length]] };
+      R.lg_d = { finds: finds, tgt: need, act: A.d.leads.day, unit: "new leads loaded today", line: freshN ? soN(freshN) + " fresh lead" + (freshN === 1 ? "" : "s") + " · " + dTxt + " at goal pace" : "No fresh leads left: load a list", stats: [["Fresh leads", soN(freshN)], ["Needed a day", soN(need)], ["Loaded this week", A.d.leads.week], ["Funded investors", inv.length]] };
     })();
     // Follow-Up · VPEX: trials by next step, prospects gone quiet
     (function () {
@@ -28236,18 +28237,19 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // Follow-Up · firm (the Follow-Up Agent's work, plus cold leads worth reviving)
     (function () {
       var base = AG_RUN.fu(), late = overdueWarm().length, m = leadMap(), cold = [];
-      state.leads.forEach(function (l) { if (!saidYes(l) || l.dnc || l.stage === "Closed Lost" || l.stage === "Committed") return; var lc = lastCallFor(l.id), t = lc ? Date.parse(lc.timestamp) : 0; if (t && now - t > 30 * DAY && now - t < 120 * DAY) cold.push({ l: l, t: t }); });
+      state.leads.forEach(function (l) { if (!saidYes(l) || l.dnc || l.stage === "Closed Lost" || l.stage === "Committed") return; var lc = lastCallFor(l.id), t = Math.max(lc ? Date.parse(lc.timestamp) || 0 : 0, Date.parse(l.calledAt) || 0); if (t && now - t > 30 * DAY && now - t < 120 * DAY) cold.push({ l: l, t: t }); });   // calledAt: the call log only holds the last month
       if (cold.length) base.finds.push({ sev: "opp", t: cold.length + " interested lead" + (cold.length === 1 ? "" : "s") + " went cold 30 to 120 days ago", d: cold.slice(0, 4).map(function (x) { return x.l.name; }).join(", ") + ". Once interested, they're worth more than fresh names. Revival texts are drafted for your OK.", src: cold.slice(0, 3).map(function (x) { return agLeadSrc(x.l); }) });
       R.fu_d = { finds: base.finds, tgt: 0, act: late, inverse: true, unit: "interested follow-ups over a day late", line: base.line, stats: base.stats.concat([["Cold, worth reviving", cold.length]]), cold: cold };
     })();
     // Email & Text · VPEX: drafts due, and the opener test
     (function () {
-      var due = SO.pros.filter(function (p) { return soNextStep(p); }), finds = [], props = [];
+      var due = SO.pros.filter(function (p) { return soNextStep(p) && (p.email || p.phone); }), noWay = SO.pros.filter(function (p) { return p.st === "new" && !p.email && !p.phone; }), finds = [], props = [];
+      if (noWay.length) finds.push({ sev: "warn", t: noWay.length + " prospect" + (noWay.length === 1 ? " has" : "s have") + " no email or phone", d: noWay.slice(0, 4).map(function (p) { return p.co || p.name; }).join(", ") + ". Add one (paste the row again with it) and an opener is drafted.", src: [{ l: "Prospects", run: function () { agOpen("lg_v"); } }] });
       due.slice(0, 12).forEach(function (p) { var d = soDraftFor(p, soNextStep(p)); if (d) props.push(d); });
       var test = { v_introA: { sent: 0, rep: 0 }, v_introB: { sent: 0, rep: 0 } };
       SO.pros.forEach(function (p) { var k = (p.hist || []).filter(function (h) { return h.st === "contacted"; }).length ? soVarFor(p) : ""; if (!k) return; test[k].sent++; if (["replied", "demo", "trial", "won"].indexOf(p.st) >= 0) test[k].rep++; });
       var a = test.v_introA, b = test.v_introB;
-      finds.push({ sev: "info", t: "Opener test: A " + a.rep + "/" + a.sent + " replied, B " + b.rep + "/" + b.sent, d: a.sent + b.sent < 40 ? "Too early to call (" + (a.sent + b.sent) + " sent; the Director calls it at 40). Keep alternating." : (a.rep / Math.max(1, a.sent) >= b.rep / Math.max(1, b.sent) ? "A is winning" : "B is winning") + ": " + agPct(Math.max(a.rep / Math.max(1, a.sent), b.rep / Math.max(1, b.sent)) * 100, 100) + "% reply rate." });
+      finds.push({ sev: "info", src: [{ l: "Prospects", run: function () { agOpen("lg_v"); } }], t: "Opener test: A " + a.rep + "/" + a.sent + " replied, B " + b.rep + "/" + b.sent, d: a.sent + b.sent < 40 ? "Too early to call (" + (a.sent + b.sent) + " sent; the Director calls it at 40). Keep alternating." : (a.rep / Math.max(1, a.sent) >= b.rep / Math.max(1, b.sent) ? "A is winning" : "B is winning") + ": " + agPct(Math.max(a.rep / Math.max(1, a.sent), b.rep / Math.max(1, b.sent)) * 100, 100) + "% reply rate." });
       if (!due.length) finds.push({ sev: "info", t: "No messages due", d: SO.pros.length ? "Every prospect is waiting on the right day for their next step." : "Add prospects in VPEX Lead Gen and openers are drafted for your OK." });
       R.msg_v = { finds: finds, props: props, tgt: T.v.perDay.contacts, act: A.v.msgs.day, unit: "messages sent today", line: due.length + " message" + (due.length === 1 ? "" : "s") + " due · " + A.v.msgs.day + " sent today", stats: [["Due", due.length], ["Sent today", A.v.msgs.day], ["Sent this week", A.v.msgs.week], ["Needed a day", soN(T.v.perDay.contacts)]] };
     })();
@@ -28256,6 +28258,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var props = [], finds = [], open = {};
       state.tasks.forEach(function (t) { if (!t.done && t.leadId) open[t.leadId] = 1; });
       (R.fu_d.cold || []).slice(0, 5).forEach(function (x) { var d = soDraftLead(x.l, "d_revive", "reconnect"); if (d) props.push(d); });
+      (R.fu_d.cold || []).forEach(function (x) { open[x.l.id] = 1; });   // a cold lead gets the reconnect text, not a check-in too
       state.leads.filter(function (l) { return (saidYes(l) || l.outcome === "callback") && !open[l.id] && !l.dnc && l.stage !== "Closed Lost" && l.stage !== "Committed"; }).slice(0, 5).forEach(function (l) { var d = soDraftLead(l, "d_checkin", "check-in"); if (d) props.push(d); });
       try { vaultRecords().forEach(function (r) {
         var inv = (r.investments || []).filter(function (i) { return i.status === "Funded" || i.status === "Closed"; }); if (!inv.length) return;
@@ -28294,7 +28297,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     })();
     // Intelligence · firm (the Growth Strategist's patterns, plus the money per deal)
     (function () {
-      var g = AG_RUN.growth();
+      var g = AG_RUN.growth(), vp = (g.finds || []).filter(function (f) { return /VPEX signups/.test(f.t); });
+      g.finds = (g.finds || []).filter(function (f) { return vp.indexOf(f) < 0; });
+      if (vp.length && R.in_v) R.in_v.finds.splice(1, 0, vp[0]);
+      if (vp.length && g.finds.length) g.line = g.finds[0].t; else if (vp.length) g.line = "No strong patterns yet in " + ((g.stats || [])[0] || ["", "the"])[1] + " calls";
       var fin = [{ sev: "info", t: "Each funded deal is worth about " + cmdMoney(T.d.perDeal) + " to " + firm, d: "A " + cmdMoney(P.d.check) + " average check × " + (Math.round(P.d.fee * 1000) / 10) + "% (" + (P.set ? "your numbers" : "placeholders: set yours in the Director's plan") + "). The goal needs about " + soN(T.d.perMonth.deals) + " a month.", src: [soPlanSrc] }];
       R.in_d = { finds: fin.concat(g.finds || []), tgt: null, act: null, unit: "", line: g.line, stats: (g.stats || []).concat([["Revenue, last 90 days", soMoney(A.d.rev90)]]) };
     })();
@@ -28346,12 +28352,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     };
     var orders = rows.map(function (x) { return { a: x.a, t: (ORDERS[x.a.id] || function () { return ""; })(x.r) }; });
     rows.filter(function (x) { return x.pct !== null && x.pct < 0.6; }).forEach(function (x) {
-      finds.push({ sev: x.pct < 0.3 ? "alert" : "warn", t: x.a.name + " is at " + Math.round(x.pct * 100) + "% of today's target (" + x.grade + ")", src: [{ l: x.a.name, run: function () { agOpen(x.a.id); } }], d: (x.r.inverse ? x.r.act + " " + x.r.unit + "; the target is none" : soN(x.r.act || 0) + " " + x.r.unit + " vs " + soN(x.r.tgt)) + ". Correction: " + (FIX[x.a.id] || "Change the approach today."), agentLink: x.a.id });
+      finds.push({ sev: x.pct < 0.3 ? "alert" : "warn", t: x.a.name + " is at " + Math.round(x.pct * 100) + "% of target (" + x.grade + ")", src: [{ l: x.a.name, run: function () { agOpen(x.a.id); } }], d: (x.r.inverse ? x.r.act + " " + x.r.unit + "; the target is none" : soN(x.r.act || 0) + " " + x.r.unit + " vs " + soN(x.r.tgt)) + ". Correction: " + (FIX[x.a.id] || "Change the approach today."), agentLink: x.a.id });
     });
     // where the next dollar is cheapest: compare each side's distance to its own goal
     var vGap = T.v.target ? T.v.run / T.v.target : 0, dGap = T.d.target ? T.d.run / T.d.target : 0;
     finds.push({ sev: "info", src: [{ l: "VPEX numbers", run: function () { agOpen("in_v"); } }, { l: firm + " numbers", run: function () { agOpen("in_d"); } }], t: "Where to put effort this week: " + (vGap <= dGap ? "VPEX" : firm), d: "VPEX is at " + agPct(T.v.run, T.v.target) + "% of its goal and " + firm + " at " + agPct(T.d.run, T.d.target) + "%. " + (vGap <= dGap ? "VPEX's bottleneck is prospects contacted: " + soN(T.v.perDay.contacts) + " a day needed." : firm + "'s bottleneck is appointments: " + soN(T.d.perDay.appts) + " a day needed.") });
-    if (!P.set) finds.unshift({ sev: "warn", t: "Set the plan's real numbers", d: "Targets use placeholders for " + firm + "'s average check (" + cmdMoney(P.d.check) + ") and cut (" + Math.round(P.d.fee * 1000) / 10 + "%), the VPEX/" + firm + " split (" + Math.round(P.vShare * 100) + "/" + Math.round((1 - P.vShare) * 100) + ") and the date (" + P.by + "). Every target below moves when you set them.", plan: true });
+    if (!P.set) finds.unshift({ sev: "warn", src: [soPlanSrc], t: "Set the plan's real numbers", d: "Targets use placeholders for " + firm + "'s average check (" + cmdMoney(P.d.check) + ") and cut (" + Math.round(P.d.fee * 1000) / 10 + "%), the VPEX/" + firm + " split (" + Math.round(P.vShare * 100) + "/" + Math.round((1 - P.vShare) * 100) + ") and the date (" + P.by + "). Every target below moves when you set them.", plan: true });
     var gradeAvg = rows.filter(function (x) { return x.pct !== null; }), score = gradeAvg.length ? gradeAvg.reduce(function (s, x) { return s + Math.min(1, x.pct); }, 0) / gradeAvg.length : null;
     return (SO.dir = { R: R, T: T, rows: rows, orders: orders, finds: finds, score: score });
   }
@@ -28638,7 +28644,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   // for the browser tests (only on the in-page test backend): read the city's state and work its controls
   try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
-    so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; } } }; } } catch (e) {}
+    so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; }, texts: function () { return state.texts || []; } } }; } } catch (e) {}
   /** ---------- Admin controls ---------- **/
   function closeAdminHub() { document.getElementById("adminModal").classList.remove("show"); }
   function openAdminHub() {

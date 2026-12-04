@@ -72,7 +72,7 @@ const SHEET = [
     check('Director: today, this week and this month for every step from lead to revenue' + tag, D && ['Leads discovered', 'Prospects contacted', 'Emails and texts sent', 'Responses', 'Appointments booked', 'Deals closed', 'Qualified opportunities', 'Revenue', 'Conversion'].every(r => D.rows.includes(r)), D && D.rows);
     check('Director: a graded scoreboard and an order for each of the eight agents with daily targets' + tag, D && D.score.length === 8 && D.score.every(x => /^[ABCDF–]$/.test(x[1])) && D.orders === 8, D && D.score);
     check('Director: corrections and the plan editor' + tag, D && D.h.includes('Corrections and calls') && D.plan, D && D.h);
-    check('Director: an agent under 60% gets a correction naming what to change' + tag, await ev(() => window.__ag.all().dir.finds.some(f => /% of today's target/.test(f.t) && /Correction: /.test(f.d) && f.src && f.src.length)));
+    check('Director: an agent under 60% gets a correction naming what to change' + tag, await ev(() => window.__ag.all().dir.finds.some(f => /% of target \(/.test(f.t) && /Correction: /.test(f.d) && f.src && f.src.length)));
     await ev(() => document.querySelector('[data-ag-panel="dir"] .so-score [data-ag-open="cl_d"]').click()); await page.waitForTimeout(250);
     check('Director: tapping an agent on the scoreboard opens it' + tag, await ev(() => !!document.querySelector('[data-ag-panel="cl_d"] .so-tgt')));
 
@@ -110,6 +110,17 @@ const SHEET = [
     await ev(() => window.__ag.auto()); await page.waitForTimeout(300);
     check('no second opener for a prospect already contacted' + tag, await ev(id => window.__ag.AG.q.filter(x => x.agent === 'msg_v' && x.status === 'pending').length === 2 && !window.__ag.AG.q.some(x => x.id !== id && /Dana/.test(x.t) && x.status === 'pending'), dana.id));
 
+    // a clean firm draft: approve opens Messages to the lead, logs the text on the lead, counts on the dashboard
+    const fd = await ev(() => { const x = window.__ag.AG.q.filter(y => y.agent === 'msg_d' && y.status === 'pending' && /^msg_d_/.test(y.id) && !window.__ag.so.risk.test(y.act.body))[0]; return x && { id: x.id, to: x.act.to, lid: x.act.lid, body: x.act.body }; });
+    check('the firm\'s agent drafted texts for warm leads on its own' + tag, !!fd, fd);
+    if (fd) {
+      const n0 = await ev(() => window.__opened.length), t0 = await ev(() => window.__ag.so.actuals().d.msgs.day);
+      await ev(id => window.__ag.decide(id, true), fd.id); await page.waitForTimeout(500);
+      const last = await ev(() => window.__opened[window.__opened.length - 1] || '');
+      check('approve a firm text: Messages opens to the lead with the draft' + tag, (await ev(() => window.__opened.length)) === n0 + 1 && /^sms:/.test(last) && decodeURIComponent(last.split('body=')[1] || '') === fd.body, last);
+      check('…the text is logged on the lead and the queue says done' + tag, await ev(f => window.__ag.so.texts().some(t => t.leadId === f.lid && t.kind === 'agent' && t.body === f.body), fd) && (await ev(id => window.__ag.AG.q.filter(x => x.id === id)[0].status, fd.id)) === 'done');
+      check('…and it counts as sent today' + tag, (await ev(() => window.__ag.so.actuals().d.msgs.day)) >= t0 + 1);
+    }
     // the follow-up is due 3 days later; a prospect who moved on has its draft expire
     await page.clock.fastForward(3.2 * DAY); await page.waitForTimeout(300);
     const nx = await ev(() => { const p = window.__ag.so.SO.pros.filter(x => x.name === 'Dana Ruiz')[0]; return window.__ag.so.next(p); });
@@ -125,12 +136,28 @@ const SHEET = [
     const risky = ['This is a guaranteed return', 'Totally risk-free', 'You could double your money', 'returns of 30% a year', 'a 10x return', 'it will IPO by March', 'insider pricing'];
     check('the compliance check catches promised returns, guarantees and IPO dates' + tag, (await ev(a => a.map(t => window.__ag.so.risk.test(t)), risky)).every(Boolean));
     check('…and leaves ordinary words alone' + tag, !(await ev(() => ['Following up on our conversation', 'Is this week good for a quick call?', 'Thank you again for your trust'].some(t => window.__ag.so.risk.test(t)))));
-    const fid = await ev(d => { d.agent = 'msg_d'; return window.__ag.AG.q.some(x => x.id === d.id) ? d.id : (window.__ag.AG.q.unshift(Object.assign({}, d, { status: 'pending', at: Date.now() })), d.id); }, L0);
-    await ev(id => { const it = window.__ag.AG.q.filter(x => x.id === id)[0]; it.act.body = 'Hi, this one is guaranteed to double your money.'; window.__ag.AG.cache = null; window.__ag.list('queue'); }, fid); await page.waitForTimeout(300);
-    check('a flagged draft shows why and its Approve is off' + tag, await ev(id => { const b = document.querySelector('[data-ag-yes="' + id + '"]'); return b && b.disabled && /regulator would flag/.test(b.closest('li').innerText); }, fid));
+    // a lead who was interested two months ago (older than the call log keeps) is found and a reconnect text drafted
+    await ev(() => { window.__ag.so.leads().push({ id: 'Lcold', name: 'Cora Vance', phone: '(201) 555-0199', stage: 'Pitched', amount: 25000, outcome: 'interested', status: 'done', calledAt: new Date(Date.now() - 60 * 864e5).toISOString(), tasks: [] }); window.__ag.AG.cache = null; });
+    check('cold leads: an interested lead from 60 days ago is worth reviving' + tag, await ev(() => { const a = window.__ag.all(); return a.fu_d.stats.some(s => s[0] === 'Cold, worth reviving' && s[1] >= 1) && a.fu_d.finds.some(f => /went cold/.test(f.t) && /Cora Vance/.test(f.d)) && a.msg_d.props.some(p => /Cora Vance: reconnect/.test(p.t)); }), await ev(() => { const a = window.__ag.all(); return [a.fu_d.stats, a.msg_d.props.map(p => p.t)]; }));
+    check('cold leads: one reconnect text, not a check-in as well' + tag, await ev(() => window.__ag.all().msg_d.props.filter(p => /Cora Vance/.test(p.t)).length === 1));
+    // a firm draft edited to promise something can't go out
+    await ev(() => { window.__ag.AG.autoAt = 0; window.__ag.auto(); }); await page.waitForTimeout(500);
+    const fid = await ev(() => (window.__ag.AG.q.filter(x => x.status === 'pending' && /Cora Vance/.test(x.t))[0] || {}).id);
+    await ev(() => window.__ag.list('queue')); await page.waitForTimeout(250);
+    await ev(id => { document.querySelector('[data-ag-edit="' + id + '"]').click(); const li = document.querySelector('[data-ag-edit="' + id + '"]').closest('li'); li.querySelector('.ag-edit textarea').value = 'Hi Cora, this one is guaranteed to double your money.'; li.querySelector('[data-ag-editsave]').click(); }, fid); await page.waitForTimeout(500);
+    await ev(() => window.__ag.list('queue')); await page.waitForTimeout(250);
+    check('a firm draft edited to promise returns shows why, and its Approve is off' + tag, await ev(id => { const b = document.querySelector('[data-ag-yes="' + id + '"]'); return !!b && b.disabled && /regulator would flag/.test(b.closest('li').innerText); }, fid), fid);
     const before = (await ev(() => window.__opened.length));
     await ev(id => window.__ag.decide(id, true), fid); await page.waitForTimeout(300);
     check('…and approving it anyway does nothing' + tag, (await ev(id => window.__ag.AG.q.filter(x => x.id === id)[0].status, fid)) === 'pending' && (await ev(() => window.__opened.length)) === before);
+    // prospect stages: one tap moves a prospect along its journey
+    await ev(() => window.__ag.open('lg_v')); await page.waitForTimeout(250);
+    const kimMoved = await ev(() => { const li = [...document.querySelectorAll('#cxcBody .ag-f')].filter(l => /Kim Park/.test(l.innerText))[0]; const b = li && [...li.querySelectorAll('[data-ag-run]')].filter(x => x.textContent === 'Replied')[0]; if (!b) return 'no button'; b.click(); return 'ok'; });
+    await page.waitForTimeout(400); db = await fs1();
+    const kim = Object.keys(db).filter(k => k.startsWith('agents/prospects/items/')).map(k => db[k]).filter(p => p.name === 'Kim Park')[0];
+    check('prospects: "Replied" moves Kim along and keeps the step in her history' + tag, kimMoved === 'ok' && kim && kim.st === 'replied' && kim.hist[kim.hist.length - 1].st === 'replied', [kimMoved, kim && kim.st]);
+    check('prospects: a replied prospect is on the VPEX follow-up list' + tag, await ev(() => window.__ag.all().fu_v.finds.some(f => /Kim Park/.test(f.t))));
+    check('prospects: one with no email or phone is flagged, not silently stuck' + tag, await ev(() => { const S = window.__ag.so.SO; S.pros.push({ id: 'pz', co: 'Nowhere Inc', name: '', email: '', phone: '', st: 'new', at: Date.now(), hist: [{ st: 'new', at: Date.now() }] }); window.__ag.AG.cache = null; const a = window.__ag.all(); S.pros.pop(); return a.msg_v.finds.some(f => /no email or phone/.test(f.t) && /Nowhere Inc/.test(f.d)); }));
 
     // ---- the plan ----
     await ev(() => window.__ag.open('dir')); await page.waitForTimeout(300);
