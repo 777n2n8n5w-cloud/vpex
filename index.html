@@ -25903,7 +25903,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   /* ----- hiring → Message: one tap texts the applicant, with their own link to pick an interview time ----- */
   // The text opens in Messages on this phone, from your own number, filled in: one more tap sends it. Invites carry a link
   // to the careers site (#iv=…) where they pick a time inside your interview hours; it's separate from the dialer's booking
-  // links and lands on their application as "Interview scheduled" with the time (functions/ careers, t:"iv").
+  // links and lands on their application as "Interview scheduled" with the time (functions/ careers, t:"iv"). The link is
+  // /interview/ so the text shows the interview card and icon (_careers/interview/), then the careers page shows the times.
   // Your name, company and hours are saved once in hiring/cfg/items/msg (owner only, like the rest of hiring/).
   var HIRE_MSG = [
     ["invite", "Invite", "Hi {first}, this is {me} with {co}. Thanks for applying for the {role} role! I’d like to set up a quick call. Pick a time that works for you here: {link}"],
@@ -25947,7 +25948,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!CMD.hire.sec[a.id]) { var raw = new Uint8Array(16); crypto.getRandomValues(raw); CMD.hire.sec[a.id] = hexOf(raw); }
     return CMD.hire.sec[a.id];
   }
-  function hireIvLink(a) { return HIRE_SITE + "#iv=" + a.id + "." + hireSecret(a); }
+  function hireIvLink(a) { return HIRE_SITE + "interview/#iv=" + a.id + "." + hireSecret(a); }   // interview/: its own link card and icon in the text
   function hireMsgText(a, k) {
     var c = hireCfg(), t = (HIRE_MSG.filter(function (m) { return m[0] === k; })[0] || HIRE_MSG[0])[2];
     return t.replace(/\{first\}/g, String(a.firstName || "").trim().split(/\s+/)[0] || "there").replace(/\{me\}/g, c.me || "the hiring team").replace(/\{co\}/g, c.co)

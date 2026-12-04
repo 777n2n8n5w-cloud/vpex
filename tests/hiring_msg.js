@@ -68,9 +68,9 @@ function seed(cfg) {
     check('saved once: name, company, role, hours, days, call length, time zone' + tag, cfg.me === 'Vincent' && cfg.co === 'Acme Co' && cfg.role === 'Sales Representative' && JSON.stringify(cfg.hrs) === '[600,1080]'
       && JSON.stringify(cfg.days) === '[1,2,3,4]' && cfg.len === 30 && cfg.tz === 'America/New_York', cfg);
     m = await msgBox(page);
-    const link = (m.bub.match(/https:\/\/dovetail-f863c\.web\.app\/#iv=a1\.[a-f0-9]{32}/) || [''])[0];
+    const link = (m.bub.match(/https:\/\/dovetail-f863c\.web\.app\/interview\/#iv=a1\.[a-f0-9]{32}/) || [''])[0];
     check('a new applicant gets the invite' + tag, m.kind === 'Invite' && /^Hi Ava, this is Vincent with Acme Co\. Thanks for applying for the Sales Representative role!/.test(m.bub), m.bub);
-    check('the invite carries Ava\'s own interview link on the careers site' + tag, !!link, m.bub);
+    check('the invite carries Ava\'s own interview link (its own address, so the text shows the interview card)' + tag, !!link, m.bub);
     check('the link note says what Ava can pick (days you chose, your hours)' + tag, /pick a 30-minute call: Mon, Tue, Wed, Thu, 10 AM–6 PM/.test(m.txt), m.txt);
     check('Text Ava opens Messages to her number with the whole text in it' + tag, m.sms.startsWith('sms:+17325550101') && decodeURIComponent(m.sms.split('body=')[1] || '') === m.bub, m.sms);
     await ev(page, () => document.getElementById('hrSend').click()); await page.waitForTimeout(600);

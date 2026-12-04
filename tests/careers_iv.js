@@ -72,6 +72,26 @@ const iv = { s: 'x', exp: NOW + L.IV_TTL, tz: 'America/New_York', hrs: [600, 108
     if (c.w < 500) check('phone: nothing runs off the side' + tag, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await ctx.close();
   }
+  // the link that's texted: /interview/ shows its own card and icon in Messages, then opens the times
+  {
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York' });
+    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+    await page.clock.install({ time: new Date(NOW) });
+    await page.route(/cloudfunctions\.net\/careers/, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204 }) : r.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ first: 'Ava', me: 'Vincent', co: 'Acme Co', role: 'Sales Representative', len: 30, slots: L.ivSlots(iv, NOW, []), picked: 0, left: 3 }) }));
+    const res = await ctx.request.get(ROOT + '_careers/interview/index.html'); const html = await res.text();
+    const meta = (p) => (html.match(new RegExp('<meta property="' + p + '" content="([^"]+)"')) || [])[1];
+    check('the texted link has its own card: title, words and picture', meta('og:title') === 'Pick a time for your intro call' && meta('og:image') === 'https://dovetail-f863c.web.app/interview-card.jpg' && /summary_large_image/.test(html), [meta('og:title'), meta('og:image')]);
+    check('…and its own icon', /rel="apple-touch-icon" href="\.\.\/interview-icon-180\.png"/.test(html));
+    for (const f of ['interview-card.jpg', 'interview-icon-64.png', 'interview-icon-180.png', 'interview-icon-512.png']) {
+      const r = await ctx.request.get(ROOT + '_careers/' + f); check(f + ' is there', r.status() === 200 && (await r.body()).length > 2000, r.status());
+    }
+    await page.goto(ROOT + '_careers/interview/index.html#iv=' + KEY); await page.waitForTimeout(1200);
+    check('opening it goes straight to the times, key kept', page.url().endsWith('/_careers/#iv=' + KEY) || page.url().endsWith('/_careers/index.html#iv=' + KEY), page.url());
+    check('…and shows them', /Hi Ava, pick a time for your intro call/.test(await page.evaluate(() => document.body.innerText)) && !!(await page.$('[data-iv-t]')));
+    check('no page errors (texted link)', !errs.length, errs.slice(0, 3));
+    await ctx.close();
+  }
   await br.close();
   console.log('careers_iv: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
