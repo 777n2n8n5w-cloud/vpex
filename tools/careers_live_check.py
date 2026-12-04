@@ -5,7 +5,8 @@ Loads https://dovetail-f863c.web.app (the page, its fonts), then sends a real ap
 small PDF resume to the careers function from the page's own origin, using the reserved check
 address (no phone alert is sent for it). Confirms the application landed in hiring/apps/items with the
 referral code and the resume's record, that the resume is in the private file store as an attachment,
-that the file store refuses it to someone signed out, and that a web page renamed .pdf is refused.
+that the file store refuses it to someone signed out, and that a web page renamed .pdf is refused. Then opens an
+interview link on that application (as Command Center → Message does) and books a time through it.
 Everything it made is deleted at the end, even if a step fails. Prints no keys, tokens or personal data.
 
 Needs a Google access token for the project (`gcloud auth print-access-token`). Exits 1 on failure.
@@ -68,6 +69,46 @@ def post(body):
     return last
 
 
+def fsval(v):
+    if isinstance(v, bool): return {"booleanValue": v}
+    if isinstance(v, int): return {"integerValue": str(v)}
+    if isinstance(v, str): return {"stringValue": v}
+    if isinstance(v, list): return {"arrayValue": {"values": [fsval(x) for x in v]}}
+    if isinstance(v, dict): return {"mapValue": {"fields": {k: fsval(x) for k, x in v.items()}}}
+    raise ValueError(type(v))
+
+
+def iv_check(doc):
+    """The interview link Command Center texts (#iv=<application>.<secret>): times, a wrong key, a booking."""
+    app_id = doc["name"].rsplit("/", 1)[1]
+    secret = os.urandom(16).hex()
+    now = int(time.time() * 1000)
+    iv = {"s": secret, "at": now, "exp": now + 3 * 86400000, "tz": "America/New_York", "hrs": [0, 1440], "days": [0, 1, 2, 3, 4, 5, 6], "len": 30,
+          "me": "Check", "co": "Check", "role": "Check", "n": 0}
+    s, _, _ = http("PATCH", "https://firestore.googleapis.com/v1/" + doc["name"] + "?updateMask.fieldPaths=iv", {"fields": {"iv": fsval(iv)}}, {"Authorization": "Bearer " + GT})
+    check("an interview link can be opened on the application", s == 200, s)
+    s, b, _ = post({"t": "iv", "k": app_id + "." + secret})
+    v = json.loads(b or b"{}") if s == 200 else {}
+    slots = v.get("slots") or []
+    check("the interview link offers times", s == 200 and len(slots) > 10 and v.get("first") == "Careers", (s, len(slots)))
+    check("and tells the page nothing private", CHECK_EMAIL.encode() not in b and b"lastName" not in b and secret.encode() not in b)
+    s, _, _ = post({"t": "iv", "k": app_id + "." + "0" * 32})
+    check("a wrong interview key gets nothing", s == 404, s)
+    s, _, _ = post({"t": "iv", "k": app_id + "." + secret, "at": 123})
+    check("a time it didn't offer is refused", s == 409, s)
+    if not slots: return
+    at = slots[0]
+    s, b, _ = post({"t": "iv", "k": app_id + "." + secret, "at": at})
+    v = json.loads(b or b"{}") if s == 200 else {}
+    check("picking a time books it", s == 200 and v.get("ok") and v.get("picked") == at, (s, b[:120]))
+    s, b, _ = http("GET", "https://firestore.googleapis.com/v1/" + doc["name"], None, {"Authorization": "Bearer " + GT})
+    f = json.loads(b or b"{}").get("fields", {}) if s == 200 else {}
+    st = f.get("status", {}).get("stringValue")
+    iv_at = int(f.get("ivAt", {}).get("integerValue", 0) or 0)
+    when = f.get("interviewAt", {}).get("stringValue", "")
+    check("the application shows Interview scheduled with that time", st == "Interview scheduled" and iv_at == at and len(when) == 16, (st, iv_at == at, when))
+
+
 def main():
     cleanup()                                 # anything left from an earlier run that stopped halfway
     s, b, h = http("GET", SITE)
@@ -104,6 +145,7 @@ def main():
             check("it has a private link token for Command Center", bool((meta.get("metadata") or {}).get("firebaseStorageDownloadTokens")))
             s, _, _ = http("GET", "https://firebasestorage.googleapis.com/v0/b/%s/o/%s?alt=media" % (BUCKET, urllib.parse.quote(path, safe="")))
             check("someone signed out can't open it", s in (401, 403), s)
+        iv_check(apps[0])
     s, _, _ = post({"t": "visit", "ref": "NOSUCHCODE"})
     check("a link visit answers quietly", s == 204, s)
 
