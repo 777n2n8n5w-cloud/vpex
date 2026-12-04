@@ -76,6 +76,13 @@ const SHEET = [
     await ev(() => document.querySelector('[data-ag-panel="dir"] .so-score [data-ag-open="cl_d"]').click()); await page.waitForTimeout(250);
     check('Director: tapping an agent on the scoreboard opens it' + tag, await ev(() => !!document.querySelector('[data-ag-panel="cl_d"] .so-tgt')));
 
+    // the bug from Vincent's video: opening a district while an agent's card is open left the agent's panel stuck on top
+    await ev(() => window.__ag.open('dir')); await page.waitForTimeout(200);
+    await ev(() => document.querySelector('#cxCity [data-cxc-go="growth"]').click()); await page.waitForTimeout(300);
+    check('a district opened from an agent\'s card shows only that district' + tag, await ev(() => { const b = document.getElementById('cxcBody'); return document.getElementById('cxcTitle').textContent === 'Growth' && b.children.length === 1 && b.children[0].id === 'cx-growth' && !b.querySelector('.ag-p'); }));
+    await ev(() => window.__ag.open('dir')); await page.waitForTimeout(200);
+    check('…and the agent opens again cleanly after it' + tag, await ev(() => { const b = document.getElementById('cxcBody'); return !b.querySelector('#cx-growth') && !!b.querySelector('[data-ag-panel="dir"]') && !!document.getElementById('cx-growth'); }));
+
     // ---- prospects: import, then openers drafted for your OK ----
     const parsed = await ev(s => window.__ag.so.parse(s), SHEET);
     check('import: reads a sheet with a header row, quoted commas and all' + tag, parsed.length === 4 && parsed[1].co === 'Peak Solar, LLC' && parsed[0].web === 'https://harbor.example', parsed);

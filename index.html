@@ -9455,6 +9455,9 @@ window.VPEX_SIG = [
   @media (max-width: 640px) { .cxc-tick { right: 12px; max-width: none; top: calc(var(--cxc-top, 60px) + 54px); } .cxc-sky { left: auto; padding: 5px 10px; min-height: 34px; } .cxc-sky span { font-size: 12px; } }
   .cxc-dock { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; transition: opacity .3s, transform .3s; }
   .cxc-dock::-webkit-scrollbar { display: none; }
+  .cxc-dock.fr { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+  .cxc-dock.fl { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+  .cxc-dock.fl.fr { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
   .cxc-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 650; letter-spacing: 0.01em;
     border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(6, 10, 20, 0.62); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%); transition: background .2s, border-color .2s, transform .15s; }
   .cxc-chip:hover { background: rgba(16, 22, 38, 0.78); border-color: color-mix(in srgb, var(--c, #fff) 55%, transparent); }
@@ -27333,7 +27336,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     card.classList.add("open"); card.setAttribute("aria-hidden", "false"); document.getElementById("cxCity").classList.add("carded");
     body.scrollTop = 0; cityDock();
   }
-  function cityMove(sec) { var el = document.getElementById("cx-" + sec), body = document.getElementById("cxcBody"); if (el && body) { CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); el.hidden = false; } }
+  function cityMove(sec) {   // the card shows this panel only: anything an agent, Approvals or a list put there before goes
+    var el = document.getElementById("cx-" + sec), body = document.getElementById("cxcBody");
+    if (el && body) { body.textContent = ""; CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); el.hidden = false; }
+  }
   function cityOpen(k) {
     var D = CITY_D[k]; if (!D || !D.sec || !document.getElementById("cxcCard")) return;
     cityPark(); cityMove(D.sec); CITY.open = k; CITY.sel = null; AG.open = ""; AG.view = "";
@@ -27489,7 +27495,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var html = '<button type="button" class="cxc-chip ag' + (AG.view === "roster" || (AG.view === "agent" && AG.open !== "dir") ? ' on' : '') + '" data-ag-roster><i></i>Agents</button><button type="button" class="cxc-chip ag so' + (AG.view === "agent" && AG.open === "dir" ? ' on' : '') + '" data-ag-open="dir"><i></i>Mission</button>' + (agN ? '<button type="button" class="cxc-chip need' + (AG.view === "queue" ? ' on' : '') + '" data-ag-queue><i></i>Approvals<em>' + agN + '</em></button>' : '') +
       (CITY.need ? '<button type="button" class="cxc-chip need' + (CITY.alerts ? ' alert' : '') + '" data-cxc-needs="all"><i></i>Needs you<em>' + CITY.need + '</em></button>' : '') +
       CITY_DOCK.map(function (k) { var D = CITY_D[k], b = per[k]; return '<button type="button" class="cxc-chip' + (CITY.open === k ? ' on' : '') + '" data-cxc-go="' + k + '" style="--c:' + cc(CITY.P[D.c] || CITY.P.sig) + '"><i></i>' + escapeHtml(D.name) + (b ? '<em class="' + (b.alert ? 'alert' : '') + '">' + b.n + '</em>' : '') + '</button>'; }).join("");
-    if (d.getAttribute("data-h") !== html) { var sl = d.scrollLeft; d.innerHTML = html; d.setAttribute("data-h", html); d.scrollLeft = sl; }
+    if (d.getAttribute("data-h") !== html) { var sl = d.scrollLeft; d.innerHTML = html; d.setAttribute("data-h", html); d.scrollLeft = sl;
+      var on = d.querySelector(".cxc-chip.on"); if (on) { var dl = d.getBoundingClientRect(), ol = on.getBoundingClientRect(); if (ol.left < dl.left + 12 || ol.right > dl.right - 12) d.scrollBy({ left: ol.left - dl.left - (dl.width - ol.width) / 2, behavior: CITY.rm ? "auto" : "smooth" }); } }
+    cityDockEdges(d);
+  }
+  function cityDockEdges(d) {   // a soft fade on whichever side has more buttons to scroll to
+    var more = d.scrollWidth - d.clientWidth > 2;
+    d.classList.toggle("fl", more && d.scrollLeft > 2); d.classList.toggle("fr", more && d.scrollLeft < d.scrollWidth - d.clientWidth - 2);
   }
 
   /* ----- on, off ----- */
@@ -27505,6 +27517,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     root.appendChild(box); root.appendChild(card);
     CITY.cv = document.getElementById("cxcCv"); CITY.g = CITY.cv.getContext("2d", { alpha: false }); CITY.bound = false;
     document.getElementById("cxcBack").addEventListener("click", function () { cityCloseCard(); });
+    var dockEl = document.getElementById("cxcDock");
+    dockEl.addEventListener("wheel", function (e) {   // a mouse wheel scrolls the row of buttons sideways
+      if (dockEl.scrollWidth <= dockEl.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault(); dockEl.scrollLeft += e.deltaY;
+    }, { passive: false });
+    dockEl.addEventListener("scroll", function () { cityDockEdges(dockEl); }, { passive: true });
     document.getElementById("cxcSky").addEventListener("click", function () { CITY.sky = CITY.sky === "live" ? "night" : CITY.sky === "night" ? "day" : "live"; var p = cmdPrefs(); p.sky = CITY.sky; cmdSavePrefs(p); CITY.stars = null; cityHud(); });
     document.getElementById("cxcTick").addEventListener("click", cityOpenPulse);
     document.getElementById("cxcDock").addEventListener("click", function (e) {
@@ -28769,6 +28787,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (sp[0] < -60 || sp[0] > CITY.w + 60 || sp[1] < -80 || sp[1] > CITY.h + 40) return;
       list.push({ a: a, r: all[a.id], x: sp[0], y: sp[1], f: np[0] >= wp[0] ? 1 : -1, hold: hold });
     });
+    // name tags that would sit on top of another are left off; the open or hovered agent's always shows
+    var zIn = CITY.cam.z >= 0.95, taken = [];
+    g.font = "600 " + Math.round(10.5 * Math.min(1.2, s)) + "px system-ui, sans-serif";
+    list.slice().sort(function (p, q) { var pa = (p.hold || (CITY.hover && CITY.hover.agent === p.a.id)) ? 1 : 0, qa = (q.hold || (CITY.hover && CITY.hover.agent === q.a.id)) ? 1 : 0; return qa - pa || q.y - p.y; }).forEach(function (p) {
+      var must = p.hold || (CITY.hover && CITY.hover.agent === p.a.id); if (!zIn && !must) { p.lbl = false; return; }
+      var w2 = g.measureText(p.a.name).width + 10, r = { x: p.x - w2 / 2 - 3, y: p.y + 3 * s - 2, w: w2 + 6, h: 19 };
+      p.lbl = must || !taken.some(function (t) { return r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h; });
+      if (p.lbl) taken.push(r);
+    });
     list.sort(function (p, q) { return p.y - q.y; }).forEach(function (p) { agFigure(g, p, T, N, s, P); });
   }
   function agFigure(g, p, T, N, s, P) {
@@ -28801,8 +28828,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     else if (dot) { g.fillStyle = cc(dot); g.beginPath(); g.arc(x + br * 0.75, by - br * 0.75, 2.6 * s, 0, 6.283); g.fill(); }
     AG.pos[a.id] = { x: x, y: y - 16 * s, r: 15 * s, top: by - br };
     // name (zoomed in, hovered or open) and the line it's saying
-    var zIn = CITY.cam.z >= 0.95;
-    if (zIn || hov || sel) { g.font = "600 " + Math.round(10.5 * Math.min(1.2, s)) + "px system-ui, sans-serif"; var nm = a.name, w2 = g.measureText(nm).width + 10; g.fillStyle = "rgba(10,12,18,0.72)"; cityRR(g, x - w2 / 2, y + 3 * s, w2, 15, 7.5); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(nm, x, y + 3 * s + 7.5); g.textAlign = "left"; g.textBaseline = "alphabetic"; }
+    if (p.lbl) { g.font = "600 " + Math.round(10.5 * Math.min(1.2, s)) + "px system-ui, sans-serif"; var nm = a.name, w2 = g.measureText(nm).width + 10; g.fillStyle = "rgba(10,12,18,0.72)"; cityRR(g, x - w2 / 2, y + 3 * s, w2, 15, 7.5); g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(nm, x, y + 3 * s + 7.5); g.textAlign = "left"; g.textBaseline = "alphabetic"; }
     if (AG.say && AG.say.id === a.id && CITY.cam.z >= 0.35 && !sel) AG.bub = { x: x, y: by - br };
   }
   function agBubble(g) {   // drawn after the district names, so what an agent says is never under a label
