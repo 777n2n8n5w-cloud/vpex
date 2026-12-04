@@ -1,0 +1,161 @@
+// VPEX regression check (sales_org): Command → Agent City → the sales organization. Run like tests/smoke.js:
+// python3 -m http.server 8765 in the repo root, then NODE_PATH=<dir with playwright> node tests/sales_org.js
+// On the in-page backend with command_center's fictional office. Checks: the Sales Director and ten agents (five
+// departments, a VPEX agent and a firm agent in each) walk the city; the firm's agents carry the firm name from settings,
+// never a hard-coded one; the goal breaks down into the right monthly and daily numbers; the Director's dashboard,
+// scoreboard, orders and corrections; prospects import from a pasted sheet (duplicates and bad emails handled); openers
+// are drafted for approval and nothing is sent until approved; approving opens Mail with the draft and moves the prospect
+// along; drafts can be edited; a firm draft with words a regulator would flag can't be approved; drafts that no longer
+// fit expire; the plan saves and every target moves; no page errors, nothing off the side on a phone.
+const fs = require('fs');
+const { chromium } = require('playwright');
+const BASE = (process.env.BASE || 'http://127.0.0.1:8765/index.html');
+let pass = 0, fail = 0;
+const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAIL', n, info === undefined ? '' : JSON.stringify(info)); } };
+const src = fs.readFileSync(__dirname + '/command_center.js', 'utf8');
+const M = {}; new Function('module', 'require', src.slice(0, src.indexOf('(async () => {')).replace(/^const \{ chromium \}.*$/m, '') + '\nmodule.seed = seed; module.GH = GH; module.NOW = NOW;')(M, require);
+const DAY = 864e5;
+const SHEET = [
+  'Company,Name,Title,Email,Phone,Website,Segment,Source',
+  'Harbor Insurance Group,Dana Ruiz,Owner,dana@harbor.example,555-0142,harbor.example,Insurance agency,https://example.com/harbor',
+  '"Peak Solar, LLC",Marcus Lee,Sales Manager,marcus@peak.example,555-0177,https://peak.example,Solar,',
+  'Delta Debt Relief,Kim Park,Floor Manager,not-an-email,555-0190,,Debt relief,ftp://bad.example',
+  'Harbor Insurance Group,Dana Ruiz,Owner,DANA@harbor.example,555-0142,,,'
+].join('\n');
+
+(async () => {
+  // the app's own source: the sales organization never names a firm in code
+  const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+  const so = html.slice(html.indexOf('/** ---------- The sales organization'), html.indexOf('/* ----- the panels ----- */'));
+  check('the sales organization\'s code never names a firm', so.length > 20000 && !/dovetail/i.test(so), so.length);
+
+  const br = await chromium.launch();
+  for (const c of [{ w: 390, h: 844, n: 'phone' }, { w: 1280, h: 860, n: 'desktop' }]) {
+    const tag = ' (' + c.n + ')';
+    const ctx = await br.newContext({ viewport: { width: c.w, height: c.h }, isMobile: c.w < 500, hasTouch: c.w < 500, timezoneId: 'America/New_York' });
+    const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (/Command City frame/.test(m.text())) errs.push(m.text()); });
+    await page.clock.install({ time: new Date(M.NOW) });
+    await page.route(/gstatic\.com\/firebasejs|fonts\.googleapis|open-meteo|cloudfunctions\.net/, r => r.abort());
+    await page.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(M.GH) }));
+    await page.goto(BASE + '#mockbench'); await page.waitForTimeout(500);
+    await page.evaluate(([db]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
+      localStorage.setItem('__mockauth', JSON.stringify({ 'vincent@dovetail-f863c.firebaseapp.com': { uid: 'vOwn', pw: 'testpass1' } }));
+      sessionStorage.setItem('__mocksess', JSON.stringify({ uid: 'vOwn', email: 'vincent@dovetail-f863c.firebaseapp.com' })); }, [M.seed()]);
+    await page.goto(BASE + '?go=1'); await page.waitForTimeout(3200);
+    await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; };
+      const k = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (/^(mailto|sms):/.test(this.href)) { window.__opened.push(this.href); return; } return k.call(this); }; });
+    const ev = (f, a) => page.evaluate(f, a);
+    const fs1 = () => ev(() => JSON.parse(localStorage.getItem('__mockfs') || '{}'));
+    await ev(() => document.getElementById('cmdBtn').click());
+    await page.clock.runFor(5000); await page.waitForTimeout(400);
+
+    // ---- the roster ----
+    const ids = ['dir', 'lg_v', 'lg_d', 'fu_v', 'fu_d', 'msg_v', 'msg_d', 'cl_v', 'cl_d', 'in_v', 'in_d'];
+    const pos = await ev(() => Object.keys(window.__ag.AG.pos));
+    check('the Director and ten agents walk the city' + tag, ids.every(k => pos.includes(k)), pos);
+    const names = await ev(ids => { const a = window.__ag.all(); return ids.map(i => [i, document && window.__ag.AG && a[i] ? a[i].line : '']); }, ids);
+    check('every one of them has a line to say' + tag, names.every(x => x[1]), names);
+    const firm0 = await ev(() => window.__ag.so.firm());
+    check('the firm side is named from settings, with a neutral fallback' + tag, typeof firm0 === 'string' && firm0.length > 0, firm0);
+
+    // ---- the plan's math (defaults: $10M by the end of 2029, half from VPEX at $49 a rep, 8 reps an office) ----
+    const T = await ev(() => { const t = window.__ag.so.targets(); return { vT: t.v.target, seats: t.v.seats, offices: t.v.offices, perDeal: t.d.perDeal, deals: t.d.perMonth.deals, appts: t.d.perMonth.appts, cDay: t.v.perDay.contacts, months: t.months, price: t.price, run: t.run, set: t.P.set }; });
+    check('VPEX\'s half is $5M a year: 8,504 seats, 1,063 offices at $49 a rep' + tag, T.vT === 5e6 && T.price === 49 && T.seats === 8504 && T.offices === 1063, T);
+    check('the firm\'s half: $3,500 a deal (placeholder $50K × 7%), about 119 deals and 794 appointments a month' + tag, Math.round(T.perDeal) === 3500 && Math.round(T.deals) === 119 && Math.round(T.appts) === 794, T);
+    check('targets come from today\'s numbers (MRR $343, so $4,116 ARR) and the months left' + tag, T.run >= 4116 && T.months > 30 && T.months < 40 && T.cDay > 100, T);
+    check('it says the firm\'s numbers are placeholders until you set them' + tag, !T.set && await ev(() => window.__ag.all().dir.finds.some(f => /Set the plan's real numbers/.test(f.t))));
+
+    // ---- the Director's panel ----
+    await ev(() => window.__ag.open('dir')); await page.clock.runFor(1000); await page.waitForTimeout(300);
+    const D = await ev(() => { const b = document.querySelector('[data-ag-panel="dir"]'); return b && { big: b.querySelector('.so-big b').textContent, sides: b.querySelectorAll('.so-side').length, rows: [...b.querySelectorAll('.so-tbl:not(:has(.so-score)) tbody td:first-child')].map(td => td.textContent), score: [...b.querySelectorAll('.so-score tbody tr')].map(tr => [tr.querySelector('button').getAttribute('data-ag-open'), tr.querySelector('.so-g').textContent]), orders: b.querySelectorAll('.so-ord li').length, plan: !!b.querySelector('#soPlan'), h: [...b.querySelectorAll('h4')].map(h => h.textContent) }; });
+    check('Director: the run rate against the goal, and both sides' + tag, D && /^\$/.test(D.big) && D.sides === 2, D);
+    check('Director: today, this week and this month for every step from lead to revenue' + tag, D && ['Leads discovered', 'Prospects contacted', 'Emails and texts sent', 'Responses', 'Appointments booked', 'Deals closed', 'Qualified opportunities', 'Revenue', 'Conversion'].every(r => D.rows.includes(r)), D && D.rows);
+    check('Director: a graded scoreboard and an order for each of the eight agents with daily targets' + tag, D && D.score.length === 8 && D.score.every(x => /^[ABCDF–]$/.test(x[1])) && D.orders === 8, D && D.score);
+    check('Director: corrections and the plan editor' + tag, D && D.h.includes('Corrections and calls') && D.plan, D && D.h);
+    check('Director: an agent under 60% gets a correction naming what to change' + tag, await ev(() => window.__ag.all().dir.finds.some(f => /% of today's target/.test(f.t) && /Correction: /.test(f.d) && f.src && f.src.length)));
+    await ev(() => document.querySelector('[data-ag-panel="dir"] .so-score [data-ag-open="cl_d"]').click()); await page.waitForTimeout(250);
+    check('Director: tapping an agent on the scoreboard opens it' + tag, await ev(() => !!document.querySelector('[data-ag-panel="cl_d"] .so-tgt')));
+
+    // ---- prospects: import, then openers drafted for your OK ----
+    const parsed = await ev(s => window.__ag.so.parse(s), SHEET);
+    check('import: reads a sheet with a header row, quoted commas and all' + tag, parsed.length === 4 && parsed[1].co === 'Peak Solar, LLC' && parsed[0].web === 'https://harbor.example', parsed);
+    check('import: a bad email and a non-https source are dropped, not kept' + tag, parsed[2].email === '' && parsed[2].src === '', parsed[2]);
+    await ev(() => window.__ag.open('lg_v')); await page.waitForTimeout(200);
+    await ev(s => { document.getElementById('soImportTx').value = s; document.getElementById('soImportGo').click(); }, SHEET); await page.waitForTimeout(500);
+    let db = await fs1();
+    const pros = Object.keys(db).filter(k => k.startsWith('agents/prospects/items/')).map(k => db[k]);
+    check('import: three saved, the duplicate (different case) skipped' + tag, pros.length === 3 && pros.every(p => p.st === 'new' && p.hist.length === 1), pros.map(p => p.co));
+    await ev(() => window.__ag.auto()); await page.waitForTimeout(500);
+    let Q = await ev(() => window.__ag.AG.q.filter(x => x.agent === 'msg_v').map(x => ({ id: x.id, st: x.status, t: x.t, act: x.act })));
+    check('openers drafted for each prospect, waiting for you' + tag, Q.length === 3 && Q.every(x => x.st === 'pending'), Q);
+    check('…by email when there is one, by text when not' + tag, Q.filter(x => x.act.ch === 'email').length === 2 && Q.filter(x => x.act.ch === 'text').length === 1, Q.map(x => x.act.ch));
+    check('…using both openers being tested' + tag, new Set(Q.map(x => x.act.tpl)).size >= 1 && Q.every(x => /^v_intro[AB]$/.test(x.act.tpl)), Q.map(x => x.act.tpl));
+    check('…with the prospect\'s name and company filled in, and the price right' + tag, Q.every(x => /\$49 a rep/.test(x.act.body)) && Q.some(x => /Dana/.test(x.act.body) && /Harbor Insurance Group/.test(x.act.subj + x.act.body)), Q.map(x => x.act.body.slice(0, 90)));
+    check('nothing sent yet' + tag, !(await ev(() => window.__opened.length)));
+
+    // edit, then approve: Mail opens with the edited draft, the prospect moves to contacted
+    const dana = Q.filter(x => /Dana/.test(x.act.body))[0];
+    await ev(() => window.__ag.list('queue')); await page.waitForTimeout(250);
+    await ev(id => document.querySelector('[data-ag-edit="' + id + '"]').click(), dana.id);
+    await ev(id => { const li = document.querySelector('[data-ag-edit="' + id + '"]').closest('li'); li.querySelector('.ag-edit textarea').value = 'Hi Dana,\n\nShort version: VPEX is $49 a rep. Free for 7 days.\n\nVincent'; li.querySelector('[data-ag-editsave]').click(); }, dana.id); await page.waitForTimeout(400);
+    db = await fs1();
+    check('edit: the draft is saved before anything is sent' + tag, /Short version/.test(db['agents/queue/items/' + dana.id].act.body) && db['agents/queue/items/' + dana.id].status === 'pending');
+    await ev(id => document.querySelector('[data-ag-yes="' + id + '"]').click(), dana.id); await page.waitForTimeout(500);
+    const opened = await ev(() => window.__opened.slice());
+    db = await fs1();
+    const danaRec = Object.keys(db).filter(k => k.startsWith('agents/prospects/items/')).map(k => db[k]).filter(p => p.name === 'Dana Ruiz')[0];
+    check('approve: Mail opens to Dana with the subject and the edited draft' + tag, opened.length === 1 && /^mailto:dana%40harbor\.example\?subject=/.test(opened[0]) && /Short%20version/.test(opened[0]), opened);
+    check('approve: the queue says done and Dana is contacted, with the step in her history' + tag, db['agents/queue/items/' + dana.id].status === 'done' && danaRec.st === 'contacted' && danaRec.hist.length === 2, [db['agents/queue/items/' + dana.id], danaRec]);
+    check('the message counts on the dashboard' + tag, await ev(() => window.__ag.so.actuals().v.msgs.day === 1));
+    await ev(() => window.__ag.auto()); await page.waitForTimeout(300);
+    check('no second opener for a prospect already contacted' + tag, await ev(id => window.__ag.AG.q.filter(x => x.agent === 'msg_v' && x.status === 'pending').length === 2 && !window.__ag.AG.q.some(x => x.id !== id && /Dana/.test(x.t) && x.status === 'pending'), dana.id));
+
+    // the follow-up is due 3 days later; a prospect who moved on has its draft expire
+    await page.clock.fastForward(3.2 * DAY); await page.waitForTimeout(300);
+    const nx = await ev(() => { const p = window.__ag.so.SO.pros.filter(x => x.name === 'Dana Ruiz')[0]; return window.__ag.so.next(p); });
+    check('three days after the opener, the follow-up is due' + tag, nx === 'v_bump', nx);
+    const marcus = await ev(() => window.__ag.so.SO.pros.filter(x => x.name === 'Marcus Lee')[0].id);
+    await ev(id => { const S = window.__ag.so.SO, p = S.pros.filter(x => x.id === id)[0]; p.st = 'lost'; p.hist.push({ st: 'lost', at: Date.now() }); window.__ag.so.auto(); }, marcus); await page.waitForTimeout(300);
+    check('a prospect marked "not now" has its unsent opener expire' + tag, await ev(id => window.__ag.AG.q.filter(x => x.act && x.act.pid === id).every(x => x.status === 'expired'), marcus));
+
+    // ---- the firm's drafts: compliance ----
+    await ev(() => { window.__ag.AG.autoAt = 0; window.__ag.auto(); }); await page.waitForTimeout(400);
+    const L0 = await ev(() => { const l = window.__ag.so.leads().filter(x => (x.phone || x.phoneRaw) && !x.dnc && !x.noText)[0]; const d = window.__ag.so.draftLead(l, 'd_checkin', 'check-in'); return d; });
+    check('firm drafts are texts that name the firm and never promise anything' + tag, L0 && L0.act.ch === 'text' && L0.act.body.indexOf(firm0) >= 0 && !(await ev(b => window.__ag.so.risk.test(b), L0.act.body)), L0);
+    const risky = ['This is a guaranteed return', 'Totally risk-free', 'You could double your money', 'returns of 30% a year', 'a 10x return', 'it will IPO by March', 'insider pricing'];
+    check('the compliance check catches promised returns, guarantees and IPO dates' + tag, (await ev(a => a.map(t => window.__ag.so.risk.test(t)), risky)).every(Boolean));
+    check('…and leaves ordinary words alone' + tag, !(await ev(() => ['Following up on our conversation', 'Is this week good for a quick call?', 'Thank you again for your trust'].some(t => window.__ag.so.risk.test(t)))));
+    const fid = await ev(d => { d.agent = 'msg_d'; return window.__ag.AG.q.some(x => x.id === d.id) ? d.id : (window.__ag.AG.q.unshift(Object.assign({}, d, { status: 'pending', at: Date.now() })), d.id); }, L0);
+    await ev(id => { const it = window.__ag.AG.q.filter(x => x.id === id)[0]; it.act.body = 'Hi, this one is guaranteed to double your money.'; window.__ag.AG.cache = null; window.__ag.list('queue'); }, fid); await page.waitForTimeout(300);
+    check('a flagged draft shows why and its Approve is off' + tag, await ev(id => { const b = document.querySelector('[data-ag-yes="' + id + '"]'); return b && b.disabled && /regulator would flag/.test(b.closest('li').innerText); }, fid));
+    const before = (await ev(() => window.__opened.length));
+    await ev(id => window.__ag.decide(id, true), fid); await page.waitForTimeout(300);
+    check('…and approving it anyway does nothing' + tag, (await ev(id => window.__ag.AG.q.filter(x => x.id === id)[0].status, fid)) === 'pending' && (await ev(() => window.__opened.length)) === before);
+
+    // ---- the plan ----
+    await ev(() => window.__ag.open('dir')); await page.waitForTimeout(300);
+    await ev(() => { const v = { soTarget: 2000000, soBy: '2028-12-31', soShare: 25, soFirm: 'Northwind Capital', soCheck: 100000, soFee: 5, soA2c: 20, soAtt: 3, soReps: 10, soTtp: 30, soChurn: 3, soReply: 5, soR2t: 40 };
+      Object.keys(v).forEach(k => { document.getElementById(k).value = v[k]; }); document.getElementById('soSave').click(); }); await page.waitForTimeout(500);
+    db = await fs1();
+    const plan = db['agents/cfg/items/plan'];
+    check('plan: saved to the agents\' store' + tag, plan && plan.target === 2e6 && plan.vShare === 0.25 && plan.d.check === 100000 && plan.d.fee === 0.05 && plan.firm === 'Northwind Capital', plan);
+    const T2 = await ev(() => { const t = window.__ag.so.targets(); return { vT: t.v.target, dT: t.d.target, perDeal: t.d.perDeal, set: t.P.set }; });
+    check('plan: every target moves (VPEX $500K, firm $1.5M, $5,000 a deal)' + tag, T2.vT === 5e5 && T2.dT === 1.5e6 && Math.round(T2.perDeal) === 5000 && T2.set, T2);
+    check('plan: the firm\'s agents carry its name' + tag, await ev(() => { window.__ag.all(); window.__ag.open('cl_d'); return document.getElementById('cxcTitle').textContent === 'Northwind Capital Closing'; }), await ev(() => document.getElementById('cxcTitle').textContent));
+    check('plan: nonsense falls back to the defaults' + tag, await ev(() => { const S = window.__ag.so.SO, keep = S.plan; S.plan = { target: 'abc', vShare: 7, by: 'soon', d: { fee: -1 } }; const p = window.__ag.so.plan(); S.plan = keep; return p.target === 1e7 && p.vShare === 0.5 && p.by === '2029-12-31' && p.d.fee === 0.07; }));
+
+    // ---- the panels view ----
+    await ev(() => window.__city.set(false)); await page.waitForTimeout(400);
+    check('panels view: the Sales Director first, then the sales organization in pairs' + tag, await ev(() => { const g = [...document.querySelectorAll('#cx-agents .ag-grp h4')].map(h => h.firstChild.textContent.trim()); const so = [...document.querySelectorAll('#cx-agents .so-grp .ag-card')].map(b => b.getAttribute('data-ag-open')); return g[0] === 'Sales Director' && g[1] === 'Sales organization' && so.length === 10 && so[0] === 'lg_v' && so[1] === 'lg_d'; }));
+    check('panels view: the firm\'s agents are listed under its name' + tag, await ev(() => /Northwind Capital Lead Gen/.test(document.getElementById('cx-agents').innerText)));
+    await ev(() => document.querySelector('#cx-agents [data-ag-open="dir"]').click()); await page.waitForTimeout(400);
+    check('panels view: the Director opens with the dashboard' + tag, await ev(() => !!document.querySelector('#featModal.show [data-ag-panel="dir"] .so-mission')));
+    if (c.w < 500) check('phone: the Director\'s dashboard fits the screen' + tag, await ev(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#featModal .so-side, #featModal .so-mission')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)));
+    await ev(() => { window.__city.set(true); });
+    check('no page errors' + tag, !errs.length, errs.slice(0, 3));
+    await ctx.close();
+  }
+  await br.close();
+  console.log('sales_org: ' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})();

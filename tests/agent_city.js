@@ -2,7 +2,7 @@
 // root, then NODE_PATH=<dir with playwright> node tests/agent_city.js
 // On the in-page backend with command_center's fictional office, plus: a login unused for 40 days, an admin promoted since
 // the Security Chief's last snapshot, a name with markup in it, and the intelligence desk's facts built by the server's own
-// code from real source samples (tests/fixtures/intel). Checks: eleven agents walk the city's streets and can be tapped;
+// code from real source samples (tests/fixtures/intel). Checks: eighteen agents walk the city's streets and can be tapped;
 // each panel has its status, findings with sources, what's waiting and its activity; nothing runs until approved (approve
 // turns a login off / takes admin away / sends a rep's message through Message your floor / opens a setting; deny does
 // nothing); the brief's talking points all link out; the key scan is clean on the real app and catches a planted key;
@@ -61,14 +61,14 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
 
     // ---- the city ----
     const pos1 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
-    check('eleven agents on the streets' + tag, Object.keys(pos1).length === 11, Object.keys(pos1));
+    check('eighteen agents on the streets (the Sales Director and ten sales agents among them)' + tag, Object.keys(pos1).length === 18 && ['dir', 'lg_v', 'lg_d', 'cl_v', 'cl_d'].every(k => pos1[k]), Object.keys(pos1));
     await page.clock.runFor(1500); await page.waitForTimeout(150);
     const pos2 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     check('they walk' + tag, Object.keys(pos1).filter(k => pos2[k] && Math.hypot(pos1[k].x - pos2[k].x, pos1[k].y - pos2[k].y) > 2).length >= 8);
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
-    check('the dock has Agents and Approvals with how many are waiting' + tag, /^Agents Approvals \d+ /.test(dock), dock);
+    check('the dock has Agents and Approvals with how many are waiting' + tag, /^Agents Mission Approvals \d+ /.test(dock), dock);
     let S = await ev(() => { const a = window.__ag.all(); return Object.fromEntries(Object.keys(a).map(k => [k, { st: a[k].status, line: a[k].line, f: a[k].finds.length, w: a[k].wait.length }])); });
-    check('every agent has a status and a line' + tag, Object.keys(S).length === 11 && Object.values(S).every(x => x.st && x.line), S);
+    check('every agent has a status and a line' + tag, Object.keys(S).length === 18 && Object.values(S).every(x => x.st && x.line), S);
 
     // ---- Security Chief ----
     let Q = await ev(() => window.__ag.AG.q.map(x => ({ id: x.id, agent: x.agent, kind: x.kind, t: x.t, st: x.status })));
@@ -150,12 +150,12 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     check('market analyst: new IPO filings from the SEC' + tag, await ev(() => /filed new S-1 or F-1 registrations/.test(document.querySelector('#cxcBody').innerText) && !!document.querySelector('#cxcBody a[href*="sec.gov"]')));
 
     // ---- the sales office ----
-    for (const id of ['deal', 'fu', 'coach', 'rep', 'hire', 'growth']) {
+    for (const id of ['cl_d', 'fu_d', 'in_d', 'rep', 'hire']) {
       await ev(i => window.__ag.open(i), id); await page.waitForTimeout(200);
       const r = await ev(() => { const b = document.querySelector('#cxcBody .ag-p'); return { ok: !!b && !!b.querySelector('.ag-line').textContent, finds: [...b.querySelectorAll('.ag-f')].map(f => !!f.querySelector('.ag-src')) }; });
       check(id + ': panel with its findings, each with a source' + tag, r.ok && r.finds.every(Boolean), r);
     }
-    check('follow-up agent: the late interested follow-up, with the lead as source' + tag, await ev(() => { window.__ag.open('fu'); return /over a day late|follow-up/.test(document.querySelector('#cxcBody .ag-line').textContent) && !!document.querySelector('#cxcBody .ag-src button'); }));
+    check('firm follow-up agent: the late interested follow-up, with the lead as source' + tag, await ev(() => { window.__ag.open('fu_d'); return /over a day late|follow-up/.test(document.querySelector('#cxcBody .ag-line').textContent) && !!document.querySelector('#cxcBody .ag-src button'); }));
     await ev(() => window.__ag.open('rep')); await page.waitForTimeout(200);
     const drafts0 = await ev(() => window.__ag.AG.q.filter(x => x.agent === 'rep').length);
     await ev(() => [...document.querySelectorAll('#cxcBody [data-ag-run]')].filter(b => b.textContent === 'Draft a check-in')[0].click()); await page.waitForTimeout(400);
@@ -170,9 +170,9 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
 
     // ---- the panels view ----
     await ev(() => window.__city.set(false)); await page.waitForTimeout(400);
-    check('panels view: an Agents section with all eleven' + tag, await ev(() => document.querySelectorAll('#cx-agents .ag-card').length === 11 && !document.getElementById('cx-agents').hidden));
-    await ev(() => document.querySelector('#cx-agents [data-ag-open="coach"]').click()); await page.waitForTimeout(300);
-    check('panels view: tapping an agent opens its panel' + tag, await ev(() => document.getElementById('featModal').classList.contains('show') && !!document.querySelector('#featModal .ag-p[data-ag-panel="coach"]') && /Closer's Coach/.test(document.querySelector('#featModal .ag-hero').innerText)));
+    check('panels view: an Agents section with all eighteen' + tag, await ev(() => document.querySelectorAll('#cx-agents .ag-card').length === 18 && !document.getElementById('cx-agents').hidden));
+    await ev(() => document.querySelector('#cx-agents [data-ag-open="cl_d"]').click()); await page.waitForTimeout(300);
+    check('panels view: tapping an agent opens its panel' + tag, await ev(() => document.getElementById('featModal').classList.contains('show') && !!document.querySelector('#featModal .ag-p[data-ag-panel="cl_d"]') && /Closing/.test(document.querySelector('#featModal .ag-hero').innerText)));
     await ev(() => { window.__city.set(true); });
     check('no page errors' + tag, !errs.length, errs.slice(0, 3));
     if (c.w < 500) check('phone: nothing runs off the side' + tag, await ev(() => document.documentElement.scrollWidth <= innerWidth));
