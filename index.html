@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-30">
+<meta name="vpex-build" content="2027-03-31">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -9425,9 +9425,9 @@ window.VPEX_SIG = [
   .cx-view svg { width: 17px; height: 17px; flex: none; }
   .cx.cxc-on .cx-view { background: rgba(10, 15, 28, 0.6); border-color: rgba(255, 255, 255, 0.16); color: #EEF2FA; }
   @media (max-width: 560px) { .cx-view span { display: none; } .cx-view { padding: 0 9px; } }
-  .cxc { display: none; position: fixed; inset: 0; z-index: 1; background: #02040a; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color: #EEF2FA; }
+  .cxc { display: none; position: fixed; inset: 0; z-index: 1; background: #02040a; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color: #EEF2FA; }
   .cx.cxc-on .cxc { display: block; }
-  .cxc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; }
+  .cxc canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; touch-action: none; }
   .cxc canvas.go { cursor: pointer; } .cxc canvas.drag { cursor: grabbing; }
   .cxc button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
   .cxc-sky, .cxc-tick { position: absolute; top: calc(var(--cxc-top, 60px) + 10px); z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px;
@@ -9439,12 +9439,12 @@ window.VPEX_SIG = [
   .cxc-tick i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--x-sig) 26%, transparent); color: var(--x-sig); }
   .cxc-tick i.k-win, .cxc-tick i.k-money { background: rgba(255, 196, 82, 0.22); color: #FFC452; }
   .cxc-tick i.k-alert { background: color-mix(in srgb, var(--x-bad) 26%, transparent); color: var(--x-bad); }
-  .cxc-tick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(226, 233, 246, 0.82); }
+  .cxc-tick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: rgba(226, 233, 246, 0.82); }
   .cxc-tick span b { color: #F4F7FC; font-weight: 650; }
   .cxc-tick time { flex: none; font-size: 11px; color: rgba(226, 233, 246, 0.55); font-variant-numeric: tabular-nums; }
   .cxc-tick.in span, .cxc-tick.in i { animation: cxcIn 0.5s cubic-bezier(.2, .8, .2, 1); }
   @keyframes cxcIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 640px) { .cxc-tick { right: 12px; max-width: none; top: calc(var(--cxc-top, 60px) + 54px); } .cxc-sky { left: auto; } }
+  @media (max-width: 640px) { .cxc-tick { right: 12px; max-width: none; top: calc(var(--cxc-top, 60px) + 54px); } .cxc-sky { left: auto; padding: 5px 10px; min-height: 34px; } .cxc-sky span { font-size: 12px; } }
   .cxc-dock { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; transition: opacity .3s, transform .3s; }
   .cxc-dock::-webkit-scrollbar { display: none; }
   .cxc-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 650; letter-spacing: 0.01em;
@@ -9478,7 +9478,11 @@ window.VPEX_SIG = [
   .cxc-card-t span { display: block; font-size: 12.5px; color: var(--x-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cxc-card-b { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 10px 12px 18px; touch-action: pan-y; }
   .cxc-card-b > .cx-p { margin: 0; }
-  .cxc-card-b > .cx-p > .cx-ph:first-child h2 { display: none; }
+  .cxc-card-b > .cx-p > .cx-ph:first-child > h2, .cxc-card-b > .cx-p > .cx-ph:first-child > .cx-count { display: none; }
+  .cxc-card-b > .cx-p > .cx-ph:first-child:empty { display: none; }
+  .cxc-back { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--x-line2); background: var(--x-panel); color: var(--x-text); cursor: pointer; }
+  .cxc-back svg { width: 18px; height: 18px; }
+  .cxc-card-h { touch-action: none; cursor: grab; } @media (min-width: 900px) { .cxc-card-h { cursor: default; touch-action: auto; } }
   @media (min-width: 900px) {
     .cxc-card { left: auto; right: 14px; top: calc(var(--cxc-top, 64px) + 12px); bottom: 14px; width: 456px; max-height: none; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--c, var(--x-sig)) 40%, var(--x-line)); transform: translateX(calc(100% + 30px)); }
     .cxc-card::before { border-radius: 18px 18px 0 0; }
@@ -9487,6 +9491,24 @@ window.VPEX_SIG = [
     .cxc.carded .cxc-sky { right: 484px; }
   }
   @media (prefers-reduced-motion: reduce) { .cxc-card, .cxc-dock { transition: none; } .cxc-chip.need.alert, .cxc-tick.in span, .cxc-tick.in i { animation: none; } }
+  /* the card is narrow even on a wide screen: its panels use their phone layouts there (container query, not the screen width) */
+  .cxc-card-b { container-type: inline-size; container-name: cxc; }
+  @container cxc (max-width: 620px) {
+    .cxc-card-b .cx-kpis, .cxc-card-b .cx-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cxc-card-b .cx-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cxc-card-b .cx-offs, .cxc-card-b .cx-ctls { grid-template-columns: minmax(0, 1fr); }
+    .cxc-card-b .cx-reps .cx-tr { grid-template-columns: minmax(0, 1fr) 40px 44px 30px 62px; }
+    .cxc-card-b .cx-reps .cx-tr > span:nth-child(5) { display: none; }
+    .cxc-card-b .cx-reps .cx-th > span:nth-child(4) { font-size: 0; } .cxc-card-b .cx-reps .cx-th > span:nth-child(4)::after { content: "Int."; font-size: 12px; }
+    .cxc-card-b .cx-hires .cx-th { display: none; }
+    .cxc-card-b .cx-hires .cx-tr { grid-template-columns: minmax(0, 1fr) auto; }
+    .cxc-card-b .cx-hires .cx-tr > span:nth-child(2), .cxc-card-b .cx-hires .cx-tr > span:nth-child(3), .cxc-card-b .cx-hires .cx-tr > span:nth-child(4) { display: none; }
+    .cxc-card-b .cx-hire-m { display: inline; }
+    .cxc-card-b .cx-hires .cx-tr > span:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .cxc-card-b .cx-hire-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .cxc-card-b .cx-hire-st { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .cxc-card-b .cx-hire-st .cx-f { flex: none; }
+    .cxc-card-b .cxd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   /* ---- Command Center: Hiring (owner only) ---- */
   .cx-hire-kpis { margin-top: 0; }
   .cx-kpi.on { border-color: var(--x-sig); box-shadow: inset 0 0 0 1px var(--x-sig); }
@@ -26283,23 +26305,23 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // beam over its district. Tap a district to fly in and open its panel (the real panel, moved into the card, so every
   // button works as before); tap a building inside it for its detail. "Panels" in the header switches back to the list.
   var CITY = { on: false, raf: 0, cv: null, g: null, w: 0, h: 0, dpr: 1, cam: { x: 0, y: 0, z: 1 }, fly: null, open: "", hover: null, B: [], by: {}, beac: [],
-    pk: [], fx: [], cars: [], boats: [], peds: [], tex: {}, texN: 0, P: null, wx: null, wxAt: 0, logN: -1, evAt: 0, last: 0, stars: null, tkI: 0, tkAt: 0,
-    ptr: {}, drag: null, pinch: null, moved: false, rm: false, home: null, homeZ: 1, born: 0, idleAt: 0, bound: false, sec: null, font: "", sky: "live", flash: 0, spawn: {} };
+    pk: [], fx: [], cars: [], boats: [], peds: [], air: [], tex: {}, texN: 0, P: null, wx: null, wxAt: 0, logN: -1, evAt: 0, last: 0, stars: null, tkI: 0, tkAt: 0,
+    ptr: {}, drag: null, pinch: null, moved: false, rm: false, homeZ0: 1, born: 0, bound: false, sec: null, sky: "live", flash: 0, spawn: {}, hits: [], top: 60, N: 1, T: 0, sel: null, err: 0 };
   var CS = 20, CHZ = 1.15;                       // screen units per world unit, and how tall a unit of height looks
   var CITY_D = {                                 // the districts: their ground (world units), the Command section they open
     floor:   { x: 30, y: 30, sec: "floor",    name: "Your floor", tag: "YOUR FLOOR", c: "sig" },
     offices: { x: 16, y: 30, sec: "offices",  name: "Offices", tag: "OFFICES", c: "gold" },
-    growth:  { x: 30, y: 16, sec: "growth",   name: "Growth", tag: "GROWTH HARBOR", c: "teal" },
+    growth:  { x: 30, y: 16, sec: "growth",   name: "Growth", tag: "GROWTH", c: "teal" },
     hq:      { x: 16, y: 16, sec: "brief",    name: "Headquarters", tag: "HQ", c: "hq" },
     hiring:  { x: 2,  y: 30, sec: "hiring",   name: "Hiring", tag: "HIRING", c: "opp" },
-    content: { x: 30, y: 2,  sec: "content",  name: "Content", tag: "BROADCAST", c: "pink" },
-    systems: { x: 16, y: 2,  sec: "systems",  name: "Systems", tag: "POWER & SYSTEMS", c: "good" },
+    content: { x: 30, y: 2,  sec: "content",  name: "Content", tag: "CONTENT", c: "pink" },
+    systems: { x: 16, y: 2,  sec: "systems",  name: "Systems", tag: "SYSTEMS", c: "good" },
     hall:    { x: 2,  y: 16, sec: "controls", name: "City Hall", tag: "CITY HALL", c: "hall" },
     park:    { x: 2,  y: 2,  sec: "",         name: "Park", tag: "", c: "good" }
   };
   var CITY_AREA = { money: "offices", floor: "floor", hiring: "hiring", growth: "growth", content: "content", systems: "systems" };
   var CITY_DOCK = ["hq", "floor", "offices", "hiring", "growth", "content", "systems", "hall"];
-  var CITY_ROADS = [[[15, -2], [15, 44]], [[29, -2], [29, 44]], [[-2, 15], [44, 15]], [[-2, 29], [44, 29]]];
+  var CITY_ROADS = [[[15, -2], [15, 46]], [[29, -2], [29, 46]], [[-2, 15], [44, 15]], [[-2, 29], [44, 29]]];
 
   function cityWanted() { return cmdPrefs().view !== "panels"; }
   function cityP(x, y, z) { return [(x - y) * CS, (x + y) * CS * 0.5 - (z || 0) * CS * CHZ]; }
@@ -26308,6 +26330,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function cc(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + (a === undefined ? 1 : Math.max(0, Math.min(1, a)).toFixed(3)) + ")"; }
   function cmix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function cityEase(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function cityRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+  function cityFit(g, s, max) {   // text cut to a width, with an ellipsis
+    s = String(s || ""); if (g.measureText(s).width <= max) return s;
+    while (s.length > 1 && g.measureText(s + "…").width > max) s = s.slice(0, -1);
+    return s.replace(/\s+$/, "") + "…";
+  }
 
   /* ----- colors: the owner's theme where it has one, a night city everywhere else ----- */
   function cityRgb(css, fb) {
@@ -26326,11 +26354,17 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     out.sig = read("--x-sig", [111, 200, 255]); out.good = read("--x-good", [65, 214, 155]); out.warn = read("--x-warn", [255, 190, 90]);
     out.bad = read("--x-bad", [255, 94, 112]); out.opp = read("--x-opp", [183, 155, 255]);
     if (probe.parentNode) probe.parentNode.removeChild(probe);
-    // keep every district readable on a night sky: lift any theme color that is too dark to glow
-    Object.keys(out).forEach(function (k) { var c = out[k], l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; if (l < 165) out[k] = cmix(c, [255, 255, 255], Math.min(0.75, (165 - l) / 190)); });
+    // every district must glow on a night sky: lift any theme color that is too dark to read there
+    Object.keys(out).forEach(function (k) {
+      var c = out[k], l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+      if (l < 165) c = cmix(c, [255, 255, 255], Math.min(0.75, (165 - l) / 190));
+      out[k] = c;
+    });
     out.gold = [255, 196, 82]; out.teal = [64, 224, 208]; out.pink = [255, 98, 176]; out.hq = [236, 244, 255]; out.hall = [214, 196, 255]; out.warm = [255, 210, 150];
-    out.grey = [120, 132, 156];
-    try { out.font = getComputedStyle(root || document.body).fontFamily || "system-ui, sans-serif"; } catch (e) { out.font = "system-ui, sans-serif"; }
+    out.grey = [128, 140, 164];
+    var f = "";
+    try { f = getComputedStyle(root || document.body).fontFamily || ""; } catch (e) { f = ""; }
+    out.font = (f ? f + ", " : "") + "-apple-system, system-ui, sans-serif";
     return out;
   }
 
@@ -26362,15 +26396,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function cityWxText() {
     if (!CITY.wx) return "";
     var k = cityWxKind(), c = CITY.wx.code;
-    var t = k === "storm" ? "Thunderstorms" : k === "snow" ? "Snow" : k === "rain" ? (c <= 57 ? "Drizzle" : "Rain") : k === "fog" ? "Fog" : c === 0 ? "Clear" : c <= 2 ? "Partly cloudy" : "Cloudy";
-    return CITY.wx.t + "° · " + t;
+    var t = k === "storm" ? "Storms" : k === "snow" ? "Snow" : k === "rain" ? (c <= 57 ? "Drizzle" : "Rain") : k === "fog" ? "Fog" : c === 0 ? "Clear" : c <= 2 ? "Partly cloudy" : "Cloudy";
+    return CITY.wx.t + "° " + t;
   }
 
   /* ----- window textures: a facade of windows, lit by what's happening inside ----- */
   function cityTex(cols, rows, base, lit, frac, seed, night, side) {
     var key = cols + "|" + rows + "|" + base.join() + "|" + lit.join() + "|" + Math.round(frac * 20) + "|" + (seed % 61) + "|" + night + "|" + side;
     var t = CITY.tex[key]; if (t) return t;
-    if (CITY.texN > 420) { CITY.tex = {}; CITY.texN = 0; }
+    if (CITY.texN > 500) { CITY.tex = {}; CITY.texN = 0; }
     var cw = 10, chh = 12, c = document.createElement("canvas"); c.width = Math.max(4, cols * cw); c.height = Math.max(4, rows * chh);
     var g = c.getContext("2d"), shade = side ? 0.58 : 0.84, b = [base[0] * shade, base[1] * shade, base[2] * shade];
     var gr = g.createLinearGradient(0, 0, side ? c.width : 0, c.height);
@@ -26383,6 +26417,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       else { g.fillStyle = night ? cc(cmix(b, [0, 0, 0], 0.55), 0.9) : cc(cmix([150, 190, 230], b, side ? 0.55 : 0.25), 0.7); }
       g.fillRect(x, y, cw - 4, chh - 5);
     }
+    g.fillStyle = cc([255, 255, 255], night ? 0.05 : 0.12); g.fillRect(0, 0, c.width, 2);
     if (!night) { var sh = g.createLinearGradient(0, 0, c.width, c.height); sh.addColorStop(0, "rgba(255,255,255,0.16)"); sh.addColorStop(0.45, "rgba(255,255,255,0)"); g.fillStyle = sh; g.fillRect(0, 0, c.width, c.height); }
     CITY.texN++; return (CITY.tex[key] = c);
   }
@@ -26400,20 +26435,26 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     for (var s = 0; s <= 2 * (cols - 1); s++) for (var i = 0; i < cols; i++) { var j = s - i; if (j >= 0 && j < cols) cells.push({ x: x0 + i * cell + off, y: y0 + j * cell + off, w: fp, d: fp }); }
     return cells.slice(0, n);
   }
+  function cityLastHour() {   // each rep's calls in the last hour, from the call log
+    var log = state.callLog || [], from = Date.now() - 3600000, out = {};
+    for (var i = log.length - 1; i >= 0; i--) { var c = log[i], ts = Date.parse(c.timestamp); if (ts < from) break; var u = c.by && c.by.uid; if (u && ts >= from) out[u] = (out[u] || 0) + 1; }
+    return out;
+  }
   function cityModel() {
     var P = CITY.P, out = [], add = function (b) { b.seed = b.seed || cityStrHash(b.id); b.base = b.base || [24, 32, 52]; b.lit = b.lit === undefined ? 0.3 : b.lit; b.lc = b.lc || P.warm; out.push(b); return b; };
-    var fill = function (dist, list) { list.forEach(function (f, i) { var r = cityHash(cityStrHash(dist) + i * 37); add({ id: dist + ":f" + i, dist: dist, kind: "fill", x: f[0], y: f[1], w: f[2], d: f[3], h: f[4] || (2 + r * 5), lit: 0.18 + r * 0.3, base: [26, 33, 50], roof: r > 0.7 ? "tank" : "" }); }); };
+    var fill = function (dist, list) { list.forEach(function (f, i) { var r = cityHash(cityStrHash(dist) + i * 37); add({ id: dist + ":f" + i, dist: dist, kind: "fill", x: f[0], y: f[1], w: f[2], d: f[3], h: f[4] || (2 + r * 5), lit: 0.18 + r * 0.3, base: [26, 33, 50], roof: r > 0.7 ? "tank" : r < 0.2 ? "garden" : "" }); }); };
     // ---- your floor: one tower per rep, tallest at the back ----
     var F = null; try { F = cmdFloorData(); } catch (e) { F = null; }
+    var hr = cityLastHour();
     var reps = F ? F.todayRows.slice().sort(function (a, b) { return (b.calls - a.calls) || String(a.name).localeCompare(String(b.name)); }) : [];
     var maxC = 1; reps.forEach(function (r) { maxC = Math.max(maxC, r.calls || 0); });
     var cells = cityGrid(Math.max(1, reps.length), 30.4, 30.4, 11.2, 2.3);
     if (!reps.length) add({ id: "floor:empty", dist: "floor", kind: "ghost", x: cells[0].x, y: cells[0].y, w: cells[0].w, d: cells[0].d, h: 0.6, lit: 0, name: "No reps yet", sub: "Add them in Team & logins" });
     reps.forEach(function (r, i) {
-      var c = cells[i], live = r.state === "live", idle = r.state === "idle";
+      var c = cells[i], live = r.state === "live", idle = r.state === "idle", off = !live && !idle;
       add({ id: "rep:" + r.uid, dist: "floor", kind: "tower", x: c.x, y: c.y, w: c.w, d: c.d, h: 1.1 + 9.5 * Math.sqrt((r.calls || 0) / maxC), state: r.state, live: live,
         col: live ? P.sig : idle ? P.warn : P.grey, lc: live ? cmix(P.sig, [255, 255, 255], 0.35) : P.warm, lit: live ? 0.86 : idle ? 0.4 : 0.06, base: live ? cmix([22, 30, 50], P.sig, 0.14) : [24, 31, 48],
-        roof: live ? "antenna" : "", name: r.name || "Rep", first: firstName(r.name) || r.name || "Rep", calls: r.calls || 0, interested: r.interested || 0, reached: r.reached || 0, uid: r.uid,
+        roof: live ? "antenna" : off ? "crane" : "", name: r.name || "Rep", first: firstName(r.name) || r.name || "Rep", calls: r.calls || 0, interested: r.interested || 0, reached: r.reached || 0, uid: r.uid, hour: hr[r.uid] || 0,
         sub: (r.calls || 0) + " call" + (r.calls === 1 ? "" : "s") + " today · " + (r.interested || 0) + " interested · " + (live ? "dialing now" : idle ? "idle " + r.idleMin + " min" : "not started"),
         act: (function (uid) { return function () { cmdOpenRep(uid); }; })(r.uid) });
     });
@@ -26423,11 +26464,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var oc = cityGrid(Math.max(1, L.length), 16.4, 30.4, 11.2, 2.4);
     if (!L.length) add({ id: "off:empty", dist: "offices", kind: "ghost", x: oc[0].x, y: oc[0].y, w: oc[0].w, d: oc[0].d, h: 0.6, lit: 0, name: CMD.ocAt ? "No customer offices yet" : "Loading offices…", sub: "" });
     L.forEach(function (o, i) {
-      var c = oc[i], k = o.st && o.st.kind, d = o.d || {}, bad = k === "pastdue" || d.payFailed, paid = k === "paid" || k === "comp", trial = k === "trial" || k === "grace", dead = k === "locked";
-      var col = bad ? P.bad : paid ? P.gold : trial ? (k === "grace" ? P.warn : P.sig) : P.grey;
+      var c = oc[i], k = o.st && o.st.kind, d = o.d || {}, bad = k === "pastdue" || (d.stripeSub && !d.cancelled && d.payFailed), paid = k === "paid" || k === "comp", trial = k === "trial" || k === "grace", dead = k === "locked";
+      var col = bad ? P.bad : paid ? P.gold : trial ? (k === "grace" ? P.warn : P.sig) : P.grey, mo = cmdMoney((o.reps || 0) * officePrice(d));
       add({ id: "off:" + o.id, dist: "offices", kind: "office", x: c.x, y: c.y, w: c.w, d: c.d, h: 1 + 8.5 * Math.sqrt((o.reps || 0) / maxR) + (dead ? 0 : 0.6), col: col, lc: dead ? P.grey : cmix(col, [255, 240, 210], 0.35),
         lit: dead ? 0.03 : bad ? 0.5 : paid ? 0.74 : 0.5, base: cmix([24, 31, 48], col, dead ? 0 : 0.1), roof: bad ? "alarm" : paid ? "crown" : "", alarm: !!bad, paid: paid,
-        name: d.name || o.id, sub: (o.reps || 0) + " rep" + (o.reps === 1 ? "" : "s") + " · " + cmdNum(o.calls || 0) + " calls this week · " + (bad ? "payment problem" : paid ? cmdMoney((o.reps || 0) * officePrice(d)) + " a month" : trial ? "on trial" : dead ? "paused" : k || ""),
+        name: d.name || o.id, tagline: bad ? "Payment problem" : paid ? mo + "/mo" : trial ? "On trial" : dead ? "Paused" : "",
+        sub: (o.reps || 0) + " rep" + (o.reps === 1 ? "" : "s") + " · " + cmdNum(o.calls || 0) + " calls this week · " + (bad ? "payment problem" : paid ? mo + " a month" : trial ? "on trial" : dead ? "paused" : k || ""),
         calls7: o.calls || 0, act: (function (id) { return function () { cmdOpenOffice(id); }; })(o.id) });
     });
     // ---- HQ: the brief ----
@@ -26435,10 +26477,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var alerts = ins.filter(function (x) { return x.sev === "alert"; }).length, warns = ins.filter(function (x) { return x.sev === "warn"; }).length, Bz = null;
     try { Bz = cmdBiz(); } catch (e) { Bz = null; }
     add({ id: "hq:tower", dist: "hq", kind: "hq", x: 20.5, y: 20.5, w: 3, d: 3, h: 15.5, col: alerts ? P.bad : warns ? P.warn : P.good, lc: cmix(P.sig, [255, 255, 255], 0.5), lit: 0.62, base: [30, 40, 64], roof: "crown",
-      name: "VPEX HQ", sub: Bz && Bz.loaded ? cmdMoney(Bz.mrr) + " a month · " + Bz.paying + " paying · " + Bz.trials + " on trial" : "The brief" });
+      name: "VPEX HQ", tagline: Bz && Bz.loaded ? cmdMoney(Bz.mrr) + "/mo" : "", sub: Bz && Bz.loaded ? cmdMoney(Bz.mrr) + " a month · " + Bz.paying + " paying · " + Bz.trials + " on trial" : "The brief" });
     fill("hq", [[17, 17, 2, 2, 7.5], [17, 20.8, 2, 2, 5.5], [17, 24.6, 2, 2, 4], [20.8, 17, 2, 2, 9], [24.6, 17, 2.2, 2.2, 6.5], [25.2, 21, 2, 2, 3.6], [21, 25.2, 2, 2, 3.2], [25.2, 25.2, 2, 2, 2.2]]);
     // ---- City Hall: every control ----
-    add({ id: "hall:main", dist: "hall", kind: "hall", x: 6.2, y: 20.4, w: 3.6, d: 3.2, h: 2.6, col: P.hall, lc: P.warm, lit: 0.55, base: [52, 50, 72], roof: "dome", name: "City Hall", sub: "Every control in VPEX" });
+    add({ id: "hall:main", dist: "hall", kind: "hall", x: 6.2, y: 20.4, w: 3.6, d: 3.2, h: 2.6, col: P.hall, lc: P.warm, lit: 0.55, base: [52, 50, 72], roof: "dome", name: "City Hall", tagline: "Every control", sub: "Every control in VPEX" });
     fill("hall", [[3, 17, 2, 2.2], [3, 21, 1.8, 2], [3, 25, 2, 2], [11, 17, 2, 2], [11.2, 21.5, 1.8, 2], [7, 25.4, 2.4, 1.8], [10.6, 25.2, 2.2, 2.2], [6.6, 17, 2.4, 1.8]]);
     // ---- systems: one power station per piece of VPEX's automation ----
     var wf = []; try { wf = cmdWorkflows(); } catch (e) { wf = []; }
@@ -26455,24 +26497,24 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // ---- content: the broadcast tower and a studio per network ----
     var posts = []; try { posts = cmdIgRecent(); } catch (e) { posts = []; }
     var missed = posts.filter(function (p) { return p.status === "missed" || p.status === "failed"; }).length, ok = posts.length - missed;
-    add({ id: "content:mast", dist: "content", kind: "mast", x: 35.4, y: 6.4, w: 1.4, d: 1.4, h: 19, col: missed ? P.bad : P.pink, lit: 0, base: [60, 64, 84], name: "Broadcast tower",
+    add({ id: "content:mast", dist: "content", kind: "mast", x: 35.4, y: 6.4, w: 1.4, d: 1.4, h: 19, col: missed ? P.bad : P.pink, lit: 0, base: [60, 64, 84], name: "Broadcast tower", tagline: ok + " out" + (missed ? " · " + missed + " missed" : ""),
       sub: ok + " post" + (ok === 1 ? "" : "s") + " went out this week" + (missed ? " · " + missed + " missed" : ""), missed: missed, posts: posts.length });
     var ig = CMD.ig || {}, nets = [["fb", "Facebook", [70, 120, 255]], ["th", "Threads", [230, 230, 240]], ["posted", "Instagram", [255, 80, 160]]];
     nets.forEach(function (n, i) {
       var cnt = ig[n[0]] ? Object.keys(ig[n[0]]).length : 0;
-      add({ id: "content:" + n[0], dist: "content", kind: "fill", x: 31 + i * 3.6, y: 10.4, w: 2.6, d: 2.4, h: 2.4 + Math.min(4, Math.sqrt(cnt)), col: n[2], lc: cmix(n[2], [255, 255, 255], 0.4), lit: 0.55, base: cmix([26, 30, 46], n[2], 0.12), roof: "dish", name: n[1] + " studio", sub: cnt + " post" + (cnt === 1 ? "" : "s") + " on record" });
+      add({ id: "content:" + n[0], dist: "content", kind: "fill", studio: true, x: 31 + i * 3.6, y: 10.4, w: 2.6, d: 2.4, h: 2.4 + Math.min(4, Math.sqrt(cnt)), col: n[2], lc: cmix(n[2], [255, 255, 255], 0.4), lit: 0.55, base: cmix([26, 30, 46], n[2], 0.12), roof: "dish", name: n[1], tagline: cnt + " post" + (cnt === 1 ? "" : "s"), sub: cnt + " post" + (cnt === 1 ? "" : "s") + " on record" });
     });
     fill("content", [[31, 3, 2, 2, 4.5], [39.6, 3, 2, 2.2, 6], [39.8, 6.8, 1.8, 2, 3]]);
     // ---- growth: the harbor. Warehouses for the funnel, boats for visitors ----
     var G = null; try { G = cmdGrowthData(); } catch (e) { G = null; }
-    var cur = G && G.cur ? G.cur : null, fun = [["visit", "Site visits"], ["demo", "Demo opened"], ["trial_view", "Trial page"], ["signup", "Signups"]], top = 1;
+    var cur = G && G.cur ? G.cur : null, fun = [["visit", "Visits"], ["demo", "Demos"], ["trial_view", "Trial page"], ["signup", "Signups"]], top = 1;
     if (cur) fun.forEach(function (f) { top = Math.max(top, cur[f[0]] || 0); });
     fun.forEach(function (f, i) {
       var v = cur ? cur[f[0]] || 0 : 0;
       add({ id: "gr:" + f[0], dist: "growth", kind: "ware", x: 31 + i * 2.6, y: 24.2, w: 2, d: 3, h: 0.9 + 6.5 * Math.sqrt(v / top), col: i === 3 ? P.gold : P.teal, lc: cmix(i === 3 ? P.gold : P.teal, [255, 255, 255], 0.4), lit: cur ? 0.55 : 0.1,
-        base: cmix([24, 34, 46], P.teal, 0.12), name: f[1], sub: cur ? cmdNum(v) + " in the last 7 days" + (cur && G.prev ? " (" + cmdNum(G.prev[f[0]] || 0) + " the week before)" : "") : (G && G.locked ? "Owner only" : "Loading…") });
+        base: cmix([24, 34, 46], P.teal, 0.12), name: f[1], tagline: cur ? cmdNum(v) + " this week" : "—", sub: cur ? cmdNum(v) + " in the last 7 days" + (G.prev ? " (" + cmdNum(G.prev[f[0]] || 0) + " the week before)" : "") : (G && G.locked ? "Owner only" : "Loading…") });
     });
-    add({ id: "gr:light", dist: "growth", kind: "light", x: 42.4, y: 16.6, w: 1.2, d: 1.2, h: 7.2, col: P.teal, lit: 0, base: [210, 214, 222], name: "Lighthouse", sub: G && G.best ? "Best source: " + cmdSrcName(G.best.s) : "Where your signups come from" });
+    add({ id: "gr:light", dist: "growth", kind: "light", x: 42.4, y: 16.6, w: 1.2, d: 1.2, h: 7.2, col: P.teal, lit: 0, base: [210, 214, 222], name: "Lighthouse", tagline: G && G.best ? "Best: " + cmdSrcName(G.best.s) : "", sub: G && G.best ? "Best source: " + cmdSrcName(G.best.s) : "Where your signups come from" });
     fill("growth", [[31, 17, 2.4, 2.2, 3], [34.4, 17, 2, 2, 5], [31, 20.6, 2, 2, 2.4], [37.8, 17.4, 2.2, 3.2, 1.6]]);
     // ---- hiring: a building per stage, applicants walking in ----
     var apps = (CMD.hire && CMD.hire.apps) || [], cnt = {}, hmax = 1, ST = typeof HIRE_ST !== "undefined" ? HIRE_ST : [];
@@ -26481,10 +26523,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var hpos = [[3, 31, 2.6, 2.6], [6.8, 31, 2.6, 2.6], [10.6, 31, 2.6, 2.6], [10.6, 35, 2.6, 2.6], [10.6, 39, 2.6, 2.4], [3, 39, 2.6, 2.4]];
     ST.forEach(function (s, i) {
       var p = hpos[i] || hpos[0], col = cityRgb((typeof HIRE_COL !== "undefined" && HIRE_COL[s]) || "#7b8396", P.opp), n = cnt[s] || 0;
-      if (s === "Rejected") col = P.grey;
+      if (s === "Rejected") col = P.grey; else { var l = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]; if (l < 150) col = cmix(col, [255, 255, 255], 0.3); }
       add({ id: "hire:" + s, dist: "hiring", kind: "fill", x: p[0], y: p[1], w: p[2], d: p[3], h: 1 + 6 * Math.sqrt(n / hmax), col: col, lc: cmix(col, [255, 255, 255], 0.45), lit: n ? 0.7 : 0.08, base: cmix([26, 28, 46], col, 0.14),
-        roof: s === "New" && n ? "antenna" : "", name: s, sub: n + " applicant" + (n === 1 ? "" : "s"), hs: s,
-        act: (function (st) { return function () { CMD.hire.tab = "apps"; CMD.hire.st = st; cmdRenderAll(); }; })(s) });
+        roof: s === "New" && n ? "antenna" : "", name: s, sub: n + " applicant" + (n === 1 ? "" : "s"), tagline: n + " applicant" + (n === 1 ? "" : "s"), hs: s,
+        act: (function (st) { return function () { CMD.hire.tab = "apps"; CMD.hire.st = st; cmdRenderAll(); var b = document.getElementById("cxcBody"); if (b) b.scrollTop = 0; }; })(s) });
     });
     // ---- the park ----
     for (var t = 0; t < 34; t++) { var tx = 2.6 + cityHash(t * 11 + 3) * 10.8, ty = 2.6 + cityHash(t * 23 + 7) * 10.8; if (Math.abs(tx - 8) < 2.4 && Math.abs(ty - 8) < 2) continue;
@@ -26492,9 +26534,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     for (var q = 0; q < 10; q++) add({ id: "hire:t" + q, dist: "hiring", kind: "tree", x: 4 + cityHash(q * 13 + 1) * 5.4, y: 34.6 + cityHash(q * 29 + 5) * 3.4, w: 0.5, d: 0.5, h: 0.8 + cityHash(q) * 0.6, lit: 0 });
     // keep each building's animation (height, intro) across refreshes
     var old = CITY.by, by = {};
-    out.forEach(function (b, i) { var o = old[b.id]; b.hh = o ? o.hh : 0; b.delay = o ? 0 : (CITY.born ? 0.2 : 0.15 + 0.045 * Math.hypot(b.x - 22, b.y - 22) + cityHash(i) * 0.2); by[b.id] = b; });
+    out.forEach(function (b, i) { var o = old[b.id]; b.hh = o ? o.hh : 0; b.pulse = o ? o.pulse : 0; b.delay = o ? 0 : (CITY.born ? 0.2 : 0.15 + 0.045 * Math.hypot(b.x - 22, b.y - 22) + cityHash(i) * 0.2); by[b.id] = b; });
     out.sort(function (a, b) { return (a.x + a.w / 2 + a.y + a.d / 2) - (b.x + b.w / 2 + b.y + b.d / 2); });
     CITY.B = out; CITY.by = by;
+    CITY.sel = CITY.sel ? by[CITY.sel.id] || null : null;
     // what needs you, by district: a light beam over each
     var per = {}; ins.forEach(function (x) { var d = CITY_AREA[x.a]; if (!d || (x.sev !== "alert" && x.sev !== "warn")) return; var p = per[d] || (per[d] = { n: 0, alert: false, area: x.a }); p.n++; if (x.sev === "alert") p.alert = true; });
     CITY.beac = Object.keys(per).map(function (d) { return { dist: d, n: per[d].n, alert: per[d].alert, area: per[d].area }; });
@@ -26504,14 +26547,27 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
 
   /* ----- drawing ----- */
+  function cityVisible(b, pad) {   // is any of this building on screen? (skip the rest)
+    var c = CITY.cam, a = cityP(b.x, b.y + b.d, 0), r = cityP(b.x + b.w, b.y, 0), top = cityP(b.x, b.y, b.hh + 6), bot = cityP(b.x + b.w, b.y + b.d, 0);
+    var x0 = (a[0] - c.x) * c.z + CITY.w / 2, x1 = (r[0] - c.x) * c.z + CITY.w / 2, y0 = (top[1] - c.y) * c.z + CITY.h / 2, y1 = (bot[1] - c.y) * c.z + CITY.h / 2;
+    return x1 > -pad && x0 < CITY.w + pad && y1 > -pad && y0 < CITY.h + pad;
+  }
+  function cityShadow(g, b, N) {   // a contact shadow under every building, and a cast shadow away from the sun (or moon)
+    if (b.kind === "tree" || b.kind === "mast" || b.hh < 0.05) return;
+    var L = b.hh * (N > 0.5 ? 0.22 : 0.62), dim = CITY.open && CITY.open !== b.dist ? 0.6 : 1;
+    g.fillStyle = "rgba(0,0,0," + (0.2 * dim).toFixed(3) + ")";
+    cityPoly(g, [[b.x, b.y], [b.x + b.w + L, b.y], [b.x + b.w + L, b.y + b.d], [b.x, b.y + b.d]]); g.fill();
+    g.fillStyle = "rgba(0,0,0," + (0.26 * dim).toFixed(3) + ")";
+    cityPoly(g, [[b.x - 0.18, b.y - 0.18], [b.x + b.w + 0.18, b.y - 0.18], [b.x + b.w + 0.18, b.y + b.d + 0.18], [b.x - 0.18, b.y + b.d + 0.18]]); g.fill();
+  }
   function cityBox(g, b, T, N, z) {
-    var x = b.x, y = b.y, w = b.w, d = b.d, h = Math.max(0.02, b.hh), P = CITY.P, sel = CITY.open === b.dist, hov = CITY.hover === b;
-    var dim = CITY.open && !sel && b.dist !== "park" ? 0.42 : 1, col = b.col || P.grey;
+    var x = b.x, y = b.y, w = b.w, d = b.d, h = Math.max(0.02, b.hh), P = CITY.P, hov = CITY.hover === b || CITY.sel === b;
+    var dim = CITY.open && CITY.open !== b.dist && b.dist !== "park" ? 0.42 : 1, col = b.col || P.grey, lw = 1 / Math.max(0.35, z);
     var A = cityP(x, y, h), B = cityP(x + w, y, h), C = cityP(x + w, y + d, h), D = cityP(x, y + d, h), Cg = cityP(x + w, y + d, 0), Bg = cityP(x + w, y, 0), Dg = cityP(x, y + d, 0);
     if (b.kind === "tree") {
-      var tc = cityP(x + w / 2, y + d / 2, 0), r = w * CS * 0.9;
-      g.fillStyle = cc(N > 0.5 ? [8, 20, 18] : [24, 70, 52], dim); g.beginPath(); g.ellipse(tc[0], tc[1] - h * CS * 0.9, r, r * 1.05, 0, 0, 6.283); g.fill();
-      g.fillStyle = cc(N > 0.5 ? [30, 70, 60] : [70, 150, 100], 0.55 * dim); g.beginPath(); g.ellipse(tc[0] - r * 0.3, tc[1] - h * CS * 1.05, r * 0.45, r * 0.4, 0, 0, 6.283); g.fill();
+      var tc = cityP(x + w / 2, y + d / 2, 0), r = w * CS * 0.9, sway = CITY.rm ? 0 : Math.sin(T * 1.3 + b.seed % 13) * r * 0.06;
+      g.fillStyle = cc(N > 0.5 ? [8, 22, 20] : [24, 70, 52], dim); g.beginPath(); g.ellipse(tc[0] + sway, tc[1] - h * CS * 0.9, r, r * 1.05, 0, 0, 6.283); g.fill();
+      g.fillStyle = cc(N > 0.5 ? [34, 80, 70] : [80, 160, 108], 0.55 * dim); g.beginPath(); g.ellipse(tc[0] - r * 0.3 + sway, tc[1] - h * CS * 1.05, r * 0.45, r * 0.4, 0, 0, 6.283); g.fill();
       return;
     }
     if (b.kind === "cool") {   // a cooling tower: a waisted cylinder, steam on top
@@ -26520,11 +26576,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       g.fillStyle = gr; g.beginPath(); g.moveTo(cxy[0] - rx, cxy[1]); g.quadraticCurveTo(cxy[0] - rx * 0.55, (cxy[1] + top[1]) / 2, cxy[0] - rx * 0.78, top[1]);
       g.lineTo(cxy[0] + rx * 0.78, top[1]); g.quadraticCurveTo(cxy[0] + rx * 0.55, (cxy[1] + top[1]) / 2, cxy[0] + rx, cxy[1]); g.ellipse(cxy[0], cxy[1], rx, ry, 0, 0, Math.PI); g.fill();
       g.fillStyle = cc(cmix(b.base, [0, 0, 0], 0.7), dim); g.beginPath(); g.ellipse(top[0], top[1], rx * 0.78, ry * 0.78, 0, 0, 6.283); g.fill();
+      for (var st = 0; st < 3; st++) { var ph = (T * 0.25 + st / 3 + (b.seed % 7) / 7) % 1; g.fillStyle = cc(N > 0.5 ? [150, 160, 180] : [240, 244, 250], 0.22 * (1 - ph) * dim); g.beginPath(); g.arc(top[0] + ph * 18, top[1] - 6 - ph * 50, rx * (0.45 + ph * 0.8), 0, 6.283); g.fill(); }
       return;
     }
     if (b.kind === "mast") {   // a lattice broadcast tower
       var m0 = cityP(x + w / 2, y + d / 2, 0), m1 = cityP(x + w / 2, y + d / 2, h), sp = w * CS * 0.75;
-      g.strokeStyle = cc(N > 0.5 ? [120, 130, 160] : [90, 96, 120], 0.9 * dim); g.lineWidth = 1.4;
+      g.strokeStyle = cc(N > 0.5 ? [130, 140, 170] : [90, 96, 120], 0.9 * dim); g.lineWidth = 1.4;
       g.beginPath(); g.moveTo(m0[0] - sp, m0[1]); g.lineTo(m1[0], m1[1]); g.lineTo(m0[0] + sp, m0[1]); g.stroke();
       g.lineWidth = 0.7; g.beginPath();
       for (var k = 1; k < 14; k++) { var f = k / 14, yy = m0[1] + (m1[1] - m0[1]) * f, half = sp * (1 - f), f2 = (k + 1) / 14, y2 = m0[1] + (m1[1] - m0[1]) * f2, h2 = sp * (1 - f2); g.moveTo(m0[0] - half, yy); g.lineTo(m0[0] + h2, y2); g.moveTo(m0[0] + half, yy); g.lineTo(m0[0] - h2, y2); }
@@ -26535,66 +26592,86 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       return;
     }
     if (b.kind === "light") {  // the lighthouse
-      var l0 = cityP(x + w / 2, y + d / 2, 0), l1 = cityP(x + w / 2, y + d / 2, h), lw = w * CS * 0.55;
-      g.fillStyle = cc(cmix([220, 224, 232], [0, 0, 0], 0.55 * N), dim); g.beginPath(); g.moveTo(l0[0] - lw, l0[1]); g.lineTo(l1[0] - lw * 0.55, l1[1]); g.lineTo(l1[0] + lw * 0.55, l1[1]); g.lineTo(l0[0] + lw, l0[1]); g.closePath(); g.fill();
-      g.fillStyle = cc([200, 50, 60], 0.85 * dim); [0.25, 0.6].forEach(function (f) { var a = l0[1] + (l1[1] - l0[1]) * f, bb = l0[1] + (l1[1] - l0[1]) * (f + 0.12), wa = lw * (1 - 0.45 * f), wb = lw * (1 - 0.45 * (f + 0.12)); g.beginPath(); g.moveTo(l0[0] - wa, a); g.lineTo(l0[0] - wb, bb); g.lineTo(l0[0] + wb, bb); g.lineTo(l0[0] + wa, a); g.closePath(); g.fill(); });
+      var l0 = cityP(x + w / 2, y + d / 2, 0), l1 = cityP(x + w / 2, y + d / 2, h), lwd = w * CS * 0.55;
+      g.fillStyle = cc(cmix([220, 224, 232], [0, 0, 0], 0.55 * N), dim); g.beginPath(); g.moveTo(l0[0] - lwd, l0[1]); g.lineTo(l1[0] - lwd * 0.55, l1[1]); g.lineTo(l1[0] + lwd * 0.55, l1[1]); g.lineTo(l0[0] + lwd, l0[1]); g.closePath(); g.fill();
+      g.fillStyle = cc([200, 50, 60], 0.85 * dim); [0.25, 0.6].forEach(function (f) { var a = l0[1] + (l1[1] - l0[1]) * f, bb = l0[1] + (l1[1] - l0[1]) * (f + 0.12), wa = lwd * (1 - 0.45 * f), wb = lwd * (1 - 0.45 * (f + 0.12)); g.beginPath(); g.moveTo(l0[0] - wa, a); g.lineTo(l0[0] - wb, bb); g.lineTo(l0[0] + wb, bb); g.lineTo(l0[0] + wa, a); g.closePath(); g.fill(); });
       cityLight(g, l1[0], l1[1] - 3, [255, 246, 200], 22, dim);
       return;
     }
     var ghost = b.kind === "ghost";
-    var cols = Math.max(1, Math.round(w * 2)), rows = Math.max(1, Math.round(h * 2.2)), Nq = N > 0.66 ? 1 : N > 0.33 ? 0.5 : 0;
-    var base = cmix(b.base, [150, 168, 196], (1 - Nq) * 0.55);
+    var Nq = N > 0.66 ? 1 : N > 0.33 ? 0.5 : 0;
+    var base = cmix(b.base, [150, 168, 196], (1 - Nq) * 0.55).map(Math.round), lc = b.lc.map(Math.round);
     if (!ghost) {
-      var tR = cityTex(rows ? Math.max(1, Math.round(d * 2)) : 1, rows, base.map(Math.round), b.lc.map(Math.round), b.lit, b.seed, Nq, 1);
-      var tL = cityTex(cols, rows, base.map(Math.round), b.lc.map(Math.round), b.lit, b.seed + 3, Nq, 0);
+      // the facade is made once for the building's full height and revealed as it rises (no new textures mid-animation)
+      var hf = Math.max(0.3, b.h), rows = Math.max(1, Math.round(hf * 2.2)), frac = Math.max(0.02, Math.min(1, h / hf));
+      var tR = cityTex(Math.max(1, Math.round(d * 2)), rows, base, lc, b.lit, b.seed, Nq, 1), tL = cityTex(Math.max(1, Math.round(w * 2)), rows, base, lc, b.lit, b.seed + 3, Nq, 0);
+      var sh = Math.max(1, Math.round(tR.height * frac));
       g.globalAlpha = dim;
-      g.save(); g.transform(-CS, CS * 0.5, 0, CS * CHZ, B[0], B[1]); g.drawImage(tR, 0, 0, d, h); g.restore();
-      g.save(); g.transform(CS, CS * 0.5, 0, CS * CHZ, D[0], D[1]); g.drawImage(tL, 0, 0, w, h); g.restore();
+      g.save(); g.transform(-CS, CS * 0.5, 0, CS * CHZ, B[0], B[1]); g.drawImage(tR, 0, 0, tR.width, sh, 0, 0, d, h); g.restore();
+      g.save(); g.transform(CS, CS * 0.5, 0, CS * CHZ, D[0], D[1]); g.drawImage(tL, 0, 0, tL.width, sh, 0, 0, w, h); g.restore();
       g.globalAlpha = 1;
       // depth: darker toward the street
-      var fog = g.createLinearGradient(0, C[1], 0, Cg[1]); fog.addColorStop(0, "rgba(0,0,0,0)"); fog.addColorStop(1, "rgba(2,4,10," + (0.25 + 0.3 * N) * dim + ")");
+      var fog = g.createLinearGradient(0, C[1], 0, Cg[1]); fog.addColorStop(0, "rgba(0,0,0,0)"); fog.addColorStop(1, "rgba(2,4,10," + ((0.22 + 0.28 * N) * dim).toFixed(3) + ")");
       g.fillStyle = fog; g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.lineTo(Dg[0], Dg[1]); g.lineTo(Cg[0], Cg[1]); g.lineTo(Bg[0], Bg[1]); g.closePath(); g.fill();
+      if (b.kind === "hq" && h > 3) citySign(g, D, w, T, dim);
     }
     // roof
     var roofC = cmix(base, [255, 255, 255], ghost ? 0.02 : 0.1);
     g.fillStyle = ghost ? cc(col, 0.08 * dim) : cc(cmix(roofC, [0, 0, 0], 0.35 * N), dim);
     g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.closePath(); g.fill();
     // edges: a fine rim in the district's color, brighter on the building you point at and on live towers
-    var rim = (hov ? 1 : b.live ? 0.55 + 0.35 * Math.sin(T * 4 + b.seed % 7) : b.kind === "fill" ? 0.12 : 0.32) * dim;
+    var pulse = b.pulse && T - b.pulse < 1.2 ? 1 - (T - b.pulse) / 1.2 : 0;
+    var rim = (hov ? 1 : b.live ? 0.55 + 0.35 * Math.sin(T * 4 + b.seed % 7) : b.kind === "fill" ? 0.14 : 0.34) * dim;
     if (ghost) { g.setLineDash([3, 3]); rim = 0.5 * dim; }
-    g.strokeStyle = cc(cmix(col, [255, 255, 255], hov ? 0.4 : 0.1), rim); g.lineWidth = (hov ? 2 : 1) / Math.max(0.6, z);
+    g.strokeStyle = cc(cmix(col, [255, 255, 255], hov ? 0.4 : 0.1), Math.min(1, rim + pulse)); g.lineWidth = (hov ? 2 : 1) * lw;
     g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(D[0], D[1]); g.closePath();
     if (!ghost) { g.moveTo(C[0], C[1]); g.lineTo(Cg[0], Cg[1]); }
     g.stroke(); g.setLineDash([]);
-    if (hov && !ghost) { g.strokeStyle = cc(col, 0.85); g.lineWidth = 1.6 / Math.max(0.6, z); g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(Bg[0], Bg[1]); g.lineTo(Cg[0], Cg[1]); g.lineTo(Dg[0], Dg[1]); g.lineTo(D[0], D[1]); g.stroke(); }
+    if ((hov || pulse) && !ghost) { g.strokeStyle = cc(col, hov ? 0.85 : pulse); g.lineWidth = 1.6 * lw; g.beginPath(); g.moveTo(B[0], B[1]); g.lineTo(Bg[0], Bg[1]); g.lineTo(Cg[0], Cg[1]); g.lineTo(Dg[0], Dg[1]); g.lineTo(D[0], D[1]); g.stroke(); }
     // night bloom from the windows
     if (N > 0.2 && b.lit > 0.25 && !ghost) { var mid = cityP(x + w / 2, y + d / 2, h * 0.5), s = (w + d) * CS * 0.9 + h * CS * 0.3; g.globalCompositeOperation = "lighter"; g.globalAlpha = Math.min(0.5, b.lit * 0.32 * N) * dim; g.drawImage(cityGlow(b.lc), mid[0] - s, mid[1] - s, s * 2, s * 2); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    // aviation lights on anything tall, blinking together the way a real skyline does
+    if (N > 0.3 && b.hh > 7.5 && !ghost && b.kind !== "hq") { var on = (T % 2.4) < 0.35 ? 1 : 0.18; cityLight(g, A[0], A[1] - 1, [255, 60, 60], 7 * on, dim); cityLight(g, C[0], C[1] - 1, [255, 60, 60], 7 * on, dim); }
     // rooftop
     var rc = cityP(x + w / 2, y + d / 2, h);
-    if (b.roof === "antenna") { var at = cityP(x + w / 2, y + d / 2, h + 1.5); g.strokeStyle = cc([170, 180, 200], 0.8 * dim); g.lineWidth = 1 / Math.max(0.6, z); g.beginPath(); g.moveTo(rc[0], rc[1]); g.lineTo(at[0], at[1]); g.stroke(); cityLight(g, at[0], at[1], col, 9 + 5 * Math.sin(T * 6 + b.seed % 9), dim); }
+    if (b.roof === "antenna") { var at = cityP(x + w / 2, y + d / 2, h + 1.5); g.strokeStyle = cc([170, 180, 200], 0.8 * dim); g.lineWidth = lw; g.beginPath(); g.moveTo(rc[0], rc[1]); g.lineTo(at[0], at[1]); g.stroke(); cityLight(g, at[0], at[1], col, 9 + 5 * Math.sin(T * 6 + b.seed % 9), dim); }
+    else if (b.roof === "crane") {   // a rep who hasn't started yet: a crane waiting on the lot
+      var c0 = cityP(x + w * 0.3, y + d * 0.3, h), c1 = cityP(x + w * 0.3, y + d * 0.3, h + 1.6), arm = cityP(x + w * 1.1, y + d * 0.3, h + 1.6);
+      g.strokeStyle = cc([230, 180, 60], 0.75 * dim); g.lineWidth = 1.2 * lw; g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(c1[0], c1[1]); g.lineTo(arm[0], arm[1]); g.stroke();
+      var swing = CITY.rm ? 0 : Math.sin(T * 0.8 + b.seed % 5) * 3; g.beginPath(); g.moveTo(arm[0] - 2, arm[1]); g.lineTo(arm[0] - 2 + swing * 0.2, arm[1] + 8); g.stroke();
+    }
     else if (b.roof === "crown") {
-      var big = b.kind === "hq", ring = big ? 1.9 : 0.6;
-      if (big) {  // HQ: a spire, a slow halo, a beacon in the color of how things are going
+      if (b.kind === "hq") {  // HQ: a helipad ring, a spire, a slow halo, a beacon in the color of how things are going
         var sp1 = cityP(x + w / 2, y + d / 2, h + 4.2);
-        g.strokeStyle = cc([210, 220, 240], dim); g.lineWidth = 1.6 / Math.max(0.6, z); g.beginPath(); g.moveTo(rc[0], rc[1]); g.lineTo(sp1[0], sp1[1]); g.stroke();
-        for (var ri = 0; ri < 2; ri++) { var rz = h + 0.8 + ri * 1.3, rr = (ring - ri * 0.5) * CS * 1.414, rp = cityP(x + w / 2, y + d / 2, rz), ph = T * (ri ? -0.9 : 0.6);
-          g.strokeStyle = cc(ri ? col : P.sig, 0.75 * dim); g.lineWidth = 1.5 / Math.max(0.6, z); g.beginPath(); g.ellipse(rp[0], rp[1], rr, rr / 2, 0, ph, ph + 4.3); g.stroke(); }
+        g.strokeStyle = cc(P.sig, 0.55 * dim); g.lineWidth = 1.2 * lw; g.beginPath(); g.ellipse(rc[0], rc[1], w * CS * 0.5, w * CS * 0.25, 0, 0, 6.283); g.stroke();
+        g.strokeStyle = cc([210, 220, 240], dim); g.lineWidth = 1.6 * lw; g.beginPath(); g.moveTo(rc[0], rc[1]); g.lineTo(sp1[0], sp1[1]); g.stroke();
+        for (var ri = 0; ri < 2; ri++) { var rz = h + 0.8 + ri * 1.3, rr = (1.9 - ri * 0.5) * CS * 1.414, rp = cityP(x + w / 2, y + d / 2, rz), ph2 = T * (ri ? -0.9 : 0.6);
+          g.strokeStyle = cc(ri ? col : P.sig, 0.75 * dim); g.lineWidth = 1.5 * lw; g.beginPath(); g.ellipse(rp[0], rp[1], rr, rr / 2, 0, ph2, ph2 + 4.3); g.stroke(); }
         cityLight(g, sp1[0], sp1[1], col, 26 + 8 * Math.sin(T * 2.4), dim);
       } else { cityLight(g, rc[0], rc[1] - 2, P.gold, 8, 0.8 * dim); }
     }
     else if (b.roof === "alarm") { cityLight(g, rc[0], rc[1] - 3, P.bad, 14 * (0.5 + 0.5 * Math.abs(Math.sin(T * 5))), dim); }
-    else if (b.roof === "light") { var on = b.st === "run" ? (0.5 + 0.5 * Math.sin(T * 7)) : 1; cityLight(g, rc[0], rc[1] - 3, b.col, (b.st === "fail" ? 16 : 11) * on, dim); }
+    else if (b.roof === "light") { var on2 = b.st === "run" ? (0.5 + 0.5 * Math.sin(T * 7)) : 1; cityLight(g, rc[0], rc[1] - 3, b.col, (b.st === "fail" ? 16 : 11) * on2, dim); }
     else if (b.roof === "dome") { var dw = w * CS * 0.62; g.fillStyle = cc(cmix([220, 210, 255], [20, 20, 40], 0.45 * N), dim); g.beginPath(); g.ellipse(rc[0], rc[1], dw, dw * 0.5, 0, Math.PI, 0); g.ellipse(rc[0], rc[1] - dw * 0.15, dw * 0.85, dw * 0.85, 0, 0, Math.PI, true); g.fill(); cityLight(g, rc[0], rc[1] - dw * 1.05, P.hall, 10, dim); }
-    else if (b.roof === "dish") { g.fillStyle = cc([210, 214, 226], 0.85 * dim); g.beginPath(); g.ellipse(rc[0], rc[1] - 4, 6, 3.4, -0.5, 0, 6.283); g.fill(); }
+    else if (b.roof === "dish") { g.fillStyle = cc([210, 214, 226], 0.85 * dim); g.beginPath(); g.ellipse(rc[0], rc[1] - 4, 6, 3.4, -0.5 + (CITY.rm ? 0 : Math.sin(T * 0.3 + b.seed % 3) * 0.2), 0, 6.283); g.fill(); }
     else if (b.roof === "tank") { g.fillStyle = cc([60, 54, 52], dim); g.fillRect(rc[0] - 3, rc[1] - 8, 6, 7); g.beginPath(); g.moveTo(rc[0] - 4, rc[1] - 8); g.lineTo(rc[0], rc[1] - 11); g.lineTo(rc[0] + 4, rc[1] - 8); g.fill(); }
+    else if (b.roof === "garden") { var gi = cityP(x + w * 0.2, y + d * 0.2, h), gj = cityP(x + w * 0.8, y + d * 0.2, h), gk = cityP(x + w * 0.8, y + d * 0.8, h), gl = cityP(x + w * 0.2, y + d * 0.8, h); g.fillStyle = cc(N > 0.5 ? [16, 44, 34] : [70, 140, 90], 0.9 * dim); g.beginPath(); g.moveTo(gi[0], gi[1]); g.lineTo(gj[0], gj[1]); g.lineTo(gk[0], gk[1]); g.lineTo(gl[0], gl[1]); g.closePath(); g.fill(); }
+  }
+  function citySign(g, D, w, T, dim) {   // "VPEX" across the top of HQ, lit like a sign
+    var P = CITY.P, flick = CITY.rm ? 1 : 0.88 + 0.12 * Math.sin(T * 9) * Math.sin(T * 2.3);
+    g.save(); g.transform(1, 0.5, 0, CHZ, D[0], D[1]);
+    g.font = "800 19px " + P.font; if (g.letterSpacing !== undefined) g.letterSpacing = "2px"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.35 * dim * flick; g.fillStyle = cc(P.sig); g.fillText("VPEX", w * CS / 2, 21); g.fillText("VPEX", w * CS / 2 + 1, 20);
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = dim * flick; g.fillStyle = cc(cmix(P.sig, [255, 255, 255], 0.6)); g.fillText("VPEX", w * CS / 2, 20);
+    if (g.letterSpacing !== undefined) g.letterSpacing = "0px"; g.restore(); g.globalAlpha = 1; g.textAlign = "left"; g.textBaseline = "alphabetic";
   }
   function cityLight(g, x, y, col, r, a) {
-    if (r <= 0.5) return;
+    if (!(r > 0.5)) return;
     g.globalCompositeOperation = "lighter"; g.globalAlpha = a === undefined ? 1 : a; g.drawImage(cityGlow(col), x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   }
   function cityPoly(g, pts) { g.beginPath(); pts.forEach(function (p, i) { var q = cityP(p[0], p[1], p[2] || 0); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); }
 
-  function citySky(g, W, H, N, T) {
+  function citySky(g, W, H, N, T, dt) {
     var wk = cityWxKind(), cloud = CITY.wx ? CITY.wx.cloud / 100 : 0.2, grey = Math.min(1, cloud * 0.6 + (wk ? 0.35 : 0));
     var h = cityNyHour(), dusk = (CITY.sky === "live" && ((h > 16 && h < 20.5) || (h > 4.8 && h < 8))) ? Math.max(0, 1 - Math.abs(N - 0.55) * 2.2) : 0;
     var top = cmix(cmix([58, 118, 196], [3, 6, 16], N), [70, 76, 92], grey * (1 - N) * 0.7);
@@ -26602,18 +26679,36 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (dusk) { top = cmix(top, [42, 34, 92], dusk * 0.7); bot = cmix(bot, [250, 132, 84], dusk * 0.75); }
     var sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, cc(top)); sk.addColorStop(0.62, cc(bot)); sk.addColorStop(1, cc(cmix(bot, [2, 4, 10], 0.6)));
     g.fillStyle = sk; g.fillRect(0, 0, W, H);
-    if (N > 0.1) {   // stars and the moon
+    if (N > 0.1) {
+      // a slow, faint aurora in the owner's colors
+      var ag = N * (1 - grey) * 0.11;
+      if (ag > 0.01 && !CITY.rm) for (var ri = 0; ri < 2; ri++) {
+        var col = ri ? CITY.P.opp : CITY.P.sig, yb = H * (0.2 + ri * 0.09) + Math.sin(T * 0.07 + ri) * H * 0.03;
+        var ga = g.createLinearGradient(0, yb - H * 0.15, 0, yb + H * 0.12); ga.addColorStop(0, cc(col, 0)); ga.addColorStop(0.55, cc(col, ag)); ga.addColorStop(1, cc(col, 0));
+        g.fillStyle = ga; g.beginPath(); g.moveTo(0, yb + H * 0.12);
+        for (var xx = 0; xx <= W + 1; xx += W / 8) g.lineTo(xx, yb + Math.sin(xx / W * 5 + T * 0.09 + ri * 2) * H * 0.05 - H * 0.12);
+        g.lineTo(W, yb + H * 0.12); g.closePath(); g.fill();
+      }
+      // stars and the moon
       if (!CITY.stars) { CITY.stars = []; for (var i = 0; i < 190; i++) CITY.stars.push([cityHash(i * 3 + 1), Math.pow(cityHash(i * 7 + 2), 1.6) * 0.62, 0.3 + cityHash(i * 13) * 0.9, cityHash(i * 17) * 6.28]); }
       var sa = N * (1 - grey * 0.85);
       g.fillStyle = "#fff";
       CITY.stars.forEach(function (s) { g.globalAlpha = sa * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(T * (0.7 + s[2]) + s[3]))) * s[2] * 0.8; g.fillRect(s[0] * W, s[1] * H, s[2] * 1.3, s[2] * 1.3); });
       g.globalAlpha = 1;
-      var mx = W < 600 ? W * 0.82 : W * 0.66, my = Math.max(H * 0.15, (CITY.top || 60) + (W < 640 ? 150 : 70)), mr = Math.max(9, Math.min(W, H) * 0.022);
+      // now and then, a shooting star
+      if (!CITY.rm && sa > 0.4) {
+        if (!CITY.meteor && Math.random() < dt * 0.06) CITY.meteor = { x: W * (0.25 + Math.random() * 0.7), y: H * (0.05 + Math.random() * 0.18), t: 0, dx: -(0.6 + Math.random() * 0.3), dy: 0.42 };
+        var m = CITY.meteor;
+        if (m) { m.t += dt; var hx = m.x + m.dx * m.t * 620, hy = m.y + m.dy * m.t * 620, len = 120 * Math.min(1, m.t * 4), al = Math.max(0, 1 - m.t / 0.75), tx = hx - m.dx * len, ty = hy - m.dy * len;
+          var mg = g.createLinearGradient(hx, hy, tx, ty); mg.addColorStop(0, "rgba(255,255,255," + al.toFixed(3) + ")"); mg.addColorStop(1, "rgba(255,255,255,0)");
+          g.strokeStyle = mg; g.lineWidth = 1.6; g.beginPath(); g.moveTo(hx, hy); g.lineTo(tx, ty); g.stroke(); if (m.t > 0.75) CITY.meteor = null; }
+      }
+      var mx = W < 600 ? W * 0.82 : W * 0.66, my = Math.max(H * 0.15, CITY.top + (W < 640 ? 150 : 70)), mr = Math.max(9, Math.min(W, H) * 0.022);
       g.globalAlpha = N * (1 - grey * 0.7); g.drawImage(cityGlow([190, 210, 255]), mx - mr * 6, my - mr * 6, mr * 12, mr * 12);
       g.fillStyle = "#EEF2FF"; g.beginPath(); g.arc(mx, my, mr, 0, 6.283); g.fill();
       g.fillStyle = cc(top, 0.9); g.beginPath(); g.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.88, 0, 6.283); g.fill(); g.globalAlpha = 1;
     }
-    if (N < 0.9) { var sx = W * 0.16, sy = H * (0.1 + 0.5 * N); g.globalCompositeOperation = "lighter"; g.globalAlpha = (1 - N) * (1 - grey * 0.8) * 0.9; g.drawImage(cityGlow([255, 220, 160]), sx - 140, sy - 140, 280, 280); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    if (N < 0.9) { var sx = W * 0.16, sy = Math.max(CITY.top + 60, H * (0.1 + 0.5 * N)); g.globalCompositeOperation = "lighter"; g.globalAlpha = (1 - N) * (1 - grey * 0.8) * 0.9; g.drawImage(cityGlow([255, 220, 160]), sx - 140, sy - 140, 280, 280); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
     // clouds drifting with the wind
     var nC = Math.round(2 + cloud * 7), wind = CITY.wx ? 4 + CITY.wx.wind : 6;
     for (var c = 0; c < nC; c++) {
@@ -26625,7 +26720,6 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function cityGround(g, N, T) {
     var land = cmix([64, 74, 86], [9, 13, 24], N), plate = cmix([86, 96, 110], [14, 20, 34], N);
-    // the sea, east of the city
     // the city sits on a slab floating in the dark, with a glow under it
     var u = cityP(27, 22, -6); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.16 + 0.22 * N; g.save(); g.translate(u[0], u[1]); g.scale(1, 0.5); g.drawImage(cityGlow(CITY.P.sig), -1500, -1500, 3000, 3000); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
     var dep = -3.2, earth = cmix([58, 52, 50], [8, 9, 16], N), deep = cmix([30, 70, 104], [3, 10, 24], N);
@@ -26639,8 +26733,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     for (var i = 0; i < 26; i++) { var wx = 44.6 + cityHash(i * 3) * 10.4, wy = -1 + cityHash(i * 7) * 46 + Math.sin(T * 0.4 + i) * 0.6, a = cityP(wx, wy), b = cityP(wx + 0.9, wy); g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(T * 0.6 + i)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
     if (N > 0.3) for (var rf = 0; rf < 14; rf++) { var ry = 1 + rf * 3.2 + Math.sin(T * 0.7 + rf) * 0.3, q0 = cityP(44.3, ry), q1 = cityP(47 + cityHash(rf) * 3, ry); g.globalAlpha = N * (0.25 + 0.25 * Math.sin(T * 1.7 + rf * 2)); g.strokeStyle = cc(rf % 3 ? CITY.P.warm : CITY.P.teal, 0.5); g.lineWidth = 2; g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.stroke(); }
     g.globalAlpha = 1;
-    g.strokeStyle = cc(cmix(CITY.P.sig, [255, 255, 255], 0.3), 0.22 + 0.2 * N); g.lineWidth = 1.2; var e0 = cityP(-2, 46), e1 = cityP(56, 46), e2 = cityP(56, -2); g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.stroke();
-    // land, with a soft edge into the dark
+    var e0 = cityP(-2, 46), e1 = cityP(56, 46), e2 = cityP(56, -2); g.strokeStyle = cc(cmix(CITY.P.sig, [255, 255, 255], 0.3), 0.22 + 0.2 * N); g.lineWidth = 1.2; g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.stroke();
+    // land
     g.fillStyle = cc(land); cityPoly(g, [[-2, -2], [44, -2], [44, 46], [-2, 46]]); g.fill();
     g.strokeStyle = cc(CITY.P.teal, 0.35 + 0.15 * N); g.lineWidth = 1.2; g.beginPath(); var s0 = cityP(44, -2), s1 = cityP(44, 46); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke();
     // roads, with lane marks
@@ -26649,44 +26743,51 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     g.strokeStyle = cc(cmix([240, 220, 150], [120, 110, 80], N), 0.35); g.lineWidth = 0.8; g.setLineDash([5, 7]);
     CITY_ROADS.forEach(function (r) { var a = cityP(r[0][0], r[0][1]), b = cityP(r[1][0], r[1][1]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
     g.setLineDash([]);
-    // districts: plates with a glowing edge in their color
+    // districts: plates with a glowing edge in their color; the open one gets a grid and a sweep
     Object.keys(CITY_D).forEach(function (k) {
       var D = CITY_D[k], on = CITY.open === k, hov = CITY.hover && CITY.hover.dist === k, col = CITY.P[D.c] || CITY.P.sig;
       g.fillStyle = cc(k === "park" ? cmix([70, 120, 86], [10, 26, 22], N) : k === "hiring" ? cmix(plate, cmix([70, 120, 86], [10, 26, 22], N), 0.35) : plate);
       cityPoly(g, [[D.x, D.y], [D.x + 12, D.y], [D.x + 12, D.y + 12], [D.x, D.y + 12]]); g.fill();
       g.strokeStyle = cc(col, on ? 0.9 : hov ? 0.6 : 0.16 + 0.14 * N); g.lineWidth = on ? 2.2 : 1.2;
       g.stroke();
-      if (on) { g.fillStyle = cc(col, 0.06 + 0.03 * Math.sin(T * 2)); g.fill(); }
+      if (on) {
+        g.fillStyle = cc(col, 0.06 + 0.03 * Math.sin(T * 2)); g.fill();
+        g.strokeStyle = cc(col, 0.12); g.lineWidth = 0.6; g.beginPath();
+        for (var gi = 1; gi < 12; gi++) { var p0 = cityP(D.x + gi, D.y), p1 = cityP(D.x + gi, D.y + 12), p2 = cityP(D.x, D.y + gi), p3 = cityP(D.x + 12, D.y + gi); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.moveTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); }
+        g.stroke();
+        if (!CITY.rm) { var sw = (T * 0.5) % 1, sc = cityP(D.x + 6, D.y + 6), sr = sw * 8.5 * CS * 1.414; g.strokeStyle = cc(col, 0.5 * (1 - sw)); g.lineWidth = 2; g.beginPath(); g.ellipse(sc[0], sc[1], sr, sr / 2, 0, 0, 6.283); g.stroke(); }
+      }
     });
     // the park's pond, the plaza at HQ, piers in the harbor
-    var pc = cityP(8, 8); g.fillStyle = cc(cmix([70, 130, 170], [8, 22, 40], N)); g.beginPath(); g.ellipse(pc[0], pc[1], 2.6 * CS * 1.414, 1.3 * CS * 1.414, 0, 0, 6.283); g.fill();
+    var pc = cityP(8, 8), pr = (T * 0.3) % 1; g.fillStyle = cc(cmix([70, 130, 170], [8, 22, 40], N)); g.beginPath(); g.ellipse(pc[0], pc[1], 2.6 * CS * 1.414, 1.3 * CS * 1.414, 0, 0, 6.283); g.fill();
+    g.strokeStyle = cc([255, 255, 255], 0.14 * (1 - pr)); g.lineWidth = 1; g.beginPath(); g.ellipse(pc[0], pc[1], (0.6 + pr * 1.8) * CS * 1.414, (0.3 + pr * 0.9) * CS * 1.414, 0, 0, 6.283); g.stroke();
     g.fillStyle = cc(cmix([120, 128, 140], [20, 26, 40], N)); cityPoly(g, [[19.4, 19.4], [24.6, 19.4], [24.6, 24.6], [19.4, 24.6]]); g.fill();
     g.fillStyle = cc(cmix([120, 100, 80], [36, 30, 26], N)); [19, 22.2, 25.4].forEach(function (py) { cityPoly(g, [[42.6, py], [47, py], [47, py + 0.8], [42.6, py + 0.8]]); g.fill(); });
     // street lights along the avenues at night
-    if (N > 0.3) { CITY_ROADS.forEach(function (r, ri) { for (var s = 0; s < 46; s += 3) { var vx = r[0][0] === r[1][0], px = vx ? r[0][0] + 1.1 : s - 1, py = vx ? s - 1 : r[0][1] + 1.1, q = cityP(px, py, 0.2); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.5 * N; g.drawImage(cityGlow([255, 196, 120]), q[0] - 7, q[1] - 7, 14, 14); } }); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    if (N > 0.3) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.5 * N; var sl = cityGlow([255, 196, 120]); CITY_ROADS.forEach(function (r) { for (var s = 0; s < 46; s += 3) { var vx = r[0][0] === r[1][0], px = vx ? r[0][0] + 1.1 : s - 1, py = vx ? s - 1 : r[0][1] + 1.1, q = cityP(px, py, 0.2); g.drawImage(sl, q[0] - 7, q[1] - 7, 14, 14); } }); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
   }
 
-  /* ----- life: traffic, calls flying home, boats, applicants, fireworks ----- */
+  /* ----- life: traffic, calls flying home, boats, applicants, aircraft, fireworks ----- */
   function cityTop(b) { return b ? cityP(b.x + b.w / 2, b.y + b.d / 2, b.hh + (b.roof === "antenna" ? 1.5 : 0.3)) : cityP(22, 22, 20); }
   function citySpawnPacket(from, kind) {
-    var hq = CITY.by["hq:tower"]; if (!from || !hq) return;
-    if (CITY.pk.length > 160) return;
+    var hq = CITY.by["hq:tower"]; if (!from || !hq || CITY.pk.length > 160) return;
     CITY.pk.push({ a: cityTop(from), b: cityP(22, 22, hq.hh + 3.6), t: 0, dur: 1.5 + Math.random() * 0.9, col: kind === "win" ? CITY.P.gold : kind === "office" ? cmix(CITY.P.sig, [255, 255, 255], 0.3) : CITY.P.sig, kind: kind });
   }
-  function cityBurst(x, y, col, n) { for (var i = 0; i < (n || 26); i++) { var a = Math.random() * 6.283, v = 30 + Math.random() * 70; CITY.fx.push({ k: "p", x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 1.2 + Math.random() * 0.8, t: 0, col: col }); } }
-  function cityLabelFx(b, text, col) { if (!b) return; var p = cityTop(b); CITY.fx.push({ k: "l", wx: p[0], wy: p[1], text: text, col: col, t: 0, life: 3.2 }); }
+  function cityBurst(x, y, col, n) { if (CITY.fx.length > 400) return; for (var i = 0; i < (n || 26); i++) { var a = Math.random() * 6.283, v = 30 + Math.random() * 70; CITY.fx.push({ k: "p", x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 1.2 + Math.random() * 0.8, t: 0, col: col }); } }
+  function cityLabelFx(b, text, col) { if (!b || CITY.fx.filter(function (f) { return f.k === "l"; }).length > 3) return; var p = cityTop(b); CITY.fx.push({ k: "l", wx: p[0], wy: p[1], text: text, col: col, t: 0, life: 3.4 }); }
   function cityRing(b, col) { if (!b) return; var p = cityP(b.x + b.w / 2, b.y + b.d / 2, b.hh); CITY.fx.push({ k: "r", x: p[0], y: p[1], t: 0, life: 1.8, col: col, r0: (b.w + b.d) * 0.6 }); }
   function cityLife(dt, T) {
-    var P = CITY.P, N = CITY.N, rm = CITY.rm, sp = CITY.spawn;
+    var P = CITY.P, rm = CITY.rm, sp = CITY.spawn;
     // new calls on your floor, the moment they're saved
     var log = state.callLog || [];
     if (CITY.logN < 0 || log.length < CITY.logN) CITY.logN = log.length;
     if (log.length > CITY.logN) {
       log.slice(CITY.logN).slice(-12).forEach(function (c) {
-        var b = c.by && CITY.by["rep:" + c.by.uid], win = c.outcomeKey === "interested";
+        var b = c.by && CITY.by["rep:" + c.by.uid], win = c.outcomeKey === "interested", who = (c.by && firstName(c.by.name)) || "Someone";
         citySpawnPacket(b, win ? "win" : "call"); cityRing(b, win ? P.gold : P.sig);
-        if (win) cityLabelFx(b, "★ " + ((c.by && firstName(c.by.name)) || "Interested") + ": interested", P.gold);
-        else if (c.outcomeKey === "callback") cityLabelFx(b, "☎ " + ((c.by && firstName(c.by.name)) || "") + " booked a callback", P.sig);
+        if (b) b.pulse = T;
+        if (win) cityLabelFx(b, "★ " + who + ": interested", P.gold);
+        else if (c.outcomeKey === "callback") cityLabelFx(b, "☎ " + who + " booked a callback", P.sig);
       });
       CITY.logN = log.length;
     }
@@ -26699,58 +26800,65 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     });
     if (CMD.events && CMD.events.length) CITY.evAt = Math.max(CITY.evAt, CMD.events[0].at);
     if (rm) return;
-    // ambient: each rep dialing now sends their calls home at their real pace; offices at a sped-up pace of their week
+    // ambient: each rep dialing now sends calls home at their real pace (their last hour); offices at a sped-up pace of their week
     CITY.B.forEach(function (b) {
       if (b.kind === "tower" && b.live) {
-        var k = b.id; sp[k] = (sp[k] || Math.random() * 3) - dt;
-        if (sp[k] <= 0) { citySpawnPacket(b, "call"); cityRing(b, P.sig); sp[k] = Math.max(2.2, 90 / Math.max(1, b.calls / Math.max(1, (Date.now() - dayStart(0)) / 3600000 - 9)) / 6) * (0.7 + Math.random() * 0.6); }
+        var k = b.id; sp[k] = (sp[k] === undefined ? Math.random() * 3 : sp[k]) - dt;
+        if (sp[k] <= 0) { citySpawnPacket(b, "call"); cityRing(b, P.sig); sp[k] = Math.min(40, Math.max(2.5, 3600 / Math.max(1, b.hour))) * (0.7 + Math.random() * 0.6); }
       } else if (b.kind === "office" && b.calls7 > 0) {
-        var ko = b.id; sp[ko] = (sp[ko] || 1 + Math.random() * 6) - dt;
+        var ko = b.id; sp[ko] = (sp[ko] === undefined ? 1 + Math.random() * 6 : sp[ko]) - dt;
         if (sp[ko] <= 0) { citySpawnPacket(b, "office"); sp[ko] = Math.max(1.6, 140 / Math.sqrt(b.calls7)) * (0.6 + Math.random() * 0.8); }
       }
     });
     // traffic: more of it when the floor is busy
-    var want = Math.round(14 + Math.min(36, (CITY.F ? CITY.F.live * 5 + CITY.F.tToday.calls / 25 : 0)));
-    while (CITY.cars.length < want) { var r = CITY_ROADS[(Math.random() * 4) | 0], dir = Math.random() < 0.5 ? 1 : -1; CITY.cars.push({ r: r, s: Math.random(), v: (0.025 + Math.random() * 0.03) * dir, lane: dir > 0 ? 0.45 : -0.45, gold: false }); }
-    if (CITY.cars.length > want + 4) CITY.cars.length = want;
+    var want = Math.round(16 + Math.min(36, (CITY.F ? CITY.F.live * 5 + CITY.F.tToday.calls / 25 : 0)));
+    var plain = 0; CITY.cars.forEach(function (c) { if (!c.path) plain++; });
+    while (plain < want) { var r = CITY_ROADS[(Math.random() * 4) | 0], dir = Math.random() < 0.5 ? 1 : -1; CITY.cars.push({ r: r, s: Math.random(), v: (0.025 + Math.random() * 0.03) * dir, lane: dir > 0 ? 0.45 : -0.45 }); plain++; }
     // money on the move: a gold car from a paying office toward HQ every few seconds
-    sp.gold = (sp.gold || 2) - dt;
-    if (sp.gold <= 0) { var pay = CITY.B.filter(function (b) { return b.paid; }); if (pay.length) { var o = pay[(Math.random() * pay.length) | 0]; CITY.cars.push({ path: [[o.x + o.w / 2, 29.45], [22.45, 29.45], [22.45, 25]], s: 0, v: 0.12, gold: true, once: true }); } sp.gold = 3 + Math.random() * 4; }
+    sp.gold = (sp.gold === undefined ? 2 : sp.gold) - dt;
+    if (sp.gold <= 0) { var pay = CITY.B.filter(function (b) { return b.paid; }); if (pay.length) { var o = pay[(Math.random() * pay.length) | 0]; CITY.cars.push({ path: [[o.x + o.w / 2, 29.45], [22.45, 29.45], [22.45, 25]], s: 0, v: 0.12, gold: true }); } sp.gold = 3 + Math.random() * 4; }
     // boats: visitors sailing into the harbor
-    var vis = CITY.G && CITY.G.cur ? CITY.G.cur.visit : 0; sp.boat = (sp.boat || 1) - dt;
-    if (sp.boat <= 0 && CITY.boats.length < 9) { var py = [19.4, 22.6, 25.8][(Math.random() * 3) | 0]; CITY.boats.push({ x: 56.5, y: py + (Math.random() - 0.5) * 0.4, ty: py, v: 1.6 + Math.random(), gold: Math.random() < ((CITY.G && CITY.G.cur && CITY.G.cur.visit) ? (CITY.G.cur.signup / Math.max(1, CITY.G.cur.visit)) * 6 : 0) }); sp.boat = vis ? Math.max(1.4, 14 - Math.log(1 + vis) * 2) : 9; }
+    var vis = CITY.G && CITY.G.cur ? CITY.G.cur.visit : 0; sp.boat = (sp.boat === undefined ? 1 : sp.boat) - dt;
+    if (sp.boat <= 0 && CITY.boats.length < 9) { var py = [19.4, 22.6, 25.8][(Math.random() * 3) | 0]; CITY.boats.push({ x: 56.5, y: py + (Math.random() - 0.5) * 0.4, v: 1.6 + Math.random(), gold: Math.random() < (vis ? (CITY.G.cur.signup / Math.max(1, vis)) * 6 : 0) }); sp.boat = vis ? Math.max(1.4, 14 - Math.log(1 + vis) * 2) : 9; }
     // applicants walking into Hiring
-    var fresh = (CITY.apps || []).filter(function (a) { return a.status === "New"; }).length; sp.ped = (sp.ped || 1) - dt;
+    var fresh = (CITY.apps || []).filter(function (a) { return a.status === "New"; }).length; sp.ped = (sp.ped === undefined ? 1 : sp.ped) - dt;
     if (sp.ped <= 0 && CITY.peds.length < 12) { CITY.peds.push({ path: [[2.2, 37 + Math.random() * 2], [7.6, 37.6], [8, 33.8], [4.3, 33.8]], s: 0, v: 0.05 + Math.random() * 0.02 }); sp.ped = fresh ? Math.max(1.5, 8 - fresh) : 10; }
     // Content: a signal off the tower now and then
-    sp.cast = (sp.cast || 1) - dt;
+    sp.cast = (sp.cast === undefined ? 1 : sp.cast) - dt;
     if (sp.cast <= 0) { var m = CITY.by["content:mast"]; if (m) { var mt = cityP(m.x + m.w / 2, m.y + m.d / 2, m.hh); CITY.fx.push({ k: "c", x: mt[0], y: mt[1], t: 0, life: 2.6, col: m.missed ? P.bad : P.pink }); } sp.cast = Math.max(1.2, 6 - (CITY.posts ? CITY.posts.length : 0) * 0.5); }
     // a failed system smokes
     CITY.B.forEach(function (b) { if (b.kind === "station" && b.st === "fail" && Math.random() < dt * 3) { var q = cityP(b.x + b.w / 2, b.y + b.d / 2, b.hh); CITY.fx.push({ k: "s", x: q[0] + (Math.random() - 0.5) * 8, y: q[1], t: 0, life: 3, vx: 6 + Math.random() * 6 }); } });
+    // aircraft: a plane crossing high now and then; a helicopter circling HQ after dark
+    sp.plane = (sp.plane === undefined ? 4 : sp.plane) - dt;
+    if (sp.plane <= 0) { var dirp = Math.random() < 0.5 ? 1 : -1; CITY.air.push({ k: "plane", x: dirp > 0 ? -12 : 58, y: -14 + Math.random() * 30, z: 26 + Math.random() * 6, v: 3.2 * dirp, t: 0 }); sp.plane = 22 + Math.random() * 20; }
+    if (CITY.N > 0.4 && !CITY.air.some(function (a) { return a.k === "heli"; })) CITY.air.push({ k: "heli", t: Math.random() * 6 });
   }
   function cityPathAt(path, s) {
     var len = 0, seg = [], i; for (i = 1; i < path.length; i++) { var l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push(l); len += l; }
     var d = s * len; for (i = 0; i < seg.length; i++) { if (d <= seg[i]) { var f = seg[i] ? d / seg[i] : 0; return [path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f]; } d -= seg[i]; }
     return path[path.length - 1];
   }
-  function cityMovers(g, dt, N, z) {
+  function cityMovers(g, dt, N) {
     var P = CITY.P, keep = [];
     CITY.cars.forEach(function (c) {
       c.s += c.v * dt * (c.path ? 1 : 0.6);
-      var x, y;
-      if (c.path) { if (c.s >= 1) { var hq = CITY.by["hq:tower"]; if (hq) { var t = cityTop(hq); cityLight(g, t[0], t[1], P.gold, 30); } return; } var q = cityPathAt(c.path, c.s); x = q[0]; y = q[1]; }
-      else { if (c.s > 1) c.s -= 1; if (c.s < 0) c.s += 1; var r = c.r, vx = r[0][0] === r[1][0]; x = vx ? r[0][0] + c.lane : r[0][0] + (r[1][0] - r[0][0]) * c.s; y = vx ? r[0][1] + (r[1][1] - r[0][1]) * c.s : r[0][1] + c.lane; }
-      var p = cityP(x, y, 0.12), col = c.gold ? P.gold : (c.v > 0 ? [255, 244, 225] : [255, 70, 60]);
+      var x, y, tx, ty;
+      if (c.path) { if (c.s >= 1) { var hq = CITY.by["hq:tower"]; if (hq) { var t = cityTop(hq); cityLight(g, t[0], t[1], P.gold, 30); } return; } var q = cityPathAt(c.path, c.s), q2 = cityPathAt(c.path, Math.max(0, c.s - 0.03)); x = q[0]; y = q[1]; tx = q2[0]; ty = q2[1]; }
+      else { if (c.s > 1) c.s -= 1; if (c.s < 0) c.s += 1; var r = c.r, vx = r[0][0] === r[1][0], L = vx ? r[1][1] - r[0][1] : r[1][0] - r[0][0], back = (c.v > 0 ? -1.6 : 1.6);
+        x = vx ? r[0][0] + c.lane : r[0][0] + L * c.s; y = vx ? r[0][1] + L * c.s : r[0][1] + c.lane; tx = vx ? x : x + back; ty = vx ? y + back : y; }
+      var p = cityP(x, y, 0.12), pt = cityP(tx, ty, 0.12), col = c.gold ? P.gold : (c.v > 0 ? [255, 244, 225] : [255, 70, 60]);
+      var tg = g.createLinearGradient(p[0], p[1], pt[0], pt[1]); tg.addColorStop(0, cc(col, (c.gold ? 0.8 : 0.5) * (0.4 + N * 0.6))); tg.addColorStop(1, cc(col, 0));
+      g.strokeStyle = tg; g.lineWidth = c.gold ? 2.4 : 1.6; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(pt[0], pt[1]); g.stroke();
       g.fillStyle = cc(N > 0.4 ? [10, 12, 18] : [200, 204, 214]); g.fillRect(p[0] - 2.4, p[1] - 1.4, 4.8, 2.8);
       cityLight(g, p[0], p[1], col, (c.gold ? 9 : 5) * (0.5 + N * 0.7));
       keep.push(c);
     });
     CITY.cars = keep;
     CITY.boats = CITY.boats.filter(function (b) {
-      b.x -= b.v * dt; var dock = b.x <= 47.2; if (dock) { b.v *= 0.92; b.dockT = (b.dockT || 0) + dt; } if (b.dockT > 2.5) return false;
+      b.x -= b.v * dt; var dock = b.x <= 47.2; if (dock) { b.v *= Math.pow(0.2, dt); b.dockT = (b.dockT || 0) + dt; } if (b.dockT > 2.5) return false;
       var p = cityP(b.x, b.y, 0), a = Math.min(1, (56.5 - b.x) * 1.5) * (1 - Math.max(0, (b.dockT || 0) - 1.5));
+      g.strokeStyle = cc([255, 255, 255], 0.22 * a); g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + 6, p[1] - 1); g.lineTo(p[0] + 26, p[1] + 9); g.moveTo(p[0] + 6, p[1] + 1); g.lineTo(p[0] + 18, p[1] + 13); g.stroke();
       g.fillStyle = cc(N > 0.5 ? [200, 210, 230] : [250, 250, 250], a); g.beginPath(); g.moveTo(p[0] - 6, p[1]); g.lineTo(p[0] + 6, p[1] - 3); g.lineTo(p[0] + 4, p[1] + 2); g.lineTo(p[0] - 5, p[1] + 3); g.closePath(); g.fill();
-      g.strokeStyle = cc([255, 255, 255], 0.25 * a); g.beginPath(); g.moveTo(p[0] + 6, p[1] - 1); g.lineTo(p[0] + 20, p[1] + 5); g.stroke();
       cityLight(g, p[0], p[1] - 3, b.gold ? P.gold : P.teal, 7 * a);
       if (dock && b.gold && !b.flared) { b.flared = 1; cityBurst(p[0], p[1] - 4, P.gold, 14); }
       return true;
@@ -26758,11 +26866,20 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     CITY.peds = CITY.peds.filter(function (pd) { pd.s += pd.v * dt; if (pd.s >= 1) return false; var q = cityPathAt(pd.path, pd.s), p = cityP(q[0], q[1], 0.2); g.fillStyle = cc(cmix(P.opp, [255, 255, 255], 0.4)); g.fillRect(p[0] - 1, p[1] - 4, 2, 4); cityLight(g, p[0], p[1] - 3, P.opp, 4); return true; });
   }
   function cityAir(g, dt, T) {
-    var P = CITY.P;
+    var P = CITY.P, N = CITY.N, hq = CITY.by["hq:tower"];
+    // searchlights from HQ after dark
+    if (hq && N > 0.3 && !CITY.rm && hq.hh > 8) {
+      var o = cityP(22, 22, hq.hh + 0.4); g.globalCompositeOperation = "lighter";
+      for (var s = 0; s < 2; s++) { var a = -Math.PI / 2 + Math.sin(T * 0.23 + s * 2.1) * 0.55, L = 1400, wd = 0.05;
+        var lg = g.createLinearGradient(o[0], o[1], o[0] + Math.cos(a) * L, o[1] + Math.sin(a) * L); lg.addColorStop(0, cc(s ? P.sig : [220, 230, 255], 0.16 * N)); lg.addColorStop(1, cc([220, 230, 255], 0));
+        g.fillStyle = lg; g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(o[0] + Math.cos(a - wd) * L, o[1] + Math.sin(a - wd) * L); g.lineTo(o[0] + Math.cos(a + wd) * L, o[1] + Math.sin(a + wd) * L); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = "source-over";
+    }
     // calls flying home: a bright head and a fading tail on an arc
     CITY.pk = CITY.pk.filter(function (k) {
       k.t += dt / k.dur; if (k.t >= 1) { if (k.kind === "win") cityBurst(k.b[0], k.b[1], P.gold, 22); else cityLight(g, k.b[0], k.b[1], k.col, 18); return false; }
-      var at = function (t) { var mx = (k.a[0] + k.b[0]) / 2, my = Math.min(k.a[1], k.b[1]) - 60 - Math.abs(k.a[0] - k.b[0]) * 0.25, u = 1 - t; return [u * u * k.a[0] + 2 * u * t * mx + t * t * k.b[0], u * u * k.a[1] + 2 * u * t * my + t * t * k.b[1]]; };
+      var mx = (k.a[0] + k.b[0]) / 2, my = Math.min(k.a[1], k.b[1]) - 60 - Math.abs(k.a[0] - k.b[0]) * 0.25;
+      var at = function (t) { var u = 1 - t; return [u * u * k.a[0] + 2 * u * t * mx + t * t * k.b[0], u * u * k.a[1] + 2 * u * t * my + t * t * k.b[1]]; };
       var e = cityEase(k.t);
       g.globalCompositeOperation = "lighter";
       g.strokeStyle = cc(k.col, 0.5); g.lineWidth = k.kind === "win" ? 2.2 : 1.4; g.beginPath();
@@ -26782,15 +26899,32 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // the lighthouse sweeps
     var lh = CITY.by["gr:light"];
     if (lh) { var lt = cityP(lh.x + lh.w / 2, lh.y + lh.d / 2, lh.hh), ang = T * 0.9, len = 240;
-      g.globalCompositeOperation = "lighter"; var gr = g.createRadialGradient(lt[0], lt[1] - 3, 0, lt[0], lt[1] - 3, len); gr.addColorStop(0, "rgba(255,248,210," + (0.28 * (0.3 + 0.7 * CITY.N)) + ")"); gr.addColorStop(1, "rgba(255,248,210,0)");
+      g.globalCompositeOperation = "lighter"; var gr = g.createRadialGradient(lt[0], lt[1] - 3, 0, lt[0], lt[1] - 3, len); gr.addColorStop(0, "rgba(255,248,210," + (0.28 * (0.3 + 0.7 * N)).toFixed(3) + ")"); gr.addColorStop(1, "rgba(255,248,210,0)");
       g.fillStyle = gr; g.beginPath(); g.moveTo(lt[0], lt[1] - 3); g.arc(lt[0], lt[1] - 3, len, ang - 0.16, ang + 0.16); g.closePath(); g.fill(); g.globalCompositeOperation = "source-over"; }
+    // aircraft
+    CITY.air = CITY.air.filter(function (a) {
+      a.t += dt;
+      if (a.k === "plane") { a.x += a.v * dt; if (a.x < -14 || a.x > 60) return false; var p = cityP(a.x, a.y, a.z);
+        g.fillStyle = cc(N > 0.5 ? [30, 34, 44] : [220, 224, 232]); g.beginPath(); g.ellipse(p[0], p[1], 7, 1.8, a.v > 0 ? 0.46 : -0.46, 0, 6.283); g.fill();
+        cityLight(g, p[0] - 5, p[1] + 1, [255, 60, 60], 5); cityLight(g, p[0] + 5, p[1] - 1, [80, 255, 120], 5); if ((a.t % 1.2) < 0.12) cityLight(g, p[0], p[1], [255, 255, 255], 12);
+        return true; }
+      if (a.k === "heli") { if (N < 0.3) return false; if (!hq) return true; var ang2 = a.t * 0.35, hx = 22 + Math.cos(ang2) * 9, hy = 22 + Math.sin(ang2) * 9, hz = hq.hh + 7 + Math.sin(a.t * 0.8) * 0.6, p2 = cityP(hx, hy, hz), gnd = cityP(hx, hy, 0);
+        g.globalCompositeOperation = "lighter"; var cg = g.createLinearGradient(p2[0], p2[1], gnd[0], gnd[1]); cg.addColorStop(0, "rgba(255,250,230,0.16)"); cg.addColorStop(1, "rgba(255,250,230,0)");
+        g.fillStyle = cg; g.beginPath(); g.moveTo(p2[0], p2[1]); g.lineTo(gnd[0] - 22, gnd[1]); g.lineTo(gnd[0] + 22, gnd[1]); g.closePath(); g.fill(); g.globalCompositeOperation = "source-over";
+        g.fillStyle = "rgba(14,16,24,0.95)"; g.beginPath(); g.ellipse(p2[0], p2[1], 4.5, 2.6, 0, 0, 6.283); g.fill(); g.fillRect(p2[0] + 3, p2[1] - 0.7, 7, 1.4);
+        g.strokeStyle = "rgba(200,210,230,0.55)"; g.lineWidth = 1; var rot = a.t * 40; g.beginPath(); g.moveTo(p2[0] - Math.cos(rot) * 9, p2[1] - 3 - Math.sin(rot) * 1.5); g.lineTo(p2[0] + Math.cos(rot) * 9, p2[1] - 3 + Math.sin(rot) * 1.5); g.stroke();
+        if ((a.t % 1) < 0.12) cityLight(g, p2[0], p2[1] + 2, [255, 60, 60], 8);
+        return true; }
+      return false;
+    });
     // beams over whatever needs you
     CITY.beac.forEach(function (bc) {
-      var D = CITY_D[bc.dist]; if (!D) return; var foot = cityP(D.x + 6, D.y + 6, 0), col = bc.alert ? P.bad : P.warn, pulse = 0.55 + 0.45 * Math.sin(T * (bc.alert ? 4 : 2.2)), wb = 18;
+      var D = CITY_D[bc.dist]; if (!D) return; var foot = cityP(D.x + 6, D.y + 6, 0), col = bc.alert ? P.bad : P.warn, pulse = 0.55 + 0.45 * Math.sin(T * (bc.alert ? 4 : 2.2)), wb = 18, ph = (T * 0.6) % 1;
       g.globalCompositeOperation = "lighter";
       var bg = g.createLinearGradient(0, foot[1], 0, foot[1] - 900); bg.addColorStop(0, cc(col, 0.34 * pulse)); bg.addColorStop(1, cc(col, 0));
       g.fillStyle = bg; g.fillRect(foot[0] - wb / 2, foot[1] - 900, wb, 900);
       g.fillStyle = cc(col, 0.5 * pulse); g.fillRect(foot[0] - 1.5, foot[1] - 900, 3, 900);
+      if (!CITY.rm) { var rr = ph * 5 * CS * 1.414; g.strokeStyle = cc(col, 0.5 * (1 - ph)); g.lineWidth = 2; g.beginPath(); g.ellipse(foot[0], foot[1], rr, rr / 2, 0, 0, 6.283); g.stroke(); }
       g.globalCompositeOperation = "source-over";
     });
   }
@@ -26799,41 +26933,49 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function cityFrame(now) {
     if (!CITY.on) return;
     CITY.raf = requestAnimationFrame(cityFrame);
-    if (document.visibilityState === "hidden") return;
+    if (document.visibilityState === "hidden") { CITY.last = 0; return; }
     var dt = Math.min(0.05, CITY.last ? (now - CITY.last) / 1000 : 0.016); CITY.last = now;
-    var T = now / 1000, g = CITY.g, W = CITY.w, H = CITY.h, dpr = CITY.dpr; if (!g || !W) return;
+    var T = CITY.T = now / 1000, g = CITY.g, W = CITY.w, H = CITY.h, dpr = CITY.dpr; if (!g || !W) return;
     if (!CITY.born) CITY.born = T;
     var N = CITY.N = cityNight();
-    // camera
-    if (CITY.fly) { var f = CITY.fly, u = Math.min(1, (now - f.t0) / f.dur), e = CITY.rm ? 1 : cityEase(u), bump = Math.sin(Math.PI * e) * f.bump;
-      CITY.cam.x = f.a.x + (f.b.x - f.a.x) * e; CITY.cam.y = f.a.y + (f.b.y - f.a.y) * e; CITY.cam.z = (f.a.z + (f.b.z - f.a.z) * e) * (1 - bump); if (u >= 1) CITY.fly = null; }
-    var cam = CITY.cam, z = cam.z;
-    // heights rise into place (the first time, one after another out from HQ)
-    var age = T - CITY.born;
-    CITY.B.forEach(function (b) { if (age < b.delay) return; var k = CITY.rm ? 1 : Math.min(1, dt * (age < 4 ? 2.6 : 1.8)); b.hh += (b.h - b.hh) * k; });
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    citySky(g, W, H, N, T);
-    g.setTransform(dpr * z, 0, 0, dpr * z, dpr * (W / 2 - cam.x * z), dpr * (H / 2 - cam.y * z));
-    cityGround(g, N, T);
-    cityMovers(g, dt, N, z);
-    for (var i = 0; i < CITY.B.length; i++) cityBox(g, CITY.B[i], T, N, z);
-    cityLife(dt, T);
-    cityAir(g, dt, T);
-    // weather, labels and the vignette, in screen space
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cityWx(g, W, H, dt, T);
-    cityLabels(g, W, H, T);
-    var vg = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.85);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0," + (0.25 + 0.35 * N) + ")"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    if (CITY.flash > 0) { g.fillStyle = "rgba(220,230,255," + (CITY.flash * 0.5) + ")"; g.fillRect(0, 0, W, H); CITY.flash -= dt * 3; }
-    // the ticker
+    try {
+      // camera
+      if (CITY.fly) { var f = CITY.fly, u = Math.min(1, (now - f.t0) / f.dur), e = CITY.rm ? 1 : cityEase(u), bump = Math.sin(Math.PI * e) * f.bump;
+        CITY.cam.x = f.a.x + (f.b.x - f.a.x) * e; CITY.cam.y = f.a.y + (f.b.y - f.a.y) * e; CITY.cam.z = (f.a.z + (f.b.z - f.a.z) * e) * (1 - bump); if (u >= 1) CITY.fly = null; }
+      var cam = CITY.cam, z = cam.z;
+      // heights rise into place (the first time, one after another out from HQ)
+      var age = T - CITY.born;
+      CITY.B.forEach(function (b) { if (age < b.delay) return; var k = CITY.rm ? 1 : Math.min(1, dt * (age < 4 ? 2.6 : 1.8)); b.hh += (b.h - b.hh) * k; if (Math.abs(b.h - b.hh) < 0.002) b.hh = b.h; });
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      citySky(g, W, H, N, T, dt);
+      g.setTransform(dpr * z, 0, 0, dpr * z, dpr * (W / 2 - cam.x * z), dpr * (H / 2 - cam.y * z));
+      cityGround(g, N, T);
+      var vis = CITY.B.filter(function (b) { return cityVisible(b, 80); });
+      for (var s = 0; s < vis.length; s++) cityShadow(g, vis[s], N);
+      cityMovers(g, dt, N);
+      for (var i = 0; i < vis.length; i++) cityBox(g, vis[i], T, N, z);
+      cityLife(dt, T);
+      cityAir(g, dt, T);
+      // weather, labels and the vignette, in screen space
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cityWx(g, W, H, dt, T);
+      cityLabels(g, W, H, T);
+      var vg = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.85);
+      vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0," + (0.25 + 0.35 * N).toFixed(3) + ")"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+      if (CITY.flash > 0) { g.fillStyle = "rgba(220,230,255," + (CITY.flash * 0.5).toFixed(3) + ")"; g.fillRect(0, 0, W, H); CITY.flash -= dt * 3; }
+      CITY.err = 0;
+    } catch (x) {
+      // one bad frame must never take the city down: reset the drawing state and carry on with the next frame
+      try { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.setLineDash([]); g.textAlign = "left"; g.textBaseline = "alphabetic"; } catch (y) {}
+      if (++CITY.err === 1 && window.console) console.warn("Command City frame:", x && x.message);
+    }
     if (T - CITY.tkAt > 4.5) { CITY.tkAt = T; cityTicker(); }
   }
   var CITY_DROPS = [];
   function cityWx(g, W, H, dt, T) {
     var k = cityWxKind(); if (!k || CITY.rm) { CITY_DROPS.length = 0; return; }
     if (k === "fog") { var fg = g.createLinearGradient(0, H * 0.35, 0, H); fg.addColorStop(0, "rgba(180,190,205,0)"); fg.addColorStop(1, "rgba(180,190,205,0.28)"); g.fillStyle = fg; g.fillRect(0, 0, W, H); return; }
-    var snow = k === "snow", want = snow ? 140 : 180, wind = (CITY.wx.wind || 5) * 4;
+    var snow = k === "snow", want = snow ? 140 : 180, wind = ((CITY.wx && CITY.wx.wind) || 5) * 4;
     while (CITY_DROPS.length < want) CITY_DROPS.push({ x: Math.random() * W, y: Math.random() * H, v: snow ? 30 + Math.random() * 40 : 520 + Math.random() * 300, s: Math.random() });
     g.strokeStyle = snow ? "rgba(255,255,255,0.8)" : "rgba(190,210,240,0.35)"; g.fillStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 1; g.beginPath();
     CITY_DROPS.forEach(function (d) {
@@ -26845,93 +26987,104 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (k === "storm" && Math.random() < dt * 0.25) CITY.flash = 1;
   }
   function cityToScreen(p) { var c = CITY.cam; return [(p[0] - c.x) * c.z + CITY.w / 2, (p[1] - c.y) * c.z + CITY.h / 2]; }
-  function cityPillSize(g, title, sub, big) {
-    var F = CITY.P.font; g.font = "700 " + (big ? 11 : 10) + "px " + F; if (g.letterSpacing !== undefined) g.letterSpacing = "1.2px"; var tw = g.measureText(title).width; if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
-    g.font = "500 11px " + F; var sw = sub ? g.measureText(sub).width : 0; return { w: Math.max(tw + 6, sw) + 22, h: sub ? 38 : 22 };
+
+  /* ----- text on the city: sharp (whole pixels), never overlapping, never cut mid-letter ----- */
+  function cityPillSize(g, tag, sub, badge, small) {
+    var F = CITY.P.font, tf = small ? 10.5 : 11.5; g.font = "700 " + tf + "px " + F; var tw = g.measureText(tag).width;
+    g.font = "500 11.5px " + F; var sw = sub ? Math.min(170, g.measureText(sub).width) : 0;
+    var bw = badge ? (badge.n > 9 ? 29 : 24) : 0;
+    return { w: Math.ceil(Math.max(tw + bw, sw) + 32), h: sub ? 40 : (small ? 24 : 26) };
   }
-  function cityPill(g, x, y, title, sub, col, alpha, big) {
-    var F = CITY.P.font, sz = cityPillSize(g, title, sub, big), w = sz.w, h = sz.h;
-    x = Math.max(w / 2 + 6, Math.min(CITY.w - w / 2 - 6, x));
-    g.globalAlpha = alpha; g.fillStyle = "rgba(6,10,20,0.72)"; g.strokeStyle = cc(col, 0.55); g.lineWidth = 1;
-    g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - h, w, h, 9); else g.rect(x - w / 2, y - h, w, h); g.fill(); g.stroke();
-    g.fillStyle = cc(col); g.beginPath(); g.arc(x - w / 2 + 10, y - h + 11, 2.6, 0, 6.283); g.fill();
-    g.textAlign = "left"; g.textBaseline = "alphabetic";
-    g.font = "700 " + (big ? 11 : 10) + "px " + F; g.fillStyle = "#F2F5FB"; if (g.letterSpacing !== undefined) g.letterSpacing = "1.2px"; g.fillText(title, x - w / 2 + 17, y - h + 15); if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
-    if (sub) { g.font = "500 11px " + F; g.fillStyle = "rgba(220,228,244,0.86)"; g.fillText(sub, x - w / 2 + 11, y - 9); }
-    g.globalAlpha = 1;
-    return { x: x - w / 2, y: y - h, w: w, h: h };
+  function cityPill(g, cx, by, tag, sub, col, badge, small) {
+    var F = CITY.P.font, tf = small ? 10.5 : 11.5, sz = cityPillSize(g, tag, sub, badge, small), w = sz.w, h = sz.h, x = Math.round(cx - w / 2), y = Math.round(by - h), ty = y + (sub ? 13 : Math.round(h / 2));
+    g.fillStyle = "rgba(6,10,20,0.82)"; cityRR(g, x, y, w, h, 10); g.fill();
+    g.strokeStyle = cc(col, 0.6); g.lineWidth = 1; cityRR(g, x + 0.5, y + 0.5, w - 1, h - 1, 9.5); g.stroke();
+    g.fillStyle = cc(col); g.beginPath(); g.arc(x + 13, ty, 3, 0, 6.283); g.fill();
+    g.textBaseline = "middle"; g.textAlign = "left";
+    g.font = "700 " + tf + "px " + F; g.fillStyle = "#F4F7FC"; g.fillText(tag, x + 22, ty + 0.5);
+    if (badge) { var tw = g.measureText(tag).width, bw = badge.n > 9 ? 23 : 18, bx = Math.round(x + 22 + tw + 6); g.fillStyle = cc(badge.alert ? CITY.P.bad : CITY.P.warn); cityRR(g, bx, ty - 8, bw, 16, 8); g.fill(); g.fillStyle = badge.alert ? "#fff" : "#1a1000"; g.font = "800 10.5px " + F; g.textAlign = "center"; g.fillText(String(badge.n), bx + bw / 2, ty + 0.5); g.textAlign = "left"; }
+    if (sub) { g.font = "500 11.5px " + F; g.fillStyle = "rgba(222,230,246,0.9)"; g.fillText(cityFit(g, sub, w - 24), x + 12, y + 29); }
+    g.textBaseline = "alphabetic";
+    return { x: x, y: y, w: w, h: h };
   }
   function cityDistStat(k) {
     var F = CITY.F, B = CITY.Bz, G = CITY.G;
     if (k === "floor") return F ? cmdNum(F.tToday.calls) + " calls · " + (F.live ? F.live + " dialing" : "nobody dialing") : "";
     if (k === "offices") return B && B.loaded ? B.n + " office" + (B.n === 1 ? "" : "s") + " · " + cmdMoney(B.mrr) + "/mo" : "Loading…";
     if (k === "hq") return B && B.loaded ? cmdMoney(B.mrr) + " a month" : "The brief";
-    if (k === "growth") return G && G.cur ? cmdNum(G.cur.visit) + " visits · " + cmdNum(G.cur.signup) + " signups, 7d" : "";
+    if (k === "growth") return G && G.cur ? cmdNum(G.cur.visit) + " visits · " + cmdNum(G.cur.signup) + " signups" : "Visits and signups";
     if (k === "hiring") { var n = (CITY.apps || []).filter(function (a) { return a.status === "New"; }).length; return (CITY.apps || []).length ? n + " new · " + CITY.apps.length + " total" : "No applicants yet"; }
-    if (k === "content") return (CITY.posts || []).length + " posts this week";
-    if (k === "systems") { var bad = (CITY.wf || []).filter(function (w) { return w.run && w.run.status === "completed" && w.run.conclusion === "failure"; }).length; return bad ? bad + " failing" : "All running"; }
+    if (k === "content") { var p = (CITY.posts || []).length; return p + " post" + (p === 1 ? "" : "s") + " this week"; }
+    if (k === "systems") { var bad = (CITY.wf || []).filter(function (w) { return w.run && w.run.status === "completed" && (w.run.conclusion === "failure" || w.run.conclusion === "timed_out"); }).length; return bad ? bad + " failing" : "All running"; }
     if (k === "hall") return "Every control";
     return "";
   }
+  function cityOverlap(r, list, pad) { for (var i = 0; i < list.length; i++) { var o = list[i]; if (r.x < o.x + o.w + pad && r.x + r.w + pad > o.x && r.y < o.y + o.h + pad && r.y + r.h + pad > o.y) return o; } return null; }
   function cityLabels(g, W, H, T) {
-    var P = CITY.P, z = CITY.cam.z, open = CITY.open; CITY.hits = [];
-    // beacons: a badge with how many things need you there
-    CITY.beac.forEach(function (bc) {
-      var D = CITY_D[bc.dist], foot = cityToScreen(cityP(D.x + 6, D.y + 6, 0)), y = Math.max(CITY.top + 70, foot[1] - 230 * Math.min(1.4, z)), col = bc.alert ? P.bad : P.warn;
-      if (foot[0] < -40 || foot[0] > W + 40) return;
-      var r = 13 + 2 * Math.sin(T * 4);
-      g.globalCompositeOperation = "lighter"; g.drawImage(cityGlow(col), foot[0] - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2); g.globalCompositeOperation = "source-over";
-      g.fillStyle = cc(col); g.beginPath(); g.arc(foot[0], y, 12, 0, 6.283); g.fill();
-      g.fillStyle = "#fff"; g.font = "800 12px " + P.font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(bc.n), foot[0], y + 0.5); g.textAlign = "left"; g.textBaseline = "alphabetic";
-      CITY.hits.push({ x: foot[0] - 16, y: y - 16, w: 32, h: 32, needs: bc.area });
-    });
-    // district names, when you're looking at the whole city
+    var P = CITY.P, z = CITY.cam.z, open = CITY.open, hits = [], small = W < 600, topY = CITY.top + (small ? 104 : 56), botY = H - (small ? 72 : 66);
+    var per = {}; CITY.beac.forEach(function (b) { per[b.dist] = b; });
+    // district names, with how many things need you there, when you're looking at the whole city
     if (!open) {
-      var placed = [], order = ["hq", "floor", "offices", "growth", "hiring", "content", "systems", "hall"], small = CITY.w < 600 && z < 0.42;
+      var placed = [], order = ["hq", "floor", "offices", "growth", "hiring", "content", "systems", "hall"], showSub = !small && z > 0.42;
       order.forEach(function (k) {
         var D = CITY_D[k], tallest = 0;
-        CITY.B.forEach(function (b) { if (b.dist === k && b.kind !== "mast") tallest = Math.max(tallest, b.hh + (b.kind === "hq" ? 4 : 0)); });
-        var s = cityToScreen(cityP(D.x + 6, D.y + 6, tallest + 1.2)), sub = small ? "" : cityDistStat(k), sz = cityPillSize(g, D.tag, sub, k === "hq");
-        var x = Math.max(sz.w / 2 + 6, Math.min(W - sz.w / 2 - 6, s[0])), y = s[1] - 6, moved = true, guard = 0;
-        while (moved && guard++ < 12) { moved = false; for (var i = 0; i < placed.length; i++) { var r = placed[i]; if (x - sz.w / 2 < r.x + r.w + 4 && x + sz.w / 2 > r.x - 4 && y - sz.h < r.y + r.h + 4 && y > r.y - 4) { y = r.y - 4; moved = true; } } }
-        if (y - sz.h < CITY.top + 8 || y > H - 20) return;
-        if (y < s[1] - 10) { g.strokeStyle = cc(P[D.c] || P.sig, 0.5); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(s[0], s[1]); g.stroke(); g.fillStyle = cc(P[D.c] || P.sig); g.beginPath(); g.arc(s[0], s[1], 2, 0, 6.283); g.fill(); }
-        var rr = cityPill(g, x, y, D.tag, sub, P[D.c] || P.sig, 0.94, k === "hq");
-        placed.push(rr); CITY.hits.push({ x: rr.x, y: rr.y, w: rr.w, h: rr.h, dist: k });
+        CITY.B.forEach(function (b) { if (b.dist === k && b.kind !== "mast") tallest = Math.max(tallest, b.hh + (b.kind === "hq" ? 4.5 : 0)); });
+        var a = cityToScreen(cityP(D.x + 6, D.y + 6, tallest + 0.8)), sub = showSub ? cityDistStat(k) : "", sz = cityPillSize(g, D.tag, sub, per[k], small);
+        var r = { x: Math.max(8, Math.min(W - sz.w - 8, a[0] - sz.w / 2)), y: Math.min(botY, a[1] - 4) - sz.h, w: sz.w, h: sz.h }, tries = 0, hit, y0 = r.y;
+        // make room: step up past whatever is in the way; if that runs out of sky, try beside it instead
+        while ((hit = cityOverlap(r, placed, 5)) && tries++ < 16) { r.y = hit.y - r.h - 6; if (r.y < topY) { r.y = y0; r.x = tries % 2 ? hit.x + hit.w + 6 : hit.x - r.w - 6; r.x = Math.max(8, Math.min(W - r.w - 8, r.x)); } }
+        if (cityOverlap(r, placed, 2) || r.y < topY - 8 || r.y + r.h > H - 4) return;
+        var bottom = r.y + r.h, ax = Math.round(a[0]), ay = Math.round(a[1]);
+        if (Math.abs(bottom - ay) > 10 || ax < r.x || ax > r.x + r.w) {
+          g.strokeStyle = cc(P[D.c] || P.sig, 0.55); g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(Math.max(r.x + 12, Math.min(r.x + r.w - 12, ax))) + 0.5, bottom); g.lineTo(ax + 0.5, ay); g.stroke();
+          g.fillStyle = cc(P[D.c] || P.sig); g.beginPath(); g.arc(ax, ay, 2.2, 0, 6.283); g.fill();
+        }
+        var rr = cityPill(g, r.x + r.w / 2, bottom, D.tag, sub, P[D.c] || P.sig, per[k], small);
+        placed.push(rr); hits.push({ x: rr.x, y: rr.y, w: rr.w, h: rr.h, dist: k });
       });
     }
-    // inside a district: every building's name and number
-    if (open && z > 0.36) {
-      var taken = [], rank = function (b) { return b.kind === "tower" ? b.calls + (b.live ? 1e6 : 0) : b.kind === "office" ? (b.alarm ? 1e6 : 0) + b.h : b.h; };
-      CITY.B.filter(function (b) { return b.dist === open && !(b.kind === "fill" && !b.hs && b.id.indexOf("content:") < 0) && b.kind !== "tree" && b.kind !== "cool" && b.kind !== "ghost"; })
+    // inside a district: each building's name and number, most important first, skipping any that would overlap
+    if (open && z > 0.34) {
+      var taken = [], rank = function (b) { return b.kind === "tower" ? b.calls + (b.live ? 1e6 : 0) : b.kind === "office" ? (b.alarm ? 1e6 : 0) + b.h : b.kind === "hq" ? 1e7 : b.h; };
+      CITY.B.filter(function (b) { return b.dist === open && (b.kind !== "fill" || b.hs || b.studio) && b.kind !== "tree" && b.kind !== "cool" && b.kind !== "ghost"; })
         .sort(function (a, b) { return rank(b) - rank(a); }).forEach(function (b) {
-        var s = cityToScreen(cityTop(b)); if (s[1] < CITY.top + 40 || s[1] > H || s[0] < -60 || s[0] > W + 60) return;
-        var name = b.kind === "tower" ? b.first : b.name, sub = b.kind === "tower" ? cmdNum(b.calls) + (b.interested ? " · " + b.interested + "★" : "") : b.kind === "office" ? (b.sub.split(" · ")[2] || "") : b.kind === "station" ? (b.st === "ok" ? "OK" : b.st === "fail" ? "FAILED" : b.st === "run" ? "running" : "—") : b.hs ? b.sub.split(" ")[0] : "";
-        var F = P.font; g.font = "700 11px " + F; var t1 = String(name).slice(0, 18), w1 = g.measureText(t1).width; g.font = "600 10px " + F; var w2 = g.measureText(sub).width, w = Math.max(w1, w2) + 12;
-        for (var ti = 0; ti < taken.length; ti++) { var r = taken[ti]; if (s[0] - w / 2 < r[0] + r[2] && s[0] + w / 2 > r[0] && s[1] - 34 < r[1] + 28 && s[1] - 6 > r[1]) return; }
-        taken.push([s[0] - w / 2, s[1] - 34, w, 28]);
-        g.fillStyle = "rgba(5,8,16,0.74)"; g.beginPath(); if (g.roundRect) g.roundRect(s[0] - w / 2, s[1] - 34, w, 28, 6); else g.rect(s[0] - w / 2, s[1] - 34, w, 28); g.fill();
-        g.textAlign = "center"; g.fillStyle = "#F4F6FB"; g.font = "700 11px " + F; g.fillText(t1, s[0], s[1] - 21); g.fillStyle = cc(b.col || P.sig); g.font = "600 10px " + F; g.fillText(sub, s[0], s[1] - 10); g.textAlign = "left";
-        g.strokeStyle = cc(b.col || P.sig, 0.6); g.beginPath(); g.moveTo(s[0], s[1] - 6); g.lineTo(s[0], s[1]); g.stroke();
-      });
+          var s = cityToScreen(cityTop(b)), sx = Math.round(s[0]), sy = Math.round(s[1]);
+          var name = b.kind === "tower" ? b.first : b.name;
+          var sub = b.kind === "tower" ? cmdNum(b.calls) + " call" + (b.calls === 1 ? "" : "s") + (b.interested ? " · " + b.interested + " ★" : "") : b.kind === "station" ? (b.st === "ok" ? "Working" : b.st === "fail" ? "Failed" : b.st === "run" ? "Running" : "No runs") : b.tagline || "";
+          var F = P.font; g.font = "700 12px " + F; var t1 = cityFit(g, name, 132), w1 = g.measureText(t1).width; g.font = "600 11px " + F; var t2 = cityFit(g, sub, 132), w2 = g.measureText(t2).width;
+          var w = Math.ceil(Math.max(w1, w2) + 18), h = t2 ? 34 : 22, r = { x: Math.round(sx - w / 2), y: sy - h - 8, w: w, h: h };
+          if (r.y < CITY.top + 6 || r.y + r.h > H - 6 || r.x + w < 0 || r.x > W) return;
+          if (cityOverlap(r, taken, 3)) return;
+          taken.push(r);
+          var bc = b.col || P.sig;
+          g.fillStyle = "rgba(5,8,16,0.84)"; cityRR(g, r.x, r.y, w, h, 7); g.fill();
+          g.strokeStyle = cc(bc, 0.55); g.lineWidth = 1; cityRR(g, r.x + 0.5, r.y + 0.5, w - 1, h - 1, 6.5); g.stroke();
+          g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#F4F7FC"; g.font = "700 12px " + F; g.fillText(t1, r.x + w / 2, r.y + (t2 ? 11 : h / 2) + 0.5);
+          if (t2) { g.fillStyle = cc(cmix(bc, [255, 255, 255], 0.3)); g.font = "600 11px " + F; g.fillText(t2, r.x + w / 2, r.y + 24.5); }
+          g.textAlign = "left"; g.textBaseline = "alphabetic";
+          g.strokeStyle = cc(bc, 0.6); g.beginPath(); g.moveTo(sx + 0.5, r.y + h); g.lineTo(sx + 0.5, sy); g.stroke();
+          hits.push({ x: r.x, y: r.y, w: r.w, h: r.h, b: b });
+        });
     }
     // floating news over the buildings it's about
     CITY.fx.forEach(function (f) {
-      if (f.k !== "l") return; var s = cityToScreen([f.wx, f.wy]), a = Math.min(1, (f.life - f.t) / 0.8, f.t / 0.25), y = s[1] - 20 - f.t * 18;
-      g.font = "700 12px " + P.font; var w = g.measureText(f.text).width + 16; g.globalAlpha = a;
-      g.fillStyle = "rgba(6,10,20,0.8)"; g.beginPath(); if (g.roundRect) g.roundRect(s[0] - w / 2, y - 18, w, 24, 12); else g.rect(s[0] - w / 2, y - 18, w, 24); g.fill();
-      g.strokeStyle = cc(f.col, 0.8); g.stroke(); g.fillStyle = cc(cmix(f.col, [255, 255, 255], 0.4)); g.textAlign = "center"; g.fillText(f.text, s[0], y - 1); g.textAlign = "left"; g.globalAlpha = 1;
+      if (f.k !== "l") return; var s = cityToScreen([f.wx, f.wy]), a = Math.max(0, Math.min(1, (f.life - f.t) / 0.8, f.t / 0.25)), y = Math.round(Math.max(CITY.top + 24, s[1] - 26 - f.t * 16));
+      g.font = "700 12.5px " + P.font; var txt = cityFit(g, f.text, Math.min(260, W - 40)), w = Math.ceil(g.measureText(txt).width + 24), x = Math.round(Math.max(8, Math.min(W - w - 8, s[0] - w / 2)));
+      g.globalAlpha = a; g.fillStyle = "rgba(6,10,20,0.88)"; cityRR(g, x, y - 13, w, 26, 13); g.fill();
+      g.strokeStyle = cc(f.col, 0.85); g.lineWidth = 1; cityRR(g, x + 0.5, y - 12.5, w - 1, 25, 12.5); g.stroke();
+      g.fillStyle = cc(cmix(f.col, [255, 255, 255], 0.45)); g.textBaseline = "middle"; g.fillText(txt, x + 12, y + 0.5); g.textBaseline = "alphabetic"; g.globalAlpha = 1;
     });
+    CITY.hits = hits;
   }
 
   /* ----- camera ----- */
   function cityVis() {   // the part of the screen the city shows through (above the card on a phone, left of it on a computer)
     var W = CITY.w, H = CITY.h, top = CITY.top, card = document.getElementById("cxcCard"), open = card && card.classList.contains("open");
-    if (!open) return { x: 0, y: top, w: W, h: H - top - 64 };
-    if (W >= 900) return { x: 0, y: top, w: W - 484, h: H - top };
-    var ch = card.getBoundingClientRect().height || H * 0.6; return { x: 0, y: top, w: W, h: Math.max(160, H - ch - top) };
+    if (!open) return { x: 0, y: top + (W < 600 ? 96 : 44), w: W, h: H - top - (W < 600 ? 96 : 44) - 70 };
+    if (W >= 900) return { x: 0, y: top + 44, w: W - 484, h: H - top - 44 };
+    var ch = card.getBoundingClientRect().height || H * 0.55; return { x: 0, y: top + 8, w: W, h: Math.max(160, H - ch - top - 8) };
   }
-  function cityFrameTo(x0, y0, x1, y1, pad) {   // camera that fits these world-projected bounds in the visible area
+  function cityFrameTo(x0, y0, x1, y1, pad) {   // the camera that fits these world-projected bounds in the visible area
     var v = cityVis(), z = Math.min(v.w / ((x1 - x0) * (pad || 1.1)), v.h / ((y1 - y0) * (pad || 1.1)));
     z = Math.max(0.18, Math.min(4.5, z));
     var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -26953,46 +27106,42 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
 
   /* ----- the card: the district's real Command panel ----- */
-  function cityOpen(k) {
-    var D = CITY_D[k]; if (!D || !D.sec) return;
+  function cityShowCard(title, sub, col) {
     var card = document.getElementById("cxcCard"), body = document.getElementById("cxcBody"); if (!card || !body) return;
-    cityPark();
-    var el = document.getElementById("cx-" + D.sec);
-    if (el) { CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); el.hidden = false; }
-    CITY.open = k;
-    document.getElementById("cxcTitle").textContent = D.name;
-    document.getElementById("cxcSub").textContent = cityDistStat(k);
-    card.style.setProperty("--c", cc(CITY.P[D.c] || CITY.P.sig));
+    document.getElementById("cxcTitle").textContent = title; document.getElementById("cxcSub").textContent = sub || "";
+    card.style.setProperty("--c", cc(col || CITY.P.sig)); card.style.transform = "";
     card.classList.add("open"); card.setAttribute("aria-hidden", "false"); document.getElementById("cxCity").classList.add("carded");
-    body.scrollTop = 0;
+    body.scrollTop = 0; cityDock();
+  }
+  function cityMove(sec) { var el = document.getElementById("cx-" + sec), body = document.getElementById("cxcBody"); if (el && body) { CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); el.hidden = false; } }
+  function cityOpen(k) {
+    var D = CITY_D[k]; if (!D || !D.sec || !document.getElementById("cxcCard")) return;
+    cityPark(); cityMove(D.sec); CITY.open = k; CITY.sel = null;
+    cityShowCard(D.name, cityDistStat(k), CITY.P[D.c] || CITY.P.sig);
     cmdRenderAll();
     requestAnimationFrame(function () { cityFlyTo(cityDistCam(k)); });
   }
   function cityOpenNeeds(area) {
-    var card = document.getElementById("cxcCard"), body = document.getElementById("cxcBody"); if (!card || !body) return;
-    cityPark();
-    var el = document.getElementById("cx-needs"); if (el) { CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); }
-    CMD.filter = area || "all"; CITY.open = area && CITY_AREA[area] ? CITY_AREA[area] : "";
-    document.getElementById("cxcTitle").textContent = "Needs you"; document.getElementById("cxcSub").textContent = CITY.need ? CITY.need + " thing" + (CITY.need === 1 ? "" : "s") + " to handle" : "All clear";
-    card.style.setProperty("--c", cc(CITY.alerts ? CITY.P.bad : CITY.P.warn));
-    card.classList.add("open"); card.setAttribute("aria-hidden", "false"); document.getElementById("cxCity").classList.add("carded"); body.scrollTop = 0;
+    if (!document.getElementById("cxcCard")) return;
+    cityPark(); cityMove("needs");
+    CMD.filter = area || "all"; CITY.open = area && CITY_AREA[area] ? CITY_AREA[area] : ""; CITY.sel = null;
+    cityShowCard("Needs you", CITY.need ? CITY.need + " thing" + (CITY.need === 1 ? "" : "s") + " to handle" : "All clear", CITY.alerts ? CITY.P.bad : CITY.P.warn);
     cmdRenderAll();
     requestAnimationFrame(function () { cityFlyTo(CITY.open ? cityDistCam(CITY.open) : cityHome()); });
   }
   function cityOpenPulse() {
-    var card = document.getElementById("cxcCard"), body = document.getElementById("cxcBody"); if (!card || !body) return;
-    cityPark(); var el = document.getElementById("cx-pulse"); if (el) { CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); }
-    CITY.open = ""; document.getElementById("cxcTitle").textContent = "Pulse"; document.getElementById("cxcSub").textContent = "What just happened";
-    card.style.setProperty("--c", cc(CITY.P.sig)); card.classList.add("open"); card.setAttribute("aria-hidden", "false"); document.getElementById("cxCity").classList.add("carded"); cmdRenderAll();
+    if (!document.getElementById("cxcCard")) return;
+    cityPark(); cityMove("pulse"); CITY.open = ""; CITY.sel = null;
+    cityShowCard("Pulse", "What just happened", CITY.P.sig); cmdRenderAll();
   }
   function cityPark() {   // put the panel back where the list view keeps it
     var s = CITY.sec; CITY.sec = null; if (!s || !s.el) return;
     try { if (s.next && s.next.parentNode === s.parent) s.parent.insertBefore(s.el, s.next); else s.parent.appendChild(s.el); } catch (e) {}
   }
   function cityCloseCard(home) {
-    var card = document.getElementById("cxcCard"); if (card) { card.classList.remove("open"); card.setAttribute("aria-hidden", "true"); }
+    var card = document.getElementById("cxcCard"); if (card) { card.classList.remove("open"); card.setAttribute("aria-hidden", "true"); card.style.transform = ""; }
     var c = document.getElementById("cxCity"); if (c) c.classList.remove("carded");
-    cityPark(); CITY.open = ""; CMD.filter = "all"; cityDock();
+    cityPark(); CITY.open = ""; CITY.sel = null; CMD.filter = "all"; cityDock();
     if (home !== false) requestAnimationFrame(function () { cityFlyTo(cityHome(), 1000); });
   }
 
@@ -27005,7 +27154,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var w = cityWorld(px, py);
     for (var i = CITY.B.length - 1; i >= 0; i--) {
       var b = CITY.B[i]; if (b.kind === "tree" || b.dist === "park") continue;
-      var hh = b.hh + (b.kind === "mast" || b.kind === "light" ? 0 : 0), x = b.x, y = b.y, bw = b.w, bd = b.d, pad = b.w < 1.6 ? 0.3 : 0;
+      var x = b.x, y = b.y, bw = b.w, bd = b.d, pad = b.w < 1.6 ? 0.3 : 0, hh = b.hh + 0.2;
       var poly = [cityP(x - pad, y - pad, hh), cityP(x + bw + pad, y - pad, hh), cityP(x + bw + pad, y - pad, 0), cityP(x + bw + pad, y + bd + pad, 0), cityP(x - pad, y + bd + pad, 0), cityP(x - pad, y + bd + pad, hh)];
       if (cityInPoly(w[0], w[1], poly)) return { b: b };
     }
@@ -27015,13 +27164,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return null;
   }
   function cityTap(px, py) {
-    var p = cityPick(px, py);
-    if (!p) { if (CITY.open || document.getElementById("cxcCard").classList.contains("open")) cityCloseCard(); return; }
-    if (p.needs) { cityOpenNeeds(p.needs); return; }
-    if (p.dist) { if (CITY.open !== p.dist) cityOpen(p.dist); return; }
+    var p = cityPick(px, py), card = document.getElementById("cxcCard");
+    if (!p) { if (CITY.open || (card && card.classList.contains("open"))) cityCloseCard(); return; }
+    if (p.dist && !p.b) { if (CITY.open !== p.dist) cityOpen(p.dist); return; }
     var b = p.b;
     if (CITY.open !== b.dist) { cityOpen(b.dist); return; }
-    if (b.act) { try { b.act(); } catch (e) {} if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} }
+    b.pulse = CITY.T; CITY.sel = b; cityRing(b, b.col || CITY.P.sig);
+    if (b.act) { try { b.act(); } catch (e) {} try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
   }
   function cityTipFor(px, py) {
     var tip = document.getElementById("cxcTip"); if (!tip) return;
@@ -27030,23 +27179,23 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!b || !b.name) { tip.hidden = true; return; }
     tip.innerHTML = '<b>' + escapeHtml(b.name) + '</b>' + (b.sub ? '<span>' + escapeHtml(b.sub) + '</span>' : '') + (CITY.open === b.dist && b.act ? '<em>Click for details</em>' : CITY.open !== b.dist ? '<em>Click to open ' + escapeHtml(CITY_D[b.dist].name) + '</em>' : '');
     tip.style.setProperty("--c", cc(b.col || CITY.P.sig)); tip.hidden = false;
-    var r = tip.getBoundingClientRect(); tip.style.left = Math.min(CITY.w - r.width - 10, px + 16) + "px"; tip.style.top = Math.max(CITY.top + 6, py - r.height - 12) + "px";
+    var r = tip.getBoundingClientRect(); tip.style.left = Math.round(Math.min(CITY.w - r.width - 10, px + 16)) + "px"; tip.style.top = Math.round(Math.max(CITY.top + 6, py - r.height - 12)) + "px";
   }
   function cityZoomAt(px, py, f) {
     var before = cityWorld(px, py); CITY.fly = null;
     CITY.cam.z = Math.max(0.18, Math.min(5, CITY.cam.z * f));
     var after = cityWorld(px, py); CITY.cam.x += before[0] - after[0]; CITY.cam.y += before[1] - after[1];
   }
+  var CITY_WIN = false;
   function cityBind() {
     if (CITY.bound) return; CITY.bound = true;
     var cv = CITY.cv;
     cv.addEventListener("pointerdown", function (e) {
-      cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+      try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       CITY.ptr[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
       var ids = Object.keys(CITY.ptr);
-      if (ids.length === 2) { var a = CITY.ptr[ids[0]], b = CITY.ptr[ids[1]]; CITY.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: CITY.cam.z }; CITY.moved = true; }
-      else { CITY.moved = false; CITY.drag = { x: e.clientX, y: e.clientY }; }
-      CITY.idleAt = performance.now();
+      if (ids.length === 2) { var a = CITY.ptr[ids[0]], b = CITY.ptr[ids[1]]; CITY.pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), z: CITY.cam.z }; CITY.moved = true; }
+      else if (ids.length === 1) { CITY.moved = false; CITY.drag = { x: e.clientX, y: e.clientY }; }
     });
     cv.addEventListener("pointermove", function (e) {
       var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, p = CITY.ptr[e.pointerId];
@@ -27054,31 +27203,42 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       p.x = e.clientX; p.y = e.clientY;
       var ids = Object.keys(CITY.ptr);
       if (ids.length === 2 && CITY.pinch) { var a = CITY.ptr[ids[0]], b = CITY.ptr[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top; cityZoomAt(mx, my, (CITY.pinch.z * d / CITY.pinch.d) / CITY.cam.z); return; }
-      if (CITY.drag && (CITY.moved || Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 7)) {
+      if (CITY.drag && (CITY.moved || Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8)) {
         CITY.moved = true; CITY.fly = null; cv.classList.add("drag");
         CITY.cam.x -= (e.clientX - CITY.drag.x) / CITY.cam.z; CITY.cam.y -= (e.clientY - CITY.drag.y) / CITY.cam.z;
-        CITY.drag = { x: e.clientX, y: e.clientY }; document.getElementById("cxcTip").hidden = true;
+        CITY.drag = { x: e.clientX, y: e.clientY }; var t = document.getElementById("cxcTip"); if (t) t.hidden = true;
       }
     });
     var up = function (e) {
       var r = cv.getBoundingClientRect(), p = CITY.ptr[e.pointerId]; delete CITY.ptr[e.pointerId];
-      if (Object.keys(CITY.ptr).length < 2) CITY.pinch = null;
+      var left = Object.keys(CITY.ptr);
+      if (left.length < 2) CITY.pinch = null;
+      if (left.length === 1) { var q = CITY.ptr[left[0]]; CITY.drag = { x: q.x, y: q.y }; }   // lifting one finger of a pinch keeps panning with the other
       cv.classList.remove("drag");
-      if (e.type === "pointerup" && p && !CITY.moved && Object.keys(CITY.ptr).length === 0) cityTap(e.clientX - r.left, e.clientY - r.top);
-      if (!Object.keys(CITY.ptr).length) CITY.drag = null;
+      if (e.type === "pointerup" && p && !CITY.moved && !left.length) cityTap(e.clientX - r.left, e.clientY - r.top);
+      if (!left.length) CITY.drag = null;
     };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.addEventListener("pointerleave", function () { if (!Object.keys(CITY.ptr).length) { CITY.hover = null; var t = document.getElementById("cxcTip"); if (t) t.hidden = true; } });
     cv.addEventListener("wheel", function (e) { e.preventDefault(); var r = cv.getBoundingClientRect(); cityZoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022))); }, { passive: false });
-    window.addEventListener("resize", function () { if (CITY.on) citySize(true); });
+    ["gesturestart", "gesturechange"].forEach(function (n) { cv.addEventListener(n, function (e) { e.preventDefault(); }); });   // Safari's own page zoom
+    // the card: drag its top down to put it away (phones)
+    var hd = document.querySelector("#cxcCard .cxc-card-h"), card = document.getElementById("cxcCard"), sy = null;
+    if (hd && card) {
+      hd.addEventListener("pointerdown", function (e) { if (CITY.w >= 900 || e.target.closest("button")) return; sy = e.clientY; card.style.transition = "none"; try { hd.setPointerCapture(e.pointerId); } catch (x) {} });
+      hd.addEventListener("pointermove", function (e) { if (sy === null) return; card.style.transform = "translateY(" + Math.max(0, e.clientY - sy) + "px)"; });
+      var end = function (e) { if (sy === null) return; var dy = e.clientY - sy; sy = null; card.style.transition = ""; card.style.transform = ""; if (dy > 70) cityCloseCard(); };
+      hd.addEventListener("pointerup", end); hd.addEventListener("pointercancel", end);
+    }
+    if (!CITY_WIN) { CITY_WIN = true; window.addEventListener("resize", function () { if (CITY.on) { clearTimeout(CITY.rzT); CITY.rzT = setTimeout(function () { citySize(true); }, 120); } }); }
   }
   function citySize(refit) {
     var cv = CITY.cv, box = document.getElementById("cxCity"); if (!cv || !box) return;
     var W = box.clientWidth || innerWidth, H = box.clientHeight || innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
     if (W * H * dpr * dpr > 4.2e6) dpr = Math.max(1, Math.sqrt(4.2e6 / (W * H)));
     CITY.w = W; CITY.h = H; CITY.dpr = dpr; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    var top = document.querySelector("#cmd .cx-top"); CITY.top = top ? top.getBoundingClientRect().bottom : 60;
-    box.style.setProperty("--cxc-top", CITY.top + "px");
+    var top = document.querySelector("#cmd .cx-top"); CITY.top = top ? Math.round(top.getBoundingClientRect().bottom) : 60;
+    box.style.setProperty("--cxc-top", CITY.top + "px"); var card = document.getElementById("cxcCard"); if (card) card.style.setProperty("--cxc-top", CITY.top + "px");
     if (refit) { var to = CITY.open ? cityDistCam(CITY.open) : cityHome(); CITY.fly = null; CITY.cam = to; }
   }
 
@@ -27086,23 +27246,24 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function cityHud() {
     var s = document.getElementById("cxcSky"); if (!s) return;
     var t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
-    s.innerHTML = '<b>New York</b><span>' + escapeHtml(t + (CITY.wx ? " · " + cityWxText() : "")) + (CITY.sky !== "live" ? ' · ' + (CITY.sky === "night" ? "night view" : "day view") : '') + '</span>';
+    var view = CITY.sky === "night" ? "Night view" : CITY.sky === "day" ? "Day view" : "New York";
+    s.innerHTML = '<b>' + view + '</b><span>' + escapeHtml(t) + (CITY.wx ? ' · ' + escapeHtml(cityWxText()) : '') + '</span>';
     s.setAttribute("aria-label", "Sky: " + (CITY.sky === "live" ? "live New York time and weather" : CITY.sky + " view") + ". Tap to change.");
   }
   function cityTicker() {
     var tk = document.getElementById("cxcTick"); if (!tk) return; var items = [];
     try { items = cmdPulseItems(); } catch (e) { items = []; }
-    if (!items.length) { tk.innerHTML = '<i>●</i><span>Quiet so far · calls, wins, payments and signups show up here live</span>'; return; }
+    if (!items.length) { tk.innerHTML = '<i>●</i><span>Quiet so far. Calls, wins, payments and signups show up here live.</span>'; return; }
     var it = items[CITY.tkI++ % Math.min(items.length, 8)], icon = { win: "★", floor: "☎", money: "$", alert: "!", msg: "❝" }[it.kind] || "•";
     tk.innerHTML = '<i class="k-' + escapeHtml(it.kind) + '">' + icon + '</i><span><b>' + escapeHtml(it.t) + '</b>' + (it.d ? ' · ' + escapeHtml(it.d) : '') + '</span><time>' + escapeHtml(cmdAgo(it.at)) + '</time>';
     tk.classList.remove("in"); void tk.offsetWidth; tk.classList.add("in");
   }
   function cityDock() {
-    var d = document.getElementById("cxcDock"); if (!d) return;
+    var d = document.getElementById("cxcDock"); if (!d || !CITY.P) return;
     var per = {}; CITY.beac.forEach(function (b) { per[b.dist] = b; });
     var html = (CITY.need ? '<button type="button" class="cxc-chip need' + (CITY.alerts ? ' alert' : '') + '" data-cxc-needs="all"><i></i>Needs you<em>' + CITY.need + '</em></button>' : '') +
       CITY_DOCK.map(function (k) { var D = CITY_D[k], b = per[k]; return '<button type="button" class="cxc-chip' + (CITY.open === k ? ' on' : '') + '" data-cxc-go="' + k + '" style="--c:' + cc(CITY.P[D.c] || CITY.P.sig) + '"><i></i>' + escapeHtml(D.name) + (b ? '<em class="' + (b.alert ? 'alert' : '') + '">' + b.n + '</em>' : '') + '</button>'; }).join("");
-    if (d.getAttribute("data-h") !== html) { d.innerHTML = html; d.setAttribute("data-h", html); }
+    if (d.getAttribute("data-h") !== html) { var sl = d.scrollLeft; d.innerHTML = html; d.setAttribute("data-h", html); d.scrollLeft = sl; }
   }
 
   /* ----- on, off ----- */
@@ -27111,9 +27272,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     box.innerHTML = '<canvas id="cxcCv" role="img" aria-label="Command as a city. Each district is a part of VPEX; use the buttons below to open one."></canvas>' +
       '<button type="button" class="cxc-sky" id="cxcSky"></button><button type="button" class="cxc-tick" id="cxcTick" aria-live="polite"></button>' +
       '<div class="cxc-dock" id="cxcDock" role="group" aria-label="Districts"></div><div class="cxc-tip" id="cxcTip" hidden></div>' +
-      '<div class="cxc-legend" aria-hidden="true"><span><i style="--c:var(--x-sig)"></i>Dialing</span><span><i style="--c:#FFC452"></i>Paying</span><span><i style="--c:var(--x-bad)"></i>Needs you</span></div>';
+      '<div class="cxc-legend" aria-hidden="true"><span><i></i>Dialing</span><span><i></i>Paying</span><span><i></i>Needs you</span></div>';
     var card = document.createElement("aside"); card.className = "cxc-card"; card.id = "cxcCard"; card.setAttribute("aria-hidden", "true"); card.setAttribute("aria-labelledby", "cxcTitle");
-    card.innerHTML = '<div class="cxc-card-h"><span class="cxc-grab" aria-hidden="true"></span><button type="button" class="cx-ib" id="cxcBack" aria-label="Back to the city" title="Back to the city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+    card.innerHTML = '<div class="cxc-card-h"><span class="cxc-grab" aria-hidden="true"></span><button type="button" class="cxc-back" id="cxcBack" aria-label="Back to the city" title="Back to the city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<div class="cxc-card-t"><b id="cxcTitle"></b><span id="cxcSub"></span></div></div><div class="cxc-card-b" id="cxcBody"></div>';
     root.appendChild(box); root.appendChild(card);
     CITY.cv = document.getElementById("cxcCv"); CITY.g = CITY.cv.getContext("2d", { alpha: false }); CITY.bound = false;
@@ -27141,7 +27302,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     root.classList.add("cxc-on"); root.scrollTop = 0;
     try { CITY.rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { CITY.rm = false; }
     CITY.sky = cmdPrefs().sky || "live";
-    CITY.P = cityPalette(); CITY.on = true; CITY.last = 0; CITY.born = 0; CITY.by = {}; CITY.pk = []; CITY.fx = []; CITY.cars = []; CITY.boats = []; CITY.peds = []; CITY.spawn = {};
+    CITY.P = cityPalette(); CITY.on = true; CITY.last = 0; CITY.born = 0; CITY.by = {}; CITY.pk = []; CITY.fx = []; CITY.cars = []; CITY.boats = []; CITY.peds = []; CITY.air = []; CITY.spawn = {}; CITY.sel = null; CITY.meteor = null; CITY.hits = [];
     CITY.logN = (state.callLog || []).length; CITY.evAt = Date.now();
     citySize(false); cityBind(); cityModel();
     var lg = document.querySelectorAll("#cxCity .cxc-legend i"); [CITY.P.sig, CITY.P.gold, CITY.P.bad].forEach(function (c, i) { if (lg[i]) lg[i].style.setProperty("--c", cc(c)); });
@@ -27155,7 +27316,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     cityCloseCard(false);
     var root = document.getElementById("cmd"); if (root) root.classList.remove("cxc-on");
   }
-  function cityRefresh() { if (!CITY.on) return; try { CITY.P = CITY.P || cityPalette(); cityModel(); if (CITY.open) { var s = document.getElementById("cxcSub"); if (s && CITY_D[CITY.open]) s.textContent = cityDistStat(CITY.open); } } catch (e) {} }
+  function cityRefresh() { if (!CITY.on) return; try { CITY.P = CITY.P || cityPalette(); cityModel(); if (CITY.open) { var s = document.getElementById("cxcSub"), t = document.getElementById("cxcTitle"); if (s && t && CITY_D[CITY.open] && t.textContent === CITY_D[CITY.open].name) s.textContent = cityDistStat(CITY.open); } } catch (e) {} }
   // for the browser tests (only on the in-page test backend): read the city's state and work its controls
   try { if (lsGet("vpex_mockbench") === "1") window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen }; } catch (e) {}
   /** ---------- Admin controls ---------- **/
