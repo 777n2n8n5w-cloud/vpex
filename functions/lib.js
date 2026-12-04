@@ -798,6 +798,53 @@ function hiringMessage(id, a, inf) {
     link: APP_URL + "#command", tag: "vpex-hiring-" + String(id).slice(0, 40), leadId: "", office: "" };
 }
 
+// ---------- interview links (Command Center → Hiring → Message) ----------
+// The owner texts an applicant a link to the careers site (#iv=<applicationId>.<secret>) where they pick a time for their
+// intro call. It's its own link, separate from the dialer's booking links: it lives on the application (hiring/apps/items),
+// offers the owner's interview hours, and a pick sets the application to "Interview scheduled" with the time.
+// The secret sits on the application, which only the owner's login can read; the server compares hashes in constant time.
+const IV_TTL = 14 * 86400000, IV_PICKS = 3, IV_DAYS = 7, IV_NOTICE = 2 * 3600000, IV_STEP = 30 * 60000;
+function ivKey(v) { const m = /^([A-Za-z0-9]{6,40})\.([a-f0-9]{32})$/.exec(str(v, 80)); return m ? { id: m[1], secret: m[2] } : null; }
+function ivLen(iv) { const n = Number(iv && iv.len); return [15, 30, 45, 60].indexOf(n) >= 0 ? n : 30; }
+function ivLive(iv, app, now) {
+  return !!(iv && typeof iv === "object" && /^[a-f0-9]{32}$/.test(str(iv.s)) && !iv.off && typeof iv.exp === "number" && iv.exp > now && okTz(iv.tz)
+    && !(app && (app.status === "Rejected" || app.status === "Approved")));
+}
+function ivMatch(iv, secret) { return sameHash(sha256hex(str(iv && iv.s)), sha256hex(str(secret))); }
+// Times the applicant can pick: every half hour from 2 hours out to 7 days out, inside the owner's interview hours and days
+// (the owner's time zone), never within the call length of another interview or a call the owner has booked in VPEX.
+function ivSlots(iv, now, busy) {
+  const tz = okTz(iv && iv.tz), hrs = bookRange(iv && iv.hrs) || [600, 1080], len = ivLen(iv);
+  const days = Array.isArray(iv && iv.days) && iv.days.length ? iv.days : [1, 2, 3, 4, 5];
+  if (!tz) return [];
+  const out = [], end = Math.min(now + IV_DAYS * 86400000, (iv.exp || 0) + 86400000), gap = Math.max(len, 30) * 60000;
+  busy = (busy || []).filter(function (b) { return typeof b === "number" && isFinite(b); });
+  for (let t = Math.ceil((now + IV_NOTICE) / IV_STEP) * IV_STEP; t <= end && out.length < 200; t += IV_STEP) {
+    const r = zParts(t, tz);
+    if (days.indexOf(r.wd) < 0 || r.min < hrs[0] || r.min + len > hrs[1]) continue;
+    if (busy.some(function (b) { return Math.abs(b - t) < gap; })) continue;
+    out.push(t);
+  }
+  return out;
+}
+// "2026-12-05T14:30" in the owner's time zone: the form the Command Center's interview field uses.
+function ivLocal(ms, tz) { const p = zParts(ms, tz); return p.ymd + "T" + String(Math.floor(p.min / 60)).padStart(2, "0") + ":" + String(p.min % 60).padStart(2, "0"); }
+function ivView(app, iv, slots, now) {
+  const picked = typeof app.ivAt === "number" && app.ivAt > now ? app.ivAt : 0;
+  return { first: firstName(app.firstName), me: str(iv.me, 40), co: str(iv.co, 80), role: str(iv.role, 60), len: ivLen(iv), slots: slots,
+    picked: picked, left: Math.max(0, IV_PICKS - (Number(iv.n) || 0)) };
+}
+function ivApply(app, at, now) {
+  const moved = typeof app.ivAt === "number" && app.ivAt > now, iv = app.iv || {};
+  const hist = (Array.isArray(app.statusHistory) ? app.statusHistory : []).concat([{ status: moved ? "Moved their interview" : "Interview scheduled", at: now, by: "applicant" }]).slice(-50);
+  return { status: "Interview scheduled", interviewAt: ivLocal(at, iv.tz), ivAt: at, statusHistory: hist, "iv.n": (Number(iv.n) || 0) + 1, "iv.pickedAt": now, updatedAt: now };
+}
+function ivMessage(id, app, at, tz, moved) {
+  const who = str(app.firstName).trim() + (app.lastName ? " " + str(app.lastName).charAt(0) + "." : "");
+  return { kind: "hiring", title: (moved ? "Interview moved: " : "Interview booked: ") + who, body: bookWhen(at, tz) + " your time. It’s on their application in Hiring.",
+    link: APP_URL + "#command", tag: "vpex-hiring-iv-" + str(id, 40), leadId: "", office: "" };
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -808,4 +855,5 @@ module.exports = {
   sha256hex, sameHash,
   SAVE_WINDOW, SAVE_GRACE, saveDates, saveAudit, saveDecision, saveMessage,
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
-  calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged, CONSENT_METHODS, parseConsent, RETAIN };
+  calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
+  IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN };

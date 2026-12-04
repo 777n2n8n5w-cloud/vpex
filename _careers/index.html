@@ -266,6 +266,24 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   .seatpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sp div{padding:12px 10px}.sp b{font-size:15px;line-height:1.2}.sp small{font-size:12.5px;line-height:1.3;display:block;margin-top:2px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* interview link (#iv=…): pick a time for the intro call */
+.iv .sticky,.iv .nav .btn{display:none!important}
+.ivp{padding:clamp(28px,5vw,60px) 0}
+.ivc{max-width:720px;margin:0 auto;padding:clamp(22px,4vw,40px)}
+.ivc h2{font-size:clamp(26px,4vw,36px);font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.ivc>p{margin-top:10px}
+.ivday{font-size:15px;font-weight:800;margin:24px 0 10px}
+.ivts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.ivt{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ivt:hover{border-color:var(--mag)}
+.ivt.on{background:var(--mag);border-color:var(--mag);color:#fff}
+.ivt:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.ivgo{position:sticky;bottom:0;margin:22px calc(-1*clamp(22px,4vw,40px)) calc(-1*clamp(22px,4vw,40px));padding:14px clamp(22px,4vw,40px) calc(14px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 92%,transparent);border-top:1px solid var(--line);border-radius:0 0 24px 24px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ivgo .btn{width:100%;white-space:normal;text-align:center}
+.ivc .done{padding:8px 0 0}
+.ivacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+.ivlink{background:none;border:0;color:var(--mag);font-weight:700;cursor:pointer;margin-top:18px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -677,10 +695,76 @@ function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w
 function wrap(x, t, a, b, w, lh, max) { const words = String(t).split(" "); let line = "", n = 0; for (const wd of words) { const test = line ? line + " " + wd : wd; if (x.measureText(test).width > w && line) { if (n === max - 1) { let s = line; while (x.measureText(s + "…").width > w && s) s = s.slice(0, -1); x.fillText(s + "…", a, b + n * lh); return max; } x.fillText(line, a, b + n * lh); n++; line = wd; } else line = test; } if (line) { x.fillText(line, a, b + n * lh); n++; } return n; }
 function drawQR(x, text, a, b, size, col) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(), c = size / n; x.fillStyle = col; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(Math.floor(a + k * c), Math.floor(b + r * c), Math.ceil(c), Math.ceil(c)); } catch (e) {} }
 
+
+/* ---------- interview link: #iv=<application>.<secret> → the applicant picks a time for their intro call ---------- */
+// Texted from Command Center → Hiring. It's its own link (not the dialer's booking link): the times are the hiring team's
+// interview hours, shown in the applicant's own time zone, and a pick lands on their application as their interview.
+const IVK = (/^#iv=([A-Za-z0-9]{6,40}\.[a-f0-9]{32})$/.exec(location.hash) || [])[1] || "";
+const IV = { v: null, pick: 0, busy: false, changing: false };
+const ivDay = t => new Date(t).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+const ivTime = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const ivFull = t => ivDay(t) + " at " + ivTime(t);
+const ivTz = () => { try { return (new Intl.DateTimeFormat([], { timeZoneName: "long" }).formatToParts(new Date()).find(p => p.type === "timeZoneName") || {}).value || ""; } catch (e) { return ""; } };
+const ivZ = t => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+async function ivCall(at) { const r = await post(at === undefined ? { t: "iv", k: IVK } : { t: "iv", k: IVK, at }); let j = {}; try { j = await r.json(); } catch (e) {} return { s: r.status, j }; }
+function ivShell(inner) { $("#app").innerHTML = `<section class="ivp"><div class="wrap"><div class="card ivc" id="ivCard">${inner}</div></div></section>`; }
+function ivNote(h, p, again) { return `<div class="done"><h3>${esc(h)}</h3><p>${esc(p)}</p>${again ? '<div class="ivacts"><button type="button" class="btn mag" data-iv-reload>Try again</button></div>' : ""}</div>`; }
+const IV_GONE = () => ivNote("This link has expired", "Reply to the text you got and we'll send you a new one.");
+function ivWho(v) { return v.me ? v.me + (v.co ? " from " + v.co : "") : (v.co || C.company || "Our team"); }
+async function renderInterview() {
+  document.body.classList.add("iv");
+  ivShell('<p class="mute">Finding open times…</p>');
+  let r; try { r = await ivCall(); } catch (e) { ivShell(ivNote("Couldn't load the times", "Check your connection and try again.", true)); return; }
+  if (r.s === 200) { IV.v = r.j; ivDraw(); } else if (r.s === 404) ivShell(IV_GONE()); else ivShell(ivNote("Couldn't load the times", "Give it a moment and try again.", true));
+}
+function ivDraw() {
+  const v = IV.v, who = ivWho(v), len = (v.len || 30) * 60000;
+  if (v.picked && !IV.changing) {
+    const t = v.picked, title = "Intro call with " + (v.co || v.me || C.company), det = who + " will call you" + (v.role ? " about the " + v.role + " role" : "") + ".";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//careers//interview//EN", "BEGIN:VEVENT", "UID:" + IVK.split(".")[0] + "-" + t + "@careers", "DTSTAMP:" + ivZ(Date.now()),
+      "DTSTART:" + ivZ(t), "DTEND:" + ivZ(t + len), "SUMMARY:" + title.replace(/[,;]/g, " "), "DESCRIPTION:" + det.replace(/[,;]/g, " "), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const g = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + ivZ(t) + "/" + ivZ(t + len) + "&details=" + encodeURIComponent(det);
+    ivShell(`<div class="done"><div class="mark"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>You're booked</h3><p>${esc(who)} will call you <b>${esc(ivFull(t))}</b> (${esc(ivTz() || "your time")}). It takes about ${v.len || 30} minutes.</p>
+      <div class="ivacts"><a class="btn mag" download="intro-call.ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}">Add to calendar</a><a class="btn line" href="${esc(g)}" target="_blank" rel="noopener">Google Calendar</a></div>
+      ${v.left > 0 ? '<button type="button" class="ivlink" data-iv-change>Need a different time?</button>' : '<p class="mute" style="margin-top:18px">Need to move it? Reply to the text you got.</p>'}</div>`);
+    return;
+  }
+  const days = []; (v.slots || []).forEach(t => { const d = ivDay(t), last = days[days.length - 1]; if (last && last.d === d) last.ts.push(t); else days.push({ d, ts: [t] }); });
+  if (IV.pick && (v.slots || []).indexOf(IV.pick) < 0) IV.pick = 0;
+  const tz = ivTz();
+  ivShell(`<h2>Hi ${esc(v.first || "there")}, pick a time for your intro call</h2>
+    <p class="mute">${esc(who)} will call you${v.role ? " about the " + esc(v.role) + " role" : ""}. It takes about ${v.len || 30} minutes. Times are in your time zone${tz ? " (" + esc(tz) + ")" : ""}.</p>
+    ${IV.changing && v.picked ? `<p class="note">You're booked for ${esc(ivFull(v.picked))}. Pick a new time to move it.</p>` : ""}
+    ${days.length ? days.map(x => `<h3 class="ivday">${esc(x.d)}</h3><div class="ivts" role="group" aria-label="${esc(x.d)}">${x.ts.map(t => `<button type="button" class="ivt${IV.pick === t ? " on" : ""}" data-iv-t="${t}" aria-pressed="${IV.pick === t}">${esc(ivTime(t))}</button>`).join("")}</div>`).join("")
+      : '<p class="note">No open times this week. Reply to the text you got and we\'ll find one that works.</p>'}
+    ${days.length ? `<div class="ivgo"><button type="button" class="btn mag" id="ivBook"${IV.pick && !IV.busy ? "" : " disabled"}>${IV.busy ? "Booking…" : IV.pick ? "Book " + esc(ivFull(IV.pick)) : "Pick a time above"}</button>${IV.changing ? '<div style="text-align:center"><button type="button" class="ivlink" data-iv-keep>Keep my current time</button></div>' : ""}</div>` : ""}`);
+}
+async function ivBook() {
+  if (!IV.pick || IV.busy) return;
+  IV.busy = true; ivDraw();
+  let r; try { r = await ivCall(IV.pick); } catch (e) { r = { s: 0, j: {} }; }
+  IV.busy = false;
+  if (r.s === 200) { IV.v = r.j; IV.pick = 0; IV.changing = false; ivDraw(); window.scrollTo(0, 0); return; }
+  if (r.s === 404) { ivShell(IV_GONE()); return; }
+  if (r.j && r.j.view) IV.v = r.j.view;
+  if (r.s === 409) { IV.pick = 0; toast("That time was just taken. Pick another one."); }
+  else if (r.s === 429 && r.j.error === "limit") { IV.changing = false; toast("This time has been changed a few times already. Reply to the text to move it."); }
+  else toast("Couldn't book it. Check your connection and try again.");
+  ivDraw();
+}
+document.addEventListener("click", e => {
+  if (!IVK || !e.target.closest) return;
+  const t = e.target.closest("[data-iv-t]"); if (t) { IV.pick = Number(t.getAttribute("data-iv-t")); ivDraw(); const b = $("#ivBook"); if (b) b.focus({ preventScroll: true }); return; }
+  if (e.target.closest("#ivBook")) { ivBook(); return; }
+  if (e.target.closest("[data-iv-change]")) { IV.changing = true; IV.pick = 0; ivDraw(); return; }
+  if (e.target.closest("[data-iv-keep]")) { IV.changing = false; IV.pick = 0; ivDraw(); return; }
+  if (e.target.closest("[data-iv-reload]")) renderInterview();
+});
+
 /* ---------- start ---------- */
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-apply]"); if (a && Q.get("kit")) { e.preventDefault(); location.href = base() + (attr.ref ? "?ref=" + attr.ref : "") + "#apply"; } });
-if (Q.get("kit") !== null) renderKit(); else renderLanding();
-if (location.hash === "#apply" && !Q.get("kit")) setTimeout(() => $("#apply") && $("#apply").scrollIntoView(), 50);
+if (IVK) renderInterview(); else if (Q.get("kit") !== null) renderKit(); else renderLanding();
+if (!IVK && location.hash === "#apply" && !Q.get("kit")) setTimeout(() => $("#apply") && $("#apply").scrollIntoView(), 50);
 }
 </script>
 </body>

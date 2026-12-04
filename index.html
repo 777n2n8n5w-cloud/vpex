@@ -9441,6 +9441,8 @@ window.VPEX_SIG = [
     .cx-hires .cx-tr { grid-template-columns: minmax(0, 1fr) auto; }
     .cx-hires .cx-tr > span:nth-child(2), .cx-hires .cx-tr > span:nth-child(3), .cx-hires .cx-tr > span:nth-child(4) { display: none; }
     .cx-hire-m { display: inline; }
+    .cx-hires .cx-tr > span:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .cx-hires .cx-tr > span:last-child .cx-hire-tx { margin-left: 0; }
     .cx-hire-tools select { flex: 1 1 40%; }
     .cx-hire-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .cx-hire-kpis .cx-kpi { padding: 9px 10px; } .cx-hire-kpis .cx-kv { font-size: 21px; } .cx-hire-kpis .cx-kl { font-size: 11.5px; }
@@ -9466,6 +9468,24 @@ window.VPEX_SIG = [
   .hr-tl { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
   .hr-tl li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); } .hr-tl li:first-child { border-top: 0; }
   .hr-tl li span:last-child { color: var(--text-dim); white-space: nowrap; }
+  .hr-msg { border-color: color-mix(in srgb, #22a45d 45%, var(--border)); }
+  .hr-kinds { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin: 0 -2px 10px; -webkit-overflow-scrolling: touch; }
+  .hr-kinds button, .hr-days button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .hr-kinds button.on, .hr-days button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .hr-bub { display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; line-height: 1.45; color: #fff; background: #1f8af2; border: 0; border-radius: 18px 18px 6px 18px; padding: 11px 14px; cursor: text; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hr-bub u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .hr-sheet #hrMsgTx { font-size: 16px; line-height: 1.45; }
+  .hr-sendrow { margin-top: 10px; }
+  .hr-sendrow { flex-wrap: nowrap; }
+  .hr-acts.hr-sendrow > * { flex: 1 1 0; min-width: 0; min-height: 46px; padding-left: 8px; padding-right: 8px; }
+  .hr-acts.hr-sendrow > .hr-send { flex: 2 1 0; white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; justify-content: center; font-size: 16px; }
+  .hr-sendrow button { border-radius: 10px; }
+  .hr-mnote { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+  .hr-mnote b { color: var(--text); } .hr-late { color: #d08a12; font-weight: 600; }
+  .hr-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .hr-mset input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); font: inherit; font-size: 16px; }
+  .hr-days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cx-hire-tx { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; min-height: 32px; padding: 0 11px; border-radius: 999px; background: #1f8af2; color: #fff !important; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; vertical-align: middle; }
   .hr-ok { font-size: 13px; color: var(--text-dim); }
   .hr-err { color: #e0115f; font-size: 13.5px; font-weight: 600; margin: 10px 0 0; }
   .hr-del { width: 100%; margin-top: 6px; }
@@ -25705,7 +25725,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var HIRE_COL = { "New": "#e0115f", "Reviewing": "#d08a12", "Interview requested": "#3b7ded", "Interview scheduled": "#13a2b5", "Approved": "#22a45d", "Rejected": "#7b8396" };
   var HIRE_EXP = ["", "New to sales", "Under 1 year", "1–2 years", "3–5 years", "5+ years"];
   var HIRE_PLAT = ["Instagram", "TikTok", "LinkedIn", "YouTube", "Facebook", "X / Twitter", "Other"];
-  CMD.hire = { apps: null, inf: [], stats: {}, locked: false, err: "", tab: "apps", st: "all", q: "", src: "all", sort: "new", open: "", known: null };
+  CMD.hire = { apps: null, inf: [], stats: {}, locked: false, err: "", tab: "apps", st: "all", q: "", src: "all", sort: "new", open: "", known: null, cfg: null, msg: {}, sec: {} };
   function hireCol(n) { return TEAM.db.collection("hiring").doc(n).collection("items"); }
   function hireInf(code) { return CMD.hire.inf.filter(function (i) { return i.code === code; })[0] || null; }
   function hireSeen() { try { var s = JSON.parse(lsGet("vpex_hire_seen") || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } }
@@ -25738,6 +25758,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         cmdSoon();
       }, function () {}));
       CMD.unsub.push(hireCol("stats").onSnapshot(function (qs) { var o = {}; qs.docs.forEach(function (d) { o[d.id] = Number((d.data() || {}).v) || 0; }); H.stats = o; cmdSoon(); }, function () {}));
+      CMD.unsub.push(hireCol("cfg").doc("msg").onSnapshot(function (d) { H.cfg = (d && d.exists && d.data()) || {}; cmdSoon(); if (H.open) hireSheet(H.open, true); }, function () { H.cfg = H.cfg || {}; }));
     } catch (e) { fail(e); }
   }
   function hireList() {
@@ -25780,7 +25801,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
           list.slice(0, 300).map(function (a) {
             return '<div class="cx-tr' + (seen[a.id] ? '' : ' new') + '" role="row" tabindex="0" data-cx-hire="' + escapeHtml(a.id) + '"><span><b>' + escapeHtml(a.firstName + " " + a.lastName) + '</b>' + (a.resumeFile || a.resumeUrl ? ' <i class="cx-res">Resume</i>' : '') + '<small>' + escapeHtml([a.city, a.state].filter(Boolean).join(", ")) +
               '<em class="cx-hire-m"> · ' + escapeHtml(hireSrc(a)) + ' · ' + cmdAgo(a.createdAt) + '</em></small></span><span>' + cmdAgo(a.createdAt) + '</span><span>' + escapeHtml(hireSrc(a)) + (a.refCode && hireInf(a.refCode) ? '<small>' + escapeHtml(a.refCode) + '</small>' : '') +
-              '</span><span>' + escapeHtml(a.workSetting || "") + '</span><span>' + hirePill(a.status) + '</span></div>';
+              '</span><span>' + escapeHtml(a.workSetting || "") + '</span><span>' + hirePill(a.status) + hireQuickHtml(a) + '</span></div>';
           }).join("") + '</div>' + (list.length > 300 ? '<p class="cx-note">Showing the first 300. Search or filter to find the rest.</p>' : ''));
   }
   function hireInfHtml() {
@@ -25840,8 +25861,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + escapeHtml(v) + '</dd>' : ''; };
     var lnk = function (k, v) { return v && /^https:\/\//i.test(v) ? '<dt>' + k + '</dt><dd><a href="' + escapeHtml(v) + '" target="_blank" rel="noopener">' + escapeHtml(v.replace(/^https:\/\//i, "")) + '</a></dd>' : ''; };
     var tel = String(a.phone || "").replace(/[^\d+]/g, ""), inf = a.refCode ? hireInf(a.refCode) : null;
-    var hist = [{ status: "Applied", at: a.createdAt }].concat(Array.isArray(a.statusHistory) ? a.statusHistory : []).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+    var hist = [{ status: "Applied", at: a.createdAt }].concat(Array.isArray(a.statusHistory) ? a.statusHistory : [], hireMsgLog(a)).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
     var b = featOpen('<div class="hr-sheet" id="hrSheet" data-id="' + escapeHtml(id) + '"><h3>' + escapeHtml(a.firstName + " " + a.lastName) + '</h3><p class="modal-sub">Applied ' + escapeHtml(fmtWhenFull(a.createdAt)) + ' · ' + cmdAgo(a.createdAt) + '</p>' +
+      '<div class="hr-sec hr-msg" id="hrMsg">' + hireMsgHtml(a) + '</div>' +
       '<div class="hr-sec hr-src"><h4>Referral source</h4><dl>' + row("Source", hireSrc(a)) + row("Code", a.refCode) + (inf ? row("Influencer", [inf.handle ? "@" + inf.handle : "", inf.platform].filter(Boolean).join(" · ")) : "") +
         row("Campaign", a.campaign) + row("UTM source", a.utmSource) + row("UTM medium", a.utmMedium) + row("Came from", a.referrerHost) + row("Told us", a.heardFrom) + '</dl></div>' +
       '<div class="hr-sec"><h4>Status</h4><div class="hr-st">' + HIRE_ST.map(function (s) { return '<button type="button" data-hr-st="' + escapeHtml(s) + '" style="--c:' + HIRE_COL[s] + '" class="' + (a.status === s ? "on" : "") + '" aria-pressed="' + (a.status === s) + '">' + escapeHtml(s) + '</button>'; }).join("") + '</div>' +
@@ -25856,6 +25878,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<div class="hr-sec"><h4>History</h4><ul class="hr-tl">' + hist.map(function (h) { return '<li><span>' + escapeHtml(h.status) + '</span><span>' + escapeHtml(fmtWhenFull(h.at)) + '</span></li>'; }).join("") + '</ul></div>' +
       '<button type="button" class="btn-secondary hr-del" id="hrDel">Delete applicant</button></div>');
     var ref = hireCol("apps").doc(id), fail = function () { showToast("Couldn’t save · check your connection", { kind: "err" }); };
+    hireMsgBind(b, a);
     if (a.resumeFile && a.resumeFile.path) lfCloudUrl(a.resumeFile.path).then(function (u) {
       var el = document.getElementById("hrResume"); if (!el) return; el.href = u; el.removeAttribute("aria-disabled"); el.textContent = "Open resume";
     }, function (e) { var el = document.getElementById("hrResume"); if (el) el.textContent = e && e.status === 0 ? "Resume: no connection" : "Couldn’t open the resume"; });
@@ -25875,6 +25898,168 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       }, fail);
     });
     cmdSoon();
+  }
+
+  /* ----- hiring → Message: one tap texts the applicant, with their own link to pick an interview time ----- */
+  // The text opens in Messages on this phone, from your own number, filled in: one more tap sends it. Invites carry a link
+  // to the careers site (#iv=…) where they pick a time inside your interview hours; it's separate from the dialer's booking
+  // links and lands on their application as "Interview scheduled" with the time (functions/ careers, t:"iv").
+  // Your name, company and hours are saved once in hiring/cfg/items/msg (owner only, like the rest of hiring/).
+  var HIRE_MSG = [
+    ["invite", "Invite", "Hi {first}, this is {me} with {co}. Thanks for applying for the {role} role! I’d like to set up a quick call. Pick a time that works for you here: {link}"],
+    ["nudge", "Follow up", "Hi {first}, it’s {me} with {co} again, following up on your {role} application. Grab a time for a quick call whenever you’re ready: {link}"],
+    ["remind", "Reminder", "Hi {first}, it’s {me} with {co}. Looking forward to our call {when}. I’ll call you at this number. Talk soon!"],
+    ["next", "Next steps", "Hi {first}, it’s {me} with {co}. Great news: we’d like to move you forward for the {role} role. When’s a good time today or tomorrow to go over next steps?"],
+    ["pass", "Not a fit", "Hi {first}, it’s {me} with {co}. Thank you for applying for the {role} role and for your time. We’ve decided to go with other candidates for now, and we wish you the best in your search."]
+  ];
+  var HIRE_MSG_NAME = { invite: "Invite", nudge: "Follow up", remind: "Reminder", next: "Next steps", pass: "Not a fit" };
+  var HIRE_DAYS = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
+  function hireCfg() {
+    var c = CMD.hire.cfg || {}, me = String(c.me || "").trim() || firstName(String((textSettings().myName || "") || (TEAM.me && TEAM.me.name) || "").trim());
+    return { me: me.slice(0, 40), co: String(c.co || "").trim().slice(0, 80), role: String(c.role || "").trim().slice(0, 60) || "Sales Representative",
+      hrs: Array.isArray(c.hrs) && c.hrs.length === 2 && c.hrs[0] < c.hrs[1] ? c.hrs : [600, 1080], days: Array.isArray(c.days) && c.days.length ? c.days : [1, 2, 3, 4, 5],
+      len: [15, 30, 45, 60].indexOf(Number(c.len)) >= 0 ? Number(c.len) : 30, ready: !!String(c.co || "").trim() };
+  }
+  function hireLog(a) { return Array.isArray(a.msgs) ? a.msgs : []; }
+  function hireLast(a, kinds) { var l = hireLog(a).filter(function (m) { return !kinds || kinds.indexOf(m.k) >= 0; }); return l.length ? l[l.length - 1] : null; }
+  function hireIvAt(a) {
+    if (typeof a.ivAt === "number") return a.ivAt;
+    var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(String(a.interviewAt || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+  }
+  // The text that fits where they are: invite → follow up (invited a day ago, no time yet) → reminder → next steps / not a fit.
+  function hireMsgKind(a) {
+    if (a.status === "Rejected") return "pass";
+    if (a.status === "Approved") return "next";
+    if (a.status === "Interview scheduled" && hireIvAt(a) > Date.now() - 3600000) return "remind";
+    var inv = hireLast(a, ["invite", "nudge"]);
+    return inv && Date.now() - inv.at > 20 * 3600000 ? "nudge" : "invite";
+  }
+  function hireWhenTxt(ts) {
+    if (!ts) return "at the time we set";
+    var d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var day = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / DAY), tm = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return day === 0 ? "today at " + tm : day === 1 ? "tomorrow at " + tm : "on " + d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }) + " at " + tm;
+  }
+  // The applicant's link secret: the live one on their application (so an earlier text's link keeps working), else a new one.
+  function hireSecret(a) {
+    var iv = a.iv;
+    if (iv && /^[a-f0-9]{32}$/.test(String(iv.s || "")) && !iv.off && iv.exp > Date.now() + 864e5) return iv.s;
+    if (!CMD.hire.sec[a.id]) { var raw = new Uint8Array(16); crypto.getRandomValues(raw); CMD.hire.sec[a.id] = hexOf(raw); }
+    return CMD.hire.sec[a.id];
+  }
+  function hireIvLink(a) { return HIRE_SITE + "#iv=" + a.id + "." + hireSecret(a); }
+  function hireMsgText(a, k) {
+    var c = hireCfg(), t = (HIRE_MSG.filter(function (m) { return m[0] === k; })[0] || HIRE_MSG[0])[2];
+    return t.replace(/\{first\}/g, String(a.firstName || "").trim().split(/\s+/)[0] || "there").replace(/\{me\}/g, c.me || "the hiring team").replace(/\{co\}/g, c.co)
+      .replace(/\{role\}/g, c.role).replace(/\{when\}/g, hireWhenTxt(hireIvAt(a))).replace(/\{link\}/g, hireIvLink(a));
+  }
+  function hireMsgState(a) { var m = CMD.hire.msg; if (m.id !== a.id) CMD.hire.msg = m = { id: a.id, k: hireMsgKind(a), text: null, edit: false, set: false }; return m; }
+  function hireBody(a) { var m = hireMsgState(a); return m.text != null ? m.text : hireMsgText(a, m.k); }
+  function hireTel(a) { return normalizePhone(a.phone) || String(a.phone || "").replace(/[^\d+]/g, ""); }
+  function hireSms(a, body) { return smsHref({ phone: hireTel(a) }, body); }
+  function hireMail(a, k, body) {
+    var c = hireCfg(), subj = k === "pass" ? "Your application at " + c.co : k === "next" ? "Next steps: " + c.role + " at " + c.co : c.role + " at " + c.co + ": let’s set up a call";
+    return "mailto:" + encodeURIComponent(a.email || "") + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  }
+  function hireHm(m) { var h = Math.floor(m / 60), mi = m % 60; return (h % 12 || 12) + (mi ? ":" + String(mi).padStart(2, "0") : "") + (h < 12 ? " AM" : " PM"); }
+  function hireDaysTxt(d) { var s = HIRE_DAYS.filter(function (x) { return d.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }).join(","); return s === "Mon,Tue,Wed,Thu,Fri" ? "Mon–Fri" : s === "Mon,Tue,Wed,Thu,Fri,Sat" ? "Mon–Sat" : d.length === 7 ? "Every day" : s.replace(/,/g, ", "); }
+  // Their local time from the state they gave, so a 10 PM text is a choice, not an accident.
+  function hireLocal(a) {
+    var st = stateCode(a.state), z = st && ZONE_OF[st]; if (!z || !z.iana) return null;
+    try { var p = {}; new Intl.DateTimeFormat("en-US", { timeZone: z.iana, hour: "numeric", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      var h = Number(p.hour), mi = Number(p.minute); return { st: st, h: h, label: hireHm(h * 60 + mi) }; } catch (e) { return null; }
+  }
+  function hireMsgSetupHtml(a, c) {
+    var opt = function (from, to, sel) { var o = ""; for (var m = from; m <= to; m += 30) o += '<option value="' + m + '"' + (m === sel ? " selected" : "") + '>' + hireHm(m) + '</option>'; return o; };
+    return '<div class="hr-form hr-mset">' + (c.ready ? '' : '<p class="hr-ok">Once, so every text is signed right.</p>') +
+      '<div class="hr-2"><div><label for="hrMeName">Your name</label><input id="hrMeName" maxlength="40" value="' + escapeHtml(c.me) + '" placeholder="First name"></div>' +
+      '<div><label for="hrMeCo">Company</label><input id="hrMeCo" maxlength="80" value="' + escapeHtml(c.co) + '" placeholder="Company name"></div></div>' +
+      '<label for="hrMeRole">Role</label><input id="hrMeRole" maxlength="60" value="' + escapeHtml(c.role) + '">' +
+      '<label>Interview hours (applicants pick from these)</label><div class="hr-2"><select id="hrHs" aria-label="From">' + opt(360, 1260, c.hrs[0]) + '</select><select id="hrHe" aria-label="Until">' + opt(420, 1320, c.hrs[1]) + '</select></div>' +
+      '<div class="hr-days" role="group" aria-label="Interview days">' + HIRE_DAYS.map(function (d) { var on = c.days.indexOf(d[0]) >= 0; return '<button type="button" data-hr-day="' + d[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + d[1] + '</button>'; }).join("") + '</div>' +
+      '<label for="hrLen">Call length</label><select id="hrLen">' + [15, 30, 45, 60].map(function (n) { return '<option value="' + n + '"' + (n === c.len ? " selected" : "") + '>' + n + ' minutes</option>'; }).join("") + '</select>' +
+      '<div class="hr-row"><button type="button" class="btn-primary" id="hrMeSave">Save</button>' + (c.ready ? '<button type="button" class="btn-secondary" id="hrMeX">Cancel</button>' : '') + '<span class="hr-err" id="hrMeErr" hidden></span></div></div>';
+  }
+  function hireMsgHtml(a) {
+    var c = hireCfg(), m = hireMsgState(a), first = escapeHtml(String(a.firstName || "").trim().split(/\s+/)[0] || "them");
+    var h = '<h4>Message ' + first + '</h4>';
+    if (!c.ready || m.set) return h + hireMsgSetupHtml(a, c);
+    var body = hireBody(a), tel = hireTel(a), link = /#iv=/.test(body), ivAt = hireIvAt(a);
+    h += '<div class="hr-kinds" role="group" aria-label="Message">' + HIRE_MSG.map(function (x) { return '<button type="button" data-hr-msg="' + x[0] + '" class="' + (m.k === x[0] ? "on" : "") + '" aria-pressed="' + (m.k === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+    h += m.edit ? '<textarea id="hrMsgTx" rows="5" maxlength="600" aria-label="Your text">' + escapeHtml(body) + '</textarea>'
+      : '<button type="button" class="hr-bub" id="hrBub" aria-label="Edit this text">' + escapeHtml(body).replace(/(https:\/\/\S+)/, '<u>$1</u>') + '</button>';
+    var send = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
+    h += '<div class="hr-acts hr-sendrow">' + (tel ? '<a class="btn-primary hr-send" id="hrSend" data-hr-send="sms" target="' + telTarget() + '" rel="noopener" href="' + escapeHtml(hireSms(a, body)) + '">' + send + 'Text ' + first + '</a>' : '') +
+      (a.email ? '<a class="btn-secondary" data-hr-send="email" target="' + telTarget() + '" rel="noopener" href="' + escapeHtml(hireMail(a, m.k, body)) + '">Email</a>' : '') +
+      '<button type="button" class="btn-secondary" data-hr-send="copy">Copy</button></div>';
+    var notes = [], last = hireLast(a), loc = hireLocal(a);
+    if (ivAt && a.ivAt && ivAt > Date.now()) notes.push('<b>' + first + ' picked ' + escapeHtml(fmtWhenFull(ivAt)) + '</b> from your link.');
+    if (last) notes.push((last.ch === "email" ? "Emailed" : last.ch === "copy" ? "Copied" : "Texted") + ' ' + escapeHtml((HIRE_MSG_NAME[last.k] || "message").toLowerCase()) + ' ' + cmdAgo(last.at) + '.');
+    if (loc && (loc.h < 8 || loc.h >= 21)) notes.push('<span class="hr-late">It’s ' + escapeHtml(loc.label) + ' for ' + first + ' (' + escapeHtml(loc.st) + ').</span>');
+    if (link) notes.push('The link lets ' + first + ' pick a ' + c.len + '-minute call: ' + escapeHtml(hireDaysTxt(c.days)) + ', ' + hireHm(c.hrs[0]) + '–' + hireHm(c.hrs[1]) + '.');
+    h += '<p class="hr-mnote">' + notes.join(" ") + ' <button type="button" class="cx-link" id="hrMset">Message settings</button></p>';
+    return h;
+  }
+  function hireMsgLog(a) { return hireLog(a).map(function (x) { return { status: (x.ch === "email" ? "Emailed: " : x.ch === "copy" ? "Copied: " : "Texted: ") + (HIRE_MSG_NAME[x.k] || "Message"), at: x.at }; }); }
+  // Sent (or handed to Messages/Mail): log it, open the link it carries, and move a new applicant to "Interview requested".
+  function hireMsgSent(a, k, ch, body) {
+    var c = hireCfg(), now = Date.now(), up = { msgs: hireLog(a).concat([{ k: k, ch: ch, at: now }]).slice(-30), updatedAt: now }, moved = false;
+    if (/#iv=/.test(body)) {
+      var s = hireSecret(a), old = a.iv && a.iv.s === s ? a.iv : null;
+      up.iv = { s: s, at: now, exp: now + 14 * DAY, tz: myTzName(), hrs: c.hrs, days: c.days, len: c.len, me: c.me, co: c.co, role: c.role, n: old ? Number(old.n) || 0 : 0 };
+    }
+    if ((k === "invite" || k === "nudge") && (a.status === "New" || a.status === "Reviewing")) {
+      moved = true; up.status = "Interview requested"; up.statusHistory = (Array.isArray(a.statusHistory) ? a.statusHistory : []).concat([{ status: "Interview requested", at: now }]).slice(-50);
+    }
+    hireMarkSeen(a.id);
+    return hireCol("apps").doc(a.id).update(up).then(function () {
+      showToast(ch === "copy" ? "Copied. Paste it to " + a.firstName + "." : (ch === "email" ? "Email ready for " : "Text ready for ") + a.firstName + (moved ? " · marked Interview requested" : ""), { kind: "ok" });
+    }, function () { showToast("Couldn’t save · check your connection", { kind: "err" }); });
+  }
+  function hireMsgBind(b, a) {
+    var box = b.querySelector("#hrMsg"); if (!box) return;
+    var m = hireMsgState(a), redraw = function () { box.innerHTML = hireMsgHtml(a); };
+    box.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target : null; if (!t) return;
+      var k = t.closest("[data-hr-msg]"); if (k) { m.k = k.getAttribute("data-hr-msg"); m.text = null; m.edit = false; redraw(); return; }
+      if (t.closest("#hrBub")) { m.text = hireBody(a); m.edit = true; redraw(); var x = box.querySelector("#hrMsgTx"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } return; }
+      if (t.closest("#hrMset")) { m.set = true; redraw(); return; }
+      if (t.closest("#hrMeX")) { m.set = false; redraw(); return; }
+      var d = t.closest("[data-hr-day]"); if (d) { var on = !d.classList.contains("on"); if (!on && box.querySelectorAll("[data-hr-day].on").length < 2) return; d.classList.toggle("on", on); d.setAttribute("aria-pressed", String(on)); return; }
+      if (t.closest("#hrMeSave")) {
+        var v = function (id) { return String((box.querySelector(id) || {}).value || "").trim(); }, err = box.querySelector("#hrMeErr");
+        var rec = { me: v("#hrMeName").slice(0, 40), co: v("#hrMeCo").slice(0, 80), role: v("#hrMeRole").slice(0, 60) || "Sales Representative", hrs: [Number(v("#hrHs")), Number(v("#hrHe"))],
+          days: [].map.call(box.querySelectorAll("[data-hr-day].on"), function (x) { return Number(x.getAttribute("data-hr-day")); }), len: Number(v("#hrLen")) || 30, tz: myTzName(), updatedAt: Date.now() };
+        var bad = !rec.me ? "Add your name." : !rec.co ? "Add your company." : rec.hrs[1] - rec.hrs[0] < rec.len ? "Your hours need room for one call." : "";
+        if (bad) { err.textContent = bad; err.hidden = false; return; }
+        hireCol("cfg").doc("msg").set(rec, { merge: true }).then(function () { CMD.hire.cfg = Object.assign({}, CMD.hire.cfg || {}, rec); m.set = false; m.text = null; redraw(); showToast("Saved", { kind: "ok" }); },
+          function () { err.textContent = "Couldn’t save. Check your connection."; err.hidden = false; });
+        return;
+      }
+      var sd = t.closest("[data-hr-send]"); if (!sd) return;
+      var ch = sd.getAttribute("data-hr-send"), body = hireBody(a);
+      if (ch === "copy") { clipCopy(body, function () { hireMsgSent(a, m.k, "copy", body); }); return; }
+      hireMsgSent(a, m.k, ch, body);      // the link itself opens Messages or Mail
+    });
+    box.addEventListener("input", function (e) {
+      if (e.target.id !== "hrMsgTx") return;
+      m.text = e.target.value;
+      var s = box.querySelector("#hrSend"); if (s) s.setAttribute("href", hireSms(a, m.text));
+      var em = box.querySelector('[data-hr-send="email"]'); if (em) em.setAttribute("href", hireMail(a, m.k, m.text));
+    });
+  }
+  // On a phone, each applicant in the list gets a one-tap text: the message that fits where they are, ready in Messages.
+  function hireQuickOk() { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } }
+  function hireQuickHtml(a) {
+    if (!hireQuickOk() || !hireTel(a) || !hireCfg().ready) return "";
+    var k = hireMsgKind(a), first = String(a.firstName || "").trim().split(/\s+/)[0];
+    return '<a class="cx-hire-tx" data-hr-quick="' + escapeHtml(a.id) + '" target="' + telTarget() + '" rel="noopener" href="' + escapeHtml(hireSms(a, hireMsgText(a, k))) + '" aria-label="Text ' + escapeHtml(first) + ': ' + escapeHtml(HIRE_MSG_NAME[k]) + '">' +
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>' + escapeHtml(HIRE_MSG_NAME[k]) + '</a>';
+  }
+  function hireQuick(e, id) {
+    var a = (CMD.hire.apps || []).filter(function (x) { return x.id === id; })[0];
+    if (!a) { e.preventDefault(); return; }
+    var k = hireMsgKind(a); hireMsgSent(a, k, "sms", hireMsgText(a, k));
   }
   function fmtWhenFull(t) { try { return new Date(Number(t) || 0).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
   function hireCsv() {
@@ -25959,6 +26144,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var ht = t.closest("[data-cx-hire-tab]"); if (ht) { CMD.hire.tab = ht.getAttribute("data-cx-hire-tab"); cmdRenderAll(); return; }
     var hs = t.closest("[data-cx-hire-st]"); if (hs) { var v = hs.getAttribute("data-cx-hire-st"); CMD.hire.st = CMD.hire.st === v && v !== "all" ? "all" : v; cmdRenderAll(); return; }
     if (t.closest("[data-cx-hire-clear]")) { CMD.hire.st = "all"; CMD.hire.src = "all"; CMD.hire.q = ""; cmdRenderAll(); return; }
+    var hq = t.closest("[data-hr-quick]"); if (hq) { hireQuick(e, hq.getAttribute("data-hr-quick")); return; }
     var hr = t.closest("[data-cx-hire]"); if (hr) { hireSheet(hr.getAttribute("data-cx-hire")); return; }
     if (t.closest("[data-cx-refresh]")) { cmdLoadAll(true); return; }
     var rr = t.closest("[data-cx-range]"); if (rr) { CMD.fRange = rr.getAttribute("data-cx-range"); cmdRenderAll(); return; }

@@ -633,6 +633,47 @@ exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxIns
       }
       res.status(204).end(); return;
     }
+    // Interview links: {t:"iv", k} → the times the applicant can pick; {t:"iv", k, at} → books one. A wrong, expired or
+    // closed link answers 404 either way, so a link says nothing about whether an application exists.
+    if (body.t === "iv") {
+      const n = (careersPer.get("i" + ip) || 0) + 1; careersPer.set("i" + ip, n);
+      if (n > 80) { res.status(429).json({ error: "busy" }); return; }
+      const k = L.ivKey(body.k), gone = function () { res.status(404).json({ error: "gone" }); };
+      if (!k) return gone();
+      const ref = db.doc("hiring/apps/items/" + k.id), snap = await ref.get();
+      if (!snap.exists) return gone();
+      const app = snap.data(), iv = app.iv;
+      if (!L.ivLive(iv, app, now) || !L.ivMatch(iv, k.secret)) return gone();
+      const uid = await owner();
+      const taken = await db.collection("hiring/apps/items").where("ivAt", ">", now - 3600000).limit(300).get();
+      let busy = taken.docs.filter(function (d) { return d.id !== k.id; }).map(function (d) { return Number(d.get("ivAt")); });
+      try { if (uid) { const led = await db.doc("leadChunks/_book").get(); busy = busy.concat(L.bookLedgerBusy((led.exists && led.get("b")) || {}, uid, now, null)); } } catch (e) {}
+      const slots = L.ivSlots(iv, now, busy);
+      if (body.at === undefined) { res.status(200).json(L.ivView(app, iv, slots, now)); return; }
+      if ((Number(iv.n) || 0) >= L.IV_PICKS) { res.status(429).json({ error: "limit", view: L.ivView(app, iv, slots, now) }); return; }
+      const at = Number(body.at);
+      if (slots.indexOf(at) < 0) { res.status(409).json({ error: "taken", view: L.ivView(app, iv, slots, now) }); return; }
+      let moved = false;
+      const out = await db.runTransaction(async function (tx) {
+        const s = await tx.get(ref), same = await tx.get(db.collection("hiring/apps/items").where("ivAt", "==", at).limit(5));
+        if (!s.exists) return "gone";
+        const cur = s.data();
+        if (!L.ivLive(cur.iv, cur, now) || cur.iv.s !== iv.s) return "gone";
+        if ((Number(cur.iv.n) || 0) >= L.IV_PICKS) return "limit";
+        if (same.docs.some(function (d) { return d.id !== k.id; })) return "taken";      // another applicant took it a moment ago
+        moved = typeof cur.ivAt === "number" && cur.ivAt > now;
+        tx.update(ref, L.ivApply(cur, at, now));
+        return "ok";
+      });
+      if (out === "gone") return gone();
+      if (out === "limit") { res.status(429).json({ error: "limit", view: L.ivView(app, iv, slots, now) }); return; }
+      if (out === "taken") { res.status(409).json({ error: "taken", view: L.ivView(app, iv, slots.filter(function (t) { return t !== at; }), now) }); return; }
+      res.status(200).json(Object.assign(L.ivView(Object.assign({}, app, { ivAt: at }), Object.assign({}, iv, { n: (Number(iv.n) || 0) + 1 }), slots, now), { ok: true }));
+      try {
+        if (uid && app.email !== L.CHECK_EMAIL) { const r = await sendTo(uid, [L.ivMessage(k.id, app, at, iv.tz, moved)], 86400); logger.info("interview booked", { moved: moved, sent: r.sent }); }
+      } catch (e) { logger.warn("interview alert failed", { err: String(e).slice(0, 200) }); }
+      return;
+    }
     if (body.t !== "apply") { res.status(400).json({ error: "bad" }); return; }
     const n = (careersPer.get("a" + ip) || 0) + 1; careersPer.set("a" + ip, n);
     if (n > 6) { res.status(429).json({ error: "busy" }); return; }
