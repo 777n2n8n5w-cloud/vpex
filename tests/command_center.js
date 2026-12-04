@@ -73,7 +73,7 @@ const GH = { workflow_runs: [
     await page.route(/gstatic\.com\/firebasejs|fonts\.googleapis/, r => r.abort());
     await page.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(GH) }));
     await page.goto(BASE + '#mockbench'); await page.waitForTimeout(500);
-    await page.evaluate(([db, sess]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
+    await page.evaluate(([db, sess]) => { localStorage.clear(); localStorage.setItem('vpex_cmd_prefs', '{"view":"panels"}'); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
       localStorage.setItem('__mockauth', JSON.stringify({ 'vincent@dovetail-f863c.firebaseapp.com': { uid: 'vOwn', pw: 'testpass1' }, 'boss@acme.vpex.app': { uid: 'acme0', pw: 'testpass1' } }));
       if (sess.office) localStorage.setItem('vpex_office', sess.office);
       sessionStorage.setItem('__mocksess', JSON.stringify({ uid: sess.uid, email: sess.email })); }, [db, sess]);
@@ -308,7 +308,7 @@ const GH = { workflow_runs: [
     await p2.route(/gstatic\.com\/firebasejs|fonts\.googleapis/, r => r.abort());
     await p2.route(/api\.github\.com/, r => r.fulfill({ status: 503, body: '' }));
     await p2.goto(BASE + '#mockbench'); await p2.waitForTimeout(500);
-    await p2.evaluate(([db]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
+    await p2.evaluate(([db]) => { localStorage.clear(); localStorage.setItem('vpex_cmd_prefs', '{"view":"panels"}'); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
       localStorage.setItem('__mockauth', JSON.stringify({ 'vincent@dovetail-f863c.firebaseapp.com': { uid: 'vOwn', pw: 'testpass1' } }));
       sessionStorage.setItem('__mocksess', JSON.stringify({ uid: 'vOwn', email: 'vincent@dovetail-f863c.firebaseapp.com' })); }, [seed()]);
     await p2.goto(BASE + '?go=1#command'); await p2.waitForTimeout(4200);
