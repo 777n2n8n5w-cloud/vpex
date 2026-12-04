@@ -29,6 +29,8 @@ jobs:
         run: python3 vx/build.py --check
       - name: Every script in the app and the site pages parses
         run: node tools/check_scripts.js
+      - name: The interview link's page matches the careers page (tools/careers_interview.py)
+        run: python3 tools/careers_interview.py --check
 
   browser:
     name: Browser tests ${{ matrix.shard }}/6

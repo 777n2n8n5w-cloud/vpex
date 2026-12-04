@@ -82,12 +82,15 @@ const iv = { s: 'x', exp: NOW + L.IV_TTL, tz: 'America/New_York', hrs: [600, 108
     const res = await ctx.request.get(ROOT + '_careers/interview/index.html'); const html = await res.text();
     const meta = (p) => (html.match(new RegExp('<meta property="' + p + '" content="([^"]+)"')) || [])[1];
     check('the texted link has its own card: title, words and picture', meta('og:title') === 'Pick a time for your intro call' && meta('og:image') === 'https://dovetail-f863c.web.app/interview-card.jpg' && /summary_large_image/.test(html), [meta('og:title'), meta('og:image')]);
-    check('…and its own icon', /rel="apple-touch-icon" href="\.\.\/interview-icon-180\.png"/.test(html));
+    check('…and its own icon', /rel="apple-touch-icon" href="interview-icon-180\.png"/.test(html) && /<base href="\.\.\/">/.test(html));
+    check('it is the scheduling page itself, no redirect (Messages runs a page\'s scripts when it builds the card)', !/location\.replace/.test(html) && /function renderInterview/.test(html) && !/Now hiring/.test(html.split('</head>')[0]));
     for (const f of ['interview-card.jpg', 'interview-icon-64.png', 'interview-icon-180.png', 'interview-icon-512.png']) {
       const r = await ctx.request.get(ROOT + '_careers/' + f); check(f + ' is there', r.status() === 200 && (await r.body()).length > 2000, r.status());
     }
     await page.goto(ROOT + '_careers/interview/index.html#iv=' + KEY); await page.waitForTimeout(1200);
-    check('opening it goes straight to the times, key kept', page.url().endsWith('/_careers/#iv=' + KEY) || page.url().endsWith('/_careers/index.html#iv=' + KEY), page.url());
+    check('opening it stays on the link and shows the times there', page.url().endsWith('/_careers/interview/index.html#iv=' + KEY), page.url());
+    check('the page keeps the interview card while it\'s open', await page.evaluate(() => document.querySelector('meta[property="og:title"]').content) === 'Pick a time for your intro call');
+    check('its fonts load from the site root', await page.evaluate(() => document.fonts.check('900 20px "RH Display"')));
     check('…and shows them', /Hi Ava, pick a time for your intro call/.test(await page.evaluate(() => document.body.innerText)) && !!(await page.$('[data-iv-t]')));
     check('no page errors (texted link)', !errs.length, errs.slice(0, 3));
     await ctx.close();
