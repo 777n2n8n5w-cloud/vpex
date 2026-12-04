@@ -41,7 +41,7 @@ function seed() {
     await page.route(/gstatic\.com\/firebasejs|fonts\.googleapis/, r => r.abort());
     await page.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"workflow_runs":[]}' }));
     await page.goto(BASE + '#mockbench'); await page.waitForTimeout(500);
-    await page.evaluate(([db, sess]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
+    await page.evaluate(([db, sess]) => { localStorage.clear(); localStorage.setItem('vpex_cmd_prefs', '{"view":"panels"}'); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
       localStorage.setItem('__mockauth', JSON.stringify({ 'vincent@dovetail-f863c.firebaseapp.com': { uid: 'vOwn', pw: 'testpass1' }, 'lee@dovetail-f863c.firebaseapp.com': { uid: 'tadm', pw: 'testpass1' } }));
       sessionStorage.setItem('__mocksess', JSON.stringify({ uid: sess.uid, email: sess.email })); }, [db, sess]);
     await page.goto(BASE + '?go=1'); await page.waitForTimeout(3200);
