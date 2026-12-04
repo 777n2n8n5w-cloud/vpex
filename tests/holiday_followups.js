@@ -83,6 +83,8 @@ const sheet = p => ev(p, () => {
     await boot.goto(BASE + '#mockbench'); await boot.waitForTimeout(500);
     await boot.evaluate(() => {
       const db = demoSeed();
+      // this sheet test is about calling hours: clear Sam's demo appointments so "Sam already has ..." never stands in front of the hours check
+      Object.keys(db).filter(k => /^leadChunks\/c/.test(k)).forEach(k => Object.values(db[k].leads).forEach(l => { l.tasks = (l.tasks || []).filter(t => !/^dh/.test(t.id)); }));
       localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
       localStorage.setItem('__mockauth', JSON.stringify({ 'demo@dovetail-f863c.firebaseapp.com': { uid: 'dAdm', pw: 'test' }, 'sam@dovetail-f863c.firebaseapp.com': { uid: 'dR2', pw: 'test' }, 'mia@dovetail-f863c.firebaseapp.com': { uid: 'dR3', pw: 'test' } }));
     });

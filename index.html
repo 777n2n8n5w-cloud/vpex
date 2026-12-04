@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-03-31">
+<meta name="vpex-build" content="2027-04-01">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -8147,6 +8147,14 @@ window.VPEX_SIG = [
     .rt-flags { grid-column: 1 / -1; padding-bottom: 6px; }
     .rt-detail { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-left: 21px; padding-bottom: 8px; }
   }
+  .ho-groups { margin: 0 0 14px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .ho-g-head { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
+  .ho-g-row { display: flex; align-items: center; gap: 10px; }
+  .ho-g-who { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 10px; margin: 0 0 0 -10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+  .ho-g-who b { font-size: 16px; } .ho-g-who span { font-size: 13px; color: var(--text-dim); }
+  .ho-g-row.on .ho-g-who { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .ho-g-call { flex: none; width: auto; min-height: 48px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; font-size: 15px; white-space: nowrap; }
+  .ho-g-call svg { width: 18px; height: 18px; }
   .handoff-info b { color: var(--text); } .handoff-info span { font-style: italic; }
   .handoff-info .ho-st { font-size: 12px; font-weight: 600; color: var(--text-faint); } .handoff-info .ho-st.ok { color: var(--interested); }
   /* Send to a closer: shows on the dial card and the profile once every qualifying answer is in */
@@ -12139,7 +12147,9 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     var stages = ["Qualified", "Pitched", "Qualified", "Pitched", "Objection", "Pitched", "Committed", "Committed"], due = [-2, 0, 1, 3];
     var fuAt = function (id, k) { return offClosed(inHours(now + due[k % 4] * 86400000 + (k % 3) * 3600000, leads[id].st), leads[id].st); };
     // the demo's open follow-ups belong to the reps, so the visitor's own list ("Mine") starts empty
-    var fuPool = worked.filter(function (id) { return (leads[id].outcome === "interested" || leads[id].outcome === "callback") && leads[id].owner.uid !== me.uid; }), fuIds = fuPool.slice(0, 22);
+    // The week's handoffs to the closer (picked here so their leads carry the closer's appointment, not a rep's follow-up)
+    var hoIds = worked.filter(function (id) { var L = leads[id]; return L.outcome === "interested" && L.owner && L.owner.uid !== "dR2" && Date.parse(L.calledAt) > now - 6 * 86400000; }).slice(0, 8);
+    var fuPool = worked.filter(function (id) { return (leads[id].outcome === "interested" || leads[id].outcome === "callback") && leads[id].owner.uid !== me.uid && hoIds.indexOf(id) < 0; }), fuIds = fuPool.slice(0, 22);
     // An overdue follow-up was set on an earlier call, so it goes to a lead whose last call came at least an hour before it was due
     // (not one called this morning): swap in such a lead from an upcoming slot, or else another interested lead, or one whose last try didn't connect.
     var fuFits = function (id, k) { return Date.parse(leads[id].calledAt) < fuAt(id, k) - 3600000; };
@@ -12170,10 +12180,14 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     // A week of handoffs (appointments) and note activity, so the scoreboard's remote vs in-office numbers are real.
     var closer = { uid: "dR2", name: "Sam Ortiz" };
     db["leadChunks/_team"].roster = [{ uid: "dAdm", name: "You", role: "admin", closer: false, active: true }].concat(reps.map(function (r) { return { uid: r.uid, name: r.name, role: "rep", closer: r.uid === "dR2", active: true }; }));
-    worked.filter(function (id) { var L = leads[id]; return L.outcome === "interested" && L.owner && L.owner.uid !== "dR2" && Date.parse(L.calledAt) > now - 6 * 86400000; }).slice(0, 8).forEach(function (id, k) {
-      var L = leads[id], at = Date.parse(L.calledAt) + 120000;
-      L.handoff = { from: L.owner, to: closer, at: at, apptAt: offClosed(inHours(at + (1 + k % 3) * 86400000, L.st), L.st), note: "Wants the details walked through", seen: true };
-      L.owner = closer;
+    // Handed-off leads are the closer's now: each gets Sam's appointment (as a real handoff makes), so Tasks can show
+    // "From your setters" (Jordan's leads, Mia's leads). One more than a day past is done.
+    hoIds.forEach(function (id, k) {
+      var L = leads[id], at = Date.parse(L.calledAt) + 120000, ap = offClosed(inHours(at + (1 + k % 3) * 86400000, L.st), L.st), open = ap > now - 86400000;
+      L.handoff = { from: L.owner, to: closer, at: at, apptAt: ap, note: "Wants the details walked through", seen: true };
+      L.tasks = [{ id: "dh" + k, leadId: id, leadName: L.name, type: "Call", priority: "High", due: new Date(ap).toISOString().slice(0, 10), dueAt: ap, createdAt: at,
+        note: "Appointment \u2014 handoff from " + L.owner.name + ": Wants the details walked through", done: !open, doneAt: open ? null : ap + 1800000, auto: false, assignee: closer }];
+      L.owner = closer; if (L.stage === "New Lead") L.stage = "Qualified";   // a handoff moves a new lead to Qualified, as sendHandoff does
     });
     var acts = {};
     Object.keys(days).forEach(function (k) {
@@ -12193,11 +12207,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "7:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "8:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "7:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "8:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
@@ -13199,6 +13213,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (due) p.push('<button class="need-pill go" id="startFollowupsBtn" type="button">\u25b6 Start ' + due + ' follow-up' + (due === 1 ? '' : 's') + '</button>');
     if (TEAM.on && TEAM.me) {
       var mine = state.leads.filter(function (l) { return l.handoff && l.handoff.to && l.handoff.to.uid === TEAM.me.uid && !l.handoff.seen && now - l.handoff.at < 14 * 86400000; });
+      if (closers().some(function (c) { return c.uid === TEAM.me.uid; })) hoGroups(myTask).slice(0, 2).forEach(function (g) {
+        p.push('<button class="need-pill go" type="button" data-ho-run="' + escapeHtml(g.uid) + '">\u25b6 Call ' + escapeHtml(hoPossessive(g.name)) + ' ' + g.n + '</button>'); });
       if (mine.length) p.push('<button class="need-pill" type="button" data-open-lead="' + mine[0].id + '">\u21aa New handoff: ' + escapeHtml(firstName(mine[0].name)) + (mine.length > 1 ? ' +' + (mine.length - 1) : '') + '</button>');
       var li = state.lastInterested, l = li && now - li.at < 15 * 60000 ? findLeadById(li.id) : null;
       if (l && !l.handoff && closers().some(function (m) { return m.uid !== TEAM.me.uid; })) p.push('<button class="need-pill" type="button" data-handoff="' + l.id + '">\u21aa Send ' + escapeHtml(firstName(l.name)) + ' to a closer?</button>');
@@ -13219,6 +13235,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return p.length ? '<div class="needs">' + p.join("") + '</div>' : "";
   }
   document.addEventListener("click", function (e) {
+    var hr = e.target.closest && e.target.closest("[data-ho-run]");
+    if (hr) { startHoRun(hr.getAttribute("data-ho-run")); return; }
     var b = e.target.closest && e.target.closest("[data-need]"); if (!b) return;
     if (b.getAttribute("data-need") === "pay") { payNow(); return; }
     if (b.getAttribute("data-need") === "contact") { openContactEdit(false); return; }
@@ -14279,10 +14297,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (wasFocus) {
       state.focusLeadId = null;
       state.focusTaskId = null;
+      // a setter's run calls each lead once: a booked appointment that stays (no answer yet) doesn't come straight back
+      if (state.followupRun && /^ho:/.test(state.runKind || "")) state.runSkip = (state.runSkip || []).concat(state.tasks.filter(function (t) { return t.leadId === lead.id; }).map(function (t) { return t.id; }));
       var nextDue = state.followupRun ? runQueue()[0] : null;
       if (nextDue) { state.focusLeadId = nextDue.leadId; state.focusTaskId = nextDue.id; }
       else {
-        if (state.followupRun) followMsg = (followMsg ? followMsg + " \u00b7 " : "") + (state.runKind === "overdue" ? "all overdue follow-ups done" : "all follow-ups done");
+        if (state.followupRun) followMsg = (followMsg ? followMsg + " \u00b7 " : "") + (state.runKind === "overdue" ? "all overdue follow-ups done" : /^ho:/.test(state.runKind || "") ? "all of " + hoPossessive(state.runName) + " leads done" : "all follow-ups done");
         state.followupRun = false; state.runKind = ""; state.runSkip = [];
         state.activeView = state.focusReturn || "dial";
       }
@@ -14508,6 +14528,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var clk = leadZone(lead).iana ? leadClock(lead) : null;
     if (clk && !clk.ok) return "Not now: " + clk.why + "." + (DEMO ? " On a real floor, reps skip it until calls are allowed. In this demo, tap Call to see the check." : " Skip it; it comes back when calls are allowed.");
     if (ft && ft.pinned) return "They picked this time. " + (ft.note && !/^They picked this time/.test(ft.note) ? "Open with: " + ft.note : "Open with what they told you last call.");
+    if (ft && state.followupRun && /^ho:/.test(state.runKind || "") && lead.handoff) {
+      var hh = lead.handoff, early = taskDueTs(ft) > Date.now() + 15 * 60000;
+      return "From " + (firstName(hh.from && hh.from.name) || "your setter") + (hh.note ? ": \u201c" + hh.note + "\u201d" : "") + ". " +
+        (early ? "Booked for " + fmtAppt(taskDueTs(ft)) + ": ask if now works, or confirm the time." : "Open with what they told " + (firstName(hh.from && hh.from.name) || "your setter") + ", then ask for the decision.");
+    }
     if (ft && state.followupRun && state.runKind === "overdue") {
       var who = assigneeOf(ft), late = Math.floor((Date.now() - taskDueTs(ft)) / 3600000);
       return (who && !(TEAM.me && who.uid === TEAM.me.uid) ? firstName(who.name) + "\u2019s lead, " : "") + lateText(late) + ". Own the delay in one line, then book the next step.";
@@ -15557,6 +15582,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function runQueue() {
     var skip = state.runSkip || [];
+    if (/^ho:/.test(state.runKind || "")) return hoQueue(state.runKind.slice(3));
     return (state.runKind === "overdue" ? overdueQueue() : dueTasks()).filter(function (t) { return skip.indexOf(t.id) === -1; });
   }
   function startFollowupRun(kind) {
@@ -16870,7 +16896,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   // Times the lead picked come first (a missed one is flagged), then due follow-ups you can call right now, then due
   // ones whose calling hours haven't opened (with when they open), then later today and the next days. Kinds filter
   // the list (booked, interested, callbacks, retries). Long sections show 25 at a time so 700 follow-ups stay fast.
-  var TK = { kind: "all", more: {} };
+  var TK = { kind: "all", more: {}, from: "" };
   function taskKind(t, lead) {
     if (t.pinned) return "booked";
     if (lead && saidYes(lead)) return "int";
@@ -16965,7 +16991,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       kinds[k]++;
     });
     if (TK.kind !== "all" && !kinds[TK.kind]) TK.kind = "all";
-    var shown = open.filter(function (t) { return TK.kind === "all" || info[t.id].kind === TK.kind; });
+    var hoG = hoGroups(), hoMine = hoG.length && TEAM.me && closers().some(function (c) { return c.uid === TEAM.me.uid; }) && !(isAdmin() && TEAM.taskScope === "all");
+    if (TK.from && !hoG.some(function (g) { return g.uid === TK.from; })) TK.from = "";
+    open.forEach(function (t) { var f = hoTaskFrom(t, m); info[t.id].from = f ? f.uid : ""; });
+    var shown = open.filter(function (t) { return (TK.kind === "all" || info[t.id].kind === TK.kind) && (!TK.from || info[t.id].from === TK.from); });
     var dueAll = open.filter(function (t) { return info[t.id].due; });
     var callNow = dueAll.filter(function (t) { return info[t.id].ok && t.leadId; }).length;
     var backlog = tasksBacklog(open.filter(function (t) { return myTask(t); }), now);
@@ -16994,6 +17023,14 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         escapeHtml(x0.l.name + ' (' + x0.c.st + '): ' + x0.c.their + ', ' + x0.c.why.replace(/ today$/, '')) + (n0 > 1 ? ' and ' + (n0 - 1) + ' more' : '') +
         '. Move ' + (n0 === 1 ? 'it' : 'each') + ' to the first allowed time.</span></div><button type="button" class="btn-secondary" id="tkOffHours">Move ' + (n0 === 1 ? 'it' : 'them') + '</button></div>';
     }
+    // Handoffs by setter: one row per setter, tap the name to see only theirs, tap Call to work through them.
+    var hoBlock = hoG.length ? '<div class="ho-groups" role="group" aria-labelledby="hoGHead"><div class="ho-g-head" id="hoGHead">' + (hoMine ? 'From your setters' : 'Handoffs by setter') + '</div>' +
+      hoG.map(function (g) {
+        var on = TK.from === g.uid, bits = [g.n + ' lead' + (g.n === 1 ? '' : 's')];
+        if (g.due) bits.push(g.due + ' due now'); if (g.fresh) bits.push(g.fresh + ' new');
+        return '<div class="ho-g-row' + (on ? ' on' : '') + '"><button type="button" class="ho-g-who" data-ho-from="' + escapeHtml(g.uid) + '" aria-pressed="' + on + '"><b>' + escapeHtml(hoPossessive(g.name)) + ' leads</b><span>' + escapeHtml(bits.join(' \u00b7 ')) + (on ? ' \u00b7 only these shown, tap for all' : '') + '</span></button>' +
+          '<button type="button" class="btn-primary ho-g-call" data-ho-run="' + escapeHtml(g.uid) + '">' + callIconSvg() + '<span>Call ' + escapeHtml(firstName(g.name) || g.name) + '\u2019s ' + g.n + '</span></button></div>';
+      }).join("") + '</div>' : '';
     var chips = '<div class="filter-row tk-kinds" role="group" aria-label="Show">' + TK_KINDS.filter(function (k) { return k[0] === "all" || kinds[k[0]]; }).map(function (k) {
       return '<button type="button" class="filter-chip' + (TK.kind === k[0] ? ' active' : '') + '" data-tk-kind="' + k[0] + '" aria-pressed="' + (TK.kind === k[0]) + '">' + k[1] + ' <span class="chip-n">' + kinds[k[0]] + '</span></button>';
     }).join("") + '</div>';
@@ -17015,7 +17052,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (later.length) sec.push({ id: "later", title: "Later", sub: "", cls: "noanswer", items: later, up: true });
     sec.push({ id: "nodate", title: "No date", sub: "", cls: "noanswer", items: shown.filter(function (t) { return !t.due && !t.dueAt; }) });
     var doneList = state.tasks.filter(function (t) { return t.done && taskScope(t); }).sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); });
-    var html = header + (TEAM.on && canSeeTeam() ? '<div class="filter-row tscope"><button class="filter-chip' + (TEAM.taskScope === "mine" ? " active" : "") + '" data-tscope="mine">Mine</button><button class="filter-chip' + (TEAM.taskScope === "all" ? " active" : "") + '" data-tscope="all">Everyone’s</button></div>' : '') + banner + bl + oh + chips;
+    var html = header + (TEAM.on && canSeeTeam() ? '<div class="filter-row tscope"><button class="filter-chip' + (TEAM.taskScope === "mine" ? " active" : "") + '" data-tscope="mine">Mine</button><button class="filter-chip' + (TEAM.taskScope === "all" ? " active" : "") + '" data-tscope="all">Everyone’s</button></div>' : '') + banner + hoBlock + bl + oh + chips;
     var upHead = false, any = false;
     sec.forEach(function (s) {
       if (!s.items.length) return;
@@ -17038,6 +17075,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     });
     main.querySelectorAll("[data-tk-kind]").forEach(function (b) {
       b.addEventListener("click", function () { TK.kind = b.getAttribute("data-tk-kind"); TK.more = {}; render(); });
+    });
+    main.querySelectorAll("[data-ho-from]").forEach(function (b) {
+      b.addEventListener("click", function () { var u = b.getAttribute("data-ho-from"); TK.from = TK.from === u ? "" : u; TK.more = {}; render(); });
     });
     main.querySelectorAll("[data-tk-more]").forEach(function (b) {
       b.addEventListener("click", function () { TK.more[b.getAttribute("data-tk-more")] = 1; render(); });
@@ -17279,6 +17319,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         (t.pinned ? '<span class="qi-status interested">' + (missed ? 'Missed their time' : t.appt ? 'Appointment' : 'Booked') + '</span>' : '') +
         (t.priority === "High" && !t.pinned && !t.auto ? '<span class="qi-status notinterested">High</span>' : '') +
         (k === "int" && !t.pinned ? '<span class="qi-status interested">Interested</span>' : '') + progChipHtml(lead) +
+        (!t.done && hoTaskFrom(t) ? '<span class="qi-status callback tk-from">From ' + escapeHtml(firstName(hoTaskFrom(t).name) || "setter") + '</span>' : '') +
         (TEAM.on && isAdmin() && !myTask(t) && assigneeOf(t) ? '<span class="qi-status voicemail">' + escapeHtml(firstName(assigneeOf(t).name)) + '</span>' : '') + '</div>' +
         '<div class="task-what">' + escapeHtml(taskWhat(t)) + '</div>' +
         (t.note ? '<div class="task-note">' + escapeHtml(t.note) + '</div>' : '') +
@@ -17615,7 +17656,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="eyebrow-row">' +
           (focus
             ? '<div class="eyebrow-left"><button class="prev-pill" id="focusBackBtn">\u2039 Back</button>' +
-                '<span class="queue-tag">' + (state.followupRun ? (state.runKind === "overdue" ? 'Overdue \u00b7 ' + runQueue().length + ' left' : 'Follow-ups \u00b7 ' + runQueue().length + ' due') : 'Follow-up call') + '</span></div>' +
+                '<span class="queue-tag">' + (state.followupRun ? (state.runKind === "overdue" ? 'Overdue \u00b7 ' + runQueue().length + ' left' : /^ho:/.test(state.runKind || "") ? escapeHtml(hoPossessive(state.runName)) + ' leads \u00b7 ' + runQueue().length + ' left' : 'Follow-ups \u00b7 ' + runQueue().length + ' due') : 'Follow-up call') + '</span></div>' +
               '<div class="eyebrow-right">' + (state.followupRun && runQueue().length > 1 ? '<button class="skip-btn" id="runSkipBtn">Skip</button>' : '') + '<button class="skip-btn" data-open-lead="' + lead.id + '">Profile</button></div>'
             : '<div class="eyebrow-left">' + prevButtonHtml(true) + '<span class="queue-tag">' + (isRun() ? (state.queueFilter === "hot" ? '\u2605 Hot \u00b7 ' : 'Interested \u00b7 ') + pendingCount + ' left' : pendingCount + ' left') + '</span></div>' +
               '<div class="eyebrow-right">' +
@@ -24286,6 +24327,47 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!h || !TEAM.me || !h.to || h.to.uid !== TEAM.me.uid || h.seen) return;
     h.seen = true; h.seenAt = Date.now(); saveState(); if (TEAM.on) teamScheduleFlush(0);
     if (HO.showing === lead.id) hideHandoffAlert();
+  }
+
+  /* ----- handoffs by setter: the closer sees where each lead came from, and calls one setter's leads in one tap ----- */
+  // A closer's open task on a lead handed to them belongs to the setter who sent it (follow-ups they add later too).
+  function hoTaskFrom(t, m) {
+    if (!t || t.done || !t.leadId) return null;
+    var l = (m || leadMap())[t.leadId], h = l && l.handoff, a = assigneeOf(t);
+    if (!h || !h.from || !h.to || !h.from.uid || !a || a.uid !== h.to.uid || h.from.uid === h.to.uid || isDnc(l)) return null;
+    return h.from;
+  }
+  // Groups of handed-off leads by setter (what this person can see: their own, or everyone's for an admin looking at everyone's).
+  function hoGroups(scope) {
+    var m = leadMap(), g = {}, now = Date.now(), seen = {};
+    state.tasks.forEach(function (t) {
+      if (!(scope || taskScope)(t)) return;
+      var f = hoTaskFrom(t, m); if (!f) return;
+      var x = g[f.uid] || (g[f.uid] = { uid: f.uid, name: f.name || "A setter", n: 0, due: 0, fresh: 0 });
+      if (seen[t.leadId]) return; seen[t.leadId] = 1;
+      x.n++; if (taskDueTs(t) <= now) x.due++; if (!m[t.leadId].handoff.seen) x.fresh++;
+    });
+    return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return (b.due - a.due) || (b.n - a.n) || String(a.name).localeCompare(String(b.name)); });
+  }
+  // One setter's leads, in calling order: "call now" handoffs, then due ones (callable first), then upcoming by time. One per lead.
+  function hoQueue(fromUid) {
+    var m = leadMap(), now = Date.now(), skip = state.runSkip || [], seen = {};
+    return state.tasks.filter(function (t) { var f = taskScope(t) && hoTaskFrom(t, m); return f && f.uid === fromUid && skip.indexOf(t.id) === -1; })
+      .map(function (t) { var l = m[t.leadId], due = taskDueTs(t); return { t: t, now: !!(l.handoff.now && !l.handoff.seen), due: due <= now, ok: !leadZone(l).iana || leadClock(l).ok, at: due }; })
+      .sort(function (a, b) { return (b.now - a.now) || (b.due - a.due) || (a.due && b.ok - a.ok) || (a.at - b.at); })
+      .filter(function (x) { if (seen[x.t.leadId]) return false; seen[x.t.leadId] = 1; return true; })
+      .map(function (x) { return x.t; });
+  }
+  function hoPossessive(name) { var f = firstName(name) || name || "Setter"; return f + (/s$/i.test(f) ? "\u2019" : "\u2019s"); }
+  function startHoRun(fromUid, from) {
+    if (state.awaitingOutcome) { var c = currentLead(); if (c && needOutcome()) return; }
+    var g = hoGroups().filter(function (x) { return x.uid === fromUid; })[0];
+    state.runSkip = [];
+    var list = hoQueue(fromUid);
+    if (!list.length || !g) { showToast("No open handoffs from them right now"); return; }
+    state.followupRun = true; state.runKind = "ho:" + fromUid; state.runName = g.name;
+    focusTask(list[0], from || (state.activeView === "tasks" ? "tasks" : "dial"));
+    showToast(hoPossessive(g.name) + " leads \u00b7 " + list.length + " to call" + (list.length > 1 ? ", due first" : ""), { kind: "ok" });
   }
 
   /* ----- the closer's alert: a handoff that lands while the app is open shows up at once, on any screen ----- */

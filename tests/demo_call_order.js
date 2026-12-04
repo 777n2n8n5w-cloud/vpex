@@ -52,7 +52,7 @@ const DEMOS = ['insurance', 'realestate', 'mca', 'auto', 'solar'];
     check(tag + ': each call carries its lead\'s name', !r.v.name.length, r.v.name.slice(0, 3));
     check(tag + ': each lead\'s last outcome is its last call', !r.v.last.length, r.v.last.slice(0, 4));
     check(tag + ': follow-ups and handoffs still there', r.fu >= 10 && r.ho >= 5, { fu: r.fu, ho: r.ho });
-    check(tag + ': demo data version 7', /^7:/.test(r.ver || ''), r.ver);
+    check(tag + ': demo data version 8', /^8:/.test(r.ver || ''), r.ver);
     // History tab: a lead's rows read Call 1, 2, 3 ... going back in time (newest first)
     if (at === CLOCKS[0] || at === CLOCKS[1]) {
       await p.evaluate(() => document.querySelector('#viewTabs [data-view="history"]').click()); await p.waitForTimeout(600);
@@ -77,7 +77,7 @@ const DEMOS = ['insurance', 'realestate', 'mca', 'auto', 'solar'];
     await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).forEach(k => { if (/^callDays\/\d{4}-\d\d-\d\d$/.test(k)) Object.values(fs[k].calls).forEach(c => { c.attempt = 9; }); }); localStorage.setItem('__mockfs', JSON.stringify(fs)); localStorage.setItem('dovetail_demo_v', '6:insurance'); });
     await p.reload(); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); let nine = 0, all = 0; Object.keys(fs).forEach(k => { if (/^callDays\/\d{4}-\d\d-\d\d$/.test(k)) Object.values(fs[k].calls).forEach(c => { all++; if (c.attempt === 9) nine++; }); }); return { nine, all, v: localStorage.getItem('dovetail_demo_v') }; });
-    check('cached older demo is replaced', r.v === '7:insurance' && r.all > 900 && r.nine < r.all / 4, r);
+    check('cached older demo is replaced', r.v === '8:insurance' && r.all > 900 && r.nine < r.all / 4, r);
     await ctx.close();
   }
   await br.close();

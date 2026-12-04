@@ -111,7 +111,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await rep.waitForTimeout(9000);
   await rep.evaluate(() => document.getElementById('searchBtn').click()); await rep.waitForTimeout(300);
   await rep.fill('#gsQ', 'walsh'); await rep.waitForTimeout(400);
-  await rep.evaluate(() => document.querySelector('.srch-call').click()); await rep.waitForTimeout(500);
+  // a lead with nothing booked (a closer's booked appointment rightly asks "call before your booked time?" first)
+  await rep.evaluate(() => { const all = [...document.querySelectorAll('.srch-call')]; const free = all.find(b => !(window.__fuTasks ? window.__fuTasks(b.getAttribute('data-call-lead')) : []).some(t => !t.done)); (free || all[0]).click(); }); await rep.waitForTimeout(500);
   check('rep: a call from Search counts the moment it\'s placed', await repCount() === r3 + 1, { r3, now: await repCount() });
   await rep.evaluate(() => document.querySelector('.out-btn[data-outcome="noanswer"]').click()); await rep.waitForTimeout(400);
   check('rep: and once, after the outcome', await repCount() === r3 + 1, await repCount());
