@@ -714,8 +714,8 @@ exports.careers = onRequest({ invoker: "public", cors: L.CAREERS_ORIGINS, maxIns
 // The Market Analyst, AI Sector Scout, Finance Desk and Daily Brief read what this writes: agents/intel/items/latest (and a
 // copy per New York day in agents/intel/days/{date}), owner-only by the database rules. Free public sources, every fact
 // with its link; a source that doesn't answer is named in errs and the rest still go out.
-async function intelGet(url, kind) {
-  const r = await fetch(url, { headers: { "User-Agent": L.INTEL_UA, "Accept": kind === "json" ? "application/json" : "application/xml,text/xml,*/*" }, signal: AbortSignal.timeout(9000) });
+async function intelGet(url, kind, ms) {
+  const r = await fetch(url, { headers: { "User-Agent": L.INTEL_UA, "Accept": kind === "json" ? "application/json" : "application/xml,text/xml,*/*" }, signal: AbortSignal.timeout(ms || 9000) });
   if (!r.ok) throw new Error("HTTP " + r.status);
   const t = await r.text();
   if (t.length > 3000000) throw new Error("too big");
@@ -725,11 +725,23 @@ async function intelRun(why) {
   const now = Date.now(), errs = [];
   const take = function (name, p) { return p.catch(function (e) { errs.push(name); logger.warn("intel source failed", { src: name, err: String(e && e.message || e).slice(0, 120) }); return null; }); };
   const quotes = function (list) { return Promise.all(list.map(function (q) { return take(q[1], intelGet(L.yahooUrl(q[0]), "json").then(function (j) { return L.parseYahoo(j, q[0], q[1]); })); })); };
-  const [markets, yields, effrJ, s1, f1, ...news] = await Promise.all([
+  // Google News answers 503 to a burst of searches from one server: ask one at a time, a moment apart, and once more on a refusal
+  const pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  const newsAll = async function () {
+    const out = [];
+    for (const k of Object.keys(L.INTEL_NEWS)) {
+      const url = L.newsUrl(L.INTEL_NEWS[k]);
+      out.push(await take("News: " + k, intelGet(url, "xml", 6000).catch(async function () { await pause(1500); return intelGet(url, "xml", 6000); })));
+      await pause(400);
+    }
+    return out;
+  };
+  const [markets, yields, effrJ, s1, f1, news] = await Promise.all([
     quotes(L.INTEL_INDEXES), quotes(L.INTEL_YIELDS),
     take("NY Fed", intelGet(L.EFFR_URL, "json")),
-    take("SEC S-1", intelGet(L.secUrl("S-1"), "xml")), take("SEC F-1", intelGet(L.secUrl("F-1"), "xml"))
-  ].concat(Object.keys(L.INTEL_NEWS).map(function (k) { return take("News: " + k, intelGet(L.newsUrl(L.INTEL_NEWS[k]), "xml")); })));
+    take("SEC S-1", intelGet(L.secUrl("S-1"), "xml")), take("SEC F-1", intelGet(L.secUrl("F-1"), "xml")),
+    newsAll()
+  ]);
   const filingsAll = L.parseSec(s1 || "").concat(L.parseSec(f1 || ""));
   const d = { at: now, date: L.nyDate(now), why: why || "schedule",
     markets: markets.filter(Boolean), yields: yields.filter(Boolean), effr: effrJ ? L.parseEffr(effrJ) : null,

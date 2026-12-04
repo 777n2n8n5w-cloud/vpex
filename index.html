@@ -27437,12 +27437,24 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function agWatch() {
     if (!TEAM.db || !cmdCan()) return;
     var all = function (qs) { return qs.docs.map(function (d) { var x = d.data() || {}; x.id = d.id; return x; }); };
+    // A refused or dropped read (Command opened a moment before the database rule went live, a network blip) tries again
+    // on its own, sooner at first, instead of leaving an agent blank until Command is reopened.
+    var listen = function (ref, ok, bad) {
+      var stop = null, tries = 0, t = 0, on = true;
+      var go = function () {
+        if (!on) return;
+        try { stop = ref().onSnapshot(function (x) { tries = 0; ok(x); }, function (e) { try { if (stop) stop(); } catch (y) {} stop = null; if (bad) bad(e); if (on && tries < 40) t = setTimeout(go, Math.min(60000, 3000 * ++tries)); }); }
+        catch (e) { if (on && tries < 40) t = setTimeout(go, Math.min(60000, 3000 * ++tries)); }
+      };
+      go();
+      CMD.unsub.push(function () { on = false; clearTimeout(t); try { if (stop) stop(); } catch (e) {} });
+    };
     try {
-      CMD.unsub.push(agCol("queue").onSnapshot(function (qs) { AG.q = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); AG.qOk = true; agChanged(); },
-        function (e) { AG.qOk = false; AG.locked = !!(e && e.code === "permission-denied"); agChanged(); }));
-      CMD.unsub.push(agCol("log").onSnapshot(function (qs) { AG.log = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); agChanged(); }, function () {}));
-      CMD.unsub.push(agCol("intel").doc("latest").onSnapshot(function (d) { AG.intel = d && d.exists ? d.data() : null; AG.intelOk = true; agChanged(); }, function () { AG.intelOk = true; agChanged(); }));
-      CMD.unsub.push(agCol("state").doc("sec").onSnapshot(function (d) { AG.st.sec = d && d.exists ? d.data() : null; AG.stOk = true; agChanged(); }, function () {}));
+      listen(function () { return agCol("queue"); }, function (qs) { AG.q = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); AG.qOk = true; AG.locked = false; agChanged(); },
+        function (e) { AG.qOk = false; AG.locked = !!(e && e.code === "permission-denied"); agChanged(); });
+      listen(function () { return agCol("log"); }, function (qs) { AG.log = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); agChanged(); });
+      listen(function () { return agCol("intel").doc("latest"); }, function (d) { AG.intel = d && d.exists ? d.data() : null; AG.intelOk = true; agChanged(); }, function () { AG.intelOk = true; agChanged(); });
+      listen(function () { return agCol("state").doc("sec"); }, function (d) { AG.st.sec = d && d.exists ? d.data() : null; AG.stOk = true; agChanged(); });
       var t = setInterval(function () { if (document.visibilityState === "visible") { AG.cache = null; agAuto(); } }, 60000);
       CMD.unsub.push(function () { clearInterval(t); });
     } catch (e) {}
@@ -27608,7 +27620,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var u = TEAM.auth && TEAM.auth.currentUser; if (!u) { showToast("Sign in again to refresh", { kind: "warn" }); return; }
     AG.refreshing = true; showToast("Getting fresh market data…", { kind: "info" });
     u.getIdToken().then(function (tk) { return fetch(INTEL_URL, { method: "POST", headers: { "Authorization": "Bearer " + tk } }); }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
-      .then(function (r) { AG.refreshing = false; showToast(r.s === 200 ? (r.j.cached ? "Already fresh (under 2 minutes old)" : "Fresh: " + (r.j.points || 0) + " talking points") : "Couldn't refresh right now", { kind: r.s === 200 ? "ok" : "warn" }); },
+      .then(function (r) {
+        AG.refreshing = false;
+        showToast(r.s === 200 ? (r.j.cached ? "Already fresh (under 2 minutes old)" : "Fresh: " + (r.j.points || 0) + " talking points") : r.s === 403 ? "Only the owner's login can refresh the brief" : "Couldn't refresh right now", { kind: r.s === 200 ? "ok" : "warn" });
+        if (r.s === 200) agCol("intel").doc("latest").get().then(function (d) { if (d && d.exists) { AG.intel = d.data(); AG.intelOk = true; agChanged(); } }, function () {});   // show it now, even if the live read is still reconnecting
+      },
         function () { AG.refreshing = false; showToast("Couldn't reach the server. Check your connection.", { kind: "err" }); });
   }
 

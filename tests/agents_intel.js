@@ -68,9 +68,13 @@ check('the morning push carries the first point', /^Your morning brief: 5 talkin
   const logger = { info() {}, warn() {}, error: (...a) => console.log('server error log', ...a) };
   const orig = Module._load;
   Module._load = function (req) { if (req === 'firebase-admin') return admin; if (req === 'firebase-functions/logger') return logger; if (/^firebase-functions/.test(req)) return stub; return orig.apply(this, arguments); };
-  let down = new Set(), calls = [];
+  let down = new Set(), calls = [], flaky = false, refused = new Set(), inNews = 0, maxNews = 0;
   global.fetch = async (url) => {
     calls.push(url);
+    if (url.includes('news.google.com')) {
+      inNews++; maxNews = Math.max(maxNews, inNews); await new Promise(r => setTimeout(r, 20)); inNews--;
+      if (flaky && !refused.has(url)) { refused.add(url); return { ok: false, status: 503, text: async () => '' }; }
+    }
     const ok = (body) => ({ ok: true, status: 200, text: async () => body });
     if (url.includes('yahoo.com')) { const sym = decodeURIComponent(url.split('/chart/')[1].split('?')[0]); if (down.has('yahoo')) return { ok: false, status: 429, text: async () => '' };
       const j = JSON.parse(fs.readFileSync(F + 'yahoo_gspc.json')); j.chart.result[0].meta.symbol = sym; if (/TNX|FVX|IRX/.test(sym)) { j.chart.result[0].meta.regularMarketPrice = 4.12; j.chart.result[0].indicators.quote[0].close = [4.0, 4.05, 4.06, 4.12]; } return ok(JSON.stringify(j)); }
@@ -96,7 +100,12 @@ check('the morning push carries the first point', /^Your morning brief: 5 talkin
   const l2 = store['agents/intel/items/latest'];
   check('a source that fails is named, the rest still go out', l2.errs.includes('SEC S-1') && l2.errs.includes('S&P 500') && l2.markets.length === 0 && l2.news.ai.length === 8 && l2.brief.length >= 2, l2.errs);
   check('the afternoon run doesn\'t push', pushes.length === 0);
-  down = new Set();
+  down = new Set(); flaky = true; maxNews = 0;
+  await X.intelClose();
+  const l3 = store['agents/intel/items/latest'];
+  check('news searches go one at a time (Google refuses a burst)', maxNews === 1, maxNews);
+  check('a refused news search is asked once more, and gets through', refused.size === 6 && l3.errs.length === 0 && l3.news.ai.length === 8 && l3.news.private.length === 8, l3.errs);
+  flaky = false;
   const call = (headers) => new Promise(res => { const r = { _s: 200, set() { return r; }, status(s) { r._s = s; return r; }, json(j) { res({ s: r._s, j }); return r; } }; X.intelNow({ method: 'POST', get: h => headers[h.toLowerCase()] || '' }, r); });
   check('refresh: signed out is refused', (await call({})).s === 401);
   check('refresh: a rep\'s login is refused', (await call({ authorization: 'Bearer ' + REP_TOKEN })).s === 403);

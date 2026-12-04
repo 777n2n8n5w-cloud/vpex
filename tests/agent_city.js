@@ -138,6 +138,9 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     check('brief: the numbers match the sources (S&P 500 7,405.98, fed funds 3.89%)' + tag, /7,405\.98/.test(brief[0].t) && /3\.89%/.test(brief[1].t), brief.map(b => b.t));
     await ev(() => document.querySelector('#cxcBody .ag-acts.top [data-ag-run]:last-child').click()); await page.waitForTimeout(400);
     check('Refresh now asks the server with your sign-in' + tag, /^Bearer /.test(refresh || ''), refresh);
+    await ev(() => { window.__ag.AG.intel = null; window.__ag.AG.cache = null; }); await page.waitForTimeout(100);
+    await ev(() => { window.__ag.open('brief'); [...document.querySelectorAll('#cxcBody [data-ag-run]')].filter(b => b.textContent === 'Refresh now')[0].click(); }); await page.waitForTimeout(600);
+    check('after a refresh the brief shows right away, even if the live read is still reconnecting' + tag, await ev(() => !!(window.__ag.AG.intel && window.__ag.AG.intel.brief && window.__ag.AG.intel.brief.length)));
     for (const id of ['mkt', 'ai', 'fin']) {
       await ev(i => window.__ag.open(i), id); await page.waitForTimeout(250);
       const r = await ev(() => ({ f: [...document.querySelectorAll('#cxcBody .ag-f')].map(f => !!f.querySelector('.ag-src a[href^="https://"]')), stats: document.querySelectorAll('#cxcBody .ag-stats a[href^="https://"]').length }));
