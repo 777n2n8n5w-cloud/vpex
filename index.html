@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-06">
+<meta name="vpex-build" content="2027-04-07">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -8200,6 +8200,7 @@ window.VPEX_SIG = [
   .ho-a-note { margin-top: 8px; font-size: 13.5px; font-style: italic; color: var(--text-dim); }
   .ho-a-act { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 12px; }
   .ho-a-act button { min-height: 44px; }
+  .ho-a-act .ho-a-run { grid-column: 1 / -1; }
   @media (prefers-reduced-motion: reduce) { .ho-alert, .ho-alert.show { transition: opacity 0.15s, visibility 0s; } }
   .lp-star.dnc-on { color: var(--notinterested); border-color: var(--notinterested); }
 
@@ -15685,6 +15686,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (state.lastFollow && state.lastFollow.leadId !== leadId) state.lastFollow = null;
     var lead = findLeadById(leadId);
     if (!lead) return;
+    markHandoffSeen(lead);   // the closer is calling it: the setter sees it was opened
     closeLeadProfile(true);
     state.recallLeadId = null;
     state.focusLeadId = leadId;
@@ -15705,6 +15707,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     state.focusLeadId = t.leadId;
     state.focusTaskId = t.id;
     state.focusReturn = from || "tasks";
+    markHandoffSeen(findLeadById(t.leadId));
     state.awaitingOutcome = false;
     state.paused = false;
     state.activeView = "dial";
@@ -17871,6 +17874,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
 
     document.getElementById("callBtn").addEventListener("click", function (e) {
       if (!state.awaitingOutcome && !callGate(lead, e, false)) return;
+      markHandoffSeen(lead);   // a closer calling a handed-off lead has opened it (the setter sees "Opened by")
       state.awaitingOutcome = true; state.liveAt = Date.now(); state.dialNum = null;
       saveState();
       setTimeout(render, 50);
@@ -17889,6 +17893,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         var alt = leadAlts(lead)[+a.getAttribute("data-alt-call")]; if (!alt) return;
         if (altDnc(alt.n)) { e.preventDefault(); showToast("That number is on your team\u2019s Do Not Call list"); return; }
         if (!state.awaitingOutcome && !callGate(lead, e, false, alt.n)) return;
+        markHandoffSeen(lead);
         state.awaitingOutcome = true; state.liveAt = Date.now(); state.dialNum = normalizePhone(alt.n);
         saveState();
         setTimeout(render, 50);
@@ -24513,6 +24518,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var list = hoQueue(fromUid);
     if (!list.length || !g) { showToast("No open handoffs from them right now"); return; }
     state.followupRun = true; state.runKind = "ho:" + fromUid; state.runName = g.name;
+    hoMarkGroup(fromUid);   // the closer is on these now: no alert pops up mid-run for one of them
     focusTask(list[0], from || (state.activeView === "tasks" ? "tasks" : "dial"));
     showToast(hoPossessive(g.name) + " leads \u00b7 " + list.length + " to call" + (list.length > 1 ? ", due first" : ""), { kind: "ok" });
   }
@@ -24536,6 +24542,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       }
     });
     if (HO.showing) { var sl = findLeadById(HO.showing); if (!sl || !sl.handoff || sl.handoff.seen || !sl.handoff.to || sl.handoff.to.uid !== me) hideHandoffAlert(); }
+    if (HO.showing) hoAlertSync(fresh.length + 1);
     if (!HO.showing && fresh.length) { fresh.sort(function (a, b) { return b.handoff.at - a.handoff.at; }); showHandoffAlert(fresh[0], fresh.length); }
   }
   function hoChime() {
@@ -24551,6 +24558,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([160, 90, 160]); } catch (e) {}
   }
+  // Every new handoff from this setter counts as alerted (not opened: that's when the closer calls or opens it).
+  function hoMarkGroup(fromUid) {
+    if (!TEAM.me) return;
+    state.leads.forEach(function (l) { var h = l.handoff; if (h && h.to && h.to.uid === TEAM.me.uid && h.from && h.from.uid === fromUid && !h.seen && typeof h.at === "number") hoMark(l.id + "_" + h.at); });
+  }
   function showHandoffAlert(lead, n) {
     var h = lead.handoff; hoMark(lead.id + "_" + h.at);
     var box = document.getElementById("hoAlert");
@@ -24558,7 +24570,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var q = lead.qf || {}, F = qFields().filter(function (f) { return q[f.k]; }), fn = escapeHtml(firstName(lead.name) || lead.name);
     box.setAttribute("aria-label", "New handoff from " + firstName(h.from && h.from.name) + ": " + lead.name);
     box.innerHTML =
-      '<div class="ho-a-top"><span class="ho-a-k">New handoff from ' + escapeHtml(firstName(h.from && h.from.name) || "your team") + (n > 1 ? ' · ' + n + ' waiting' : '') + '</span>' +
+      '<div class="ho-a-top"><span class="ho-a-k"></span>' +
         '<button type="button" class="ho-a-x" id="hoAlertLater" aria-label="Later">&times;</button></div>' +
       '<div class="ho-a-name">' + escapeHtml(lead.name) + '</div>' +
       '<div class="ho-a-when' + (h.now ? ' now' : '') + '">' + (h.now ? 'Call now. They’re expecting you.' : 'Appointment ' + escapeHtml(fmtAppt(h.apptAt))) + '</div>' +
@@ -24567,7 +24579,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<div class="ho-a-act"><button type="button" class="btn-secondary" id="hoAlertOpen">Open file</button>' +
         '<button type="button" class="btn-primary" id="hoAlertGo">' + (h.now ? 'Call ' + fn + ' now' : 'Got it') + '</button></div>';
     box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
-    HO.showing = lead.id;
+    HO.showing = lead.id; HO.from = h.from || null;
+    hoAlertSync(n);
     hoChime();
     if (document.hidden) { if (!HO.title) HO.title = document.title; document.title = "● New handoff: " + lead.name; }
     document.getElementById("hoAlertLater").addEventListener("click", function () { hideHandoffAlert(); setTimeout(handoffWatch, 400); });
@@ -24581,6 +24594,20 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (t) focusTask(t, state.activeView === "tasks" ? "tasks" : "dial"); else openLeadProfile(lead.id);
     });
     try { document.getElementById("hoAlertGo").focus({ preventScroll: true }); } catch (e) {}
+  }
+  // The alert's header ("· 3 waiting") and, when the setter has 2+ open handoffs for this closer, "▶ Call Mia's N": one tap
+  // starts the run through all of them. Kept current while the alert is up (a second handoff can land a moment later).
+  function hoAlertSync(n) {
+    var box = document.getElementById("hoAlert"), f = HO.from; if (!box || !HO.showing) return;
+    var k = box.querySelector(".ho-a-k"); if (k) k.textContent = "New handoff from " + (firstName(f && f.name) || "your team") + (n > 1 ? " \u00b7 " + n + " waiting" : "");
+    var g = f && f.uid ? hoGroups(myTask).filter(function (x) { return x.uid === f.uid; })[0] : null, b = document.getElementById("hoAlertRun");
+    if (!g || g.n < 2) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.className = "btn-secondary ho-a-run"; b.id = "hoAlertRun";
+      b.addEventListener("click", function () { var u = f.uid; hideHandoffAlert(); startHoRun(u, state.activeView === "tasks" ? "tasks" : "dial"); setTimeout(handoffWatch, 400); });
+      box.querySelector(".ho-a-act").appendChild(b);
+    }
+    b.textContent = "\u25b6 Call " + hoPossessive(g.name) + " " + g.n;
   }
   function hideHandoffAlert() {
     var box = document.getElementById("hoAlert"); if (box) box.classList.remove("show");
