@@ -865,3 +865,100 @@ exports.agentLogAlert = onDocumentCreated({ document: "agents/log/items/{id}", r
   if (++agentPushN > 6) return;
   try { const uid = await owner(); if (uid) await sendTo(uid, [L.agentMessage(x, event.params.id)], 6 * 3600); } catch (e) { logger.warn("agent alert failed", { err: String(e).slice(0, 200) }); }
 });
+
+// ---------- VPEX prospect emails go out on their own, from the owner's Gmail ----------
+// prospectMailer: weekdays at :05 and :35 from 9 to 4:35 New York time. When the plan's "Email prospects on their own"
+// is on, a mailing address is set and Gmail is connected, it sends whichever VPEX emails are due (opener, follow-up at
+// 3 days, last note 5 days after), spread over the day: 20 a day the first week, 10 more each week, at most 50.
+// Each prospect is marked contacted before its email leaves (so a slow run can't email anyone twice) and put back if
+// Gmail refuses it. A reply (found by the inbox watch) moves the prospect to Replied, which stops its emails.
+// mailKey: the owner's own login saves (or removes) the Gmail address and app password. They live in serverKeys/gmail,
+// which no login can read; only the address and "connected" show in agents/state/items/mailer.
+function mailTransport(key) {
+  const make = global.__vpexMailer || function (o) { return require("nodemailer").createTransport(o); };   // tests swap in a fake
+  return make({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: key.user, pass: key.pass }, connectionTimeout: 20000, socketTimeout: 30000 });
+}
+function nyClock(ms) {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms));
+  const g = function (t) { return Number((p.filter(function (x) { return x.type === t; })[0] || {}).value) || 0; };
+  return { h: g("hour"), m: g("minute") };
+}
+async function mailRun() {
+  const now = Date.now(), FV = admin.firestore.FieldValue;
+  const [planD, keyD, stD] = await Promise.all(["agents/cfg/items/plan", "serverKeys/gmail", "agents/state/items/mailer"].map(function (p) { return db.doc(p).get().catch(function () { return null; }); }));
+  const cfg = L.mailCfg(planD && planD.exists ? planD.data() : {});
+  const key = keyD && keyD.exists ? keyD.data() : null, st = stD && stD.exists ? stD.data() : {};
+  if (!cfg.ready || !key || !key.user || !key.pass || st.bad) return { sent: 0, off: true };
+  const day = L.nyDate(now), before = st.day === day ? Number(st.sent) || 0 : 0, cap = L.mailCap(cfg.since, now), c = nyClock(now);
+  const take = L.mailTake(cap - before, c.h, c.m);
+  const stRef = db.doc("agents/state/items/mailer");
+  if (take <= 0) { await stRef.set({ day: day, sent: before, cap: cap, at: now }, { merge: true }); return { sent: 0, full: true }; }
+  const prosQ = await db.collection("agents/prospects/items").get();
+  const picks = L.mailPick(prosQ.docs.map(function (d) { return Object.assign({}, d.data() || {}, { id: d.id }); }), now, take);
+  const tr = picks.length ? mailTransport(key) : null, names = [];
+  let sent = 0, fails = 0, authBad = false;
+  for (let i = 0; i < picks.length; i++) {
+    const x = picks[i], ref = db.doc("agents/prospects/items/" + x.p.id);
+    let claim = null;
+    await db.runTransaction(async function (t) {   // still due? then mark it before the email leaves
+      const d = await t.get(ref); if (!d.exists) return;
+      const p = Object.assign({}, d.data() || {}, { id: d.id }), t0 = Date.now();
+      if (L.mailStep(p, t0) !== x.key) return;
+      const m = L.mailBuild(p, x.key, cfg); if (!m) return;
+      t.update(ref, L.mailPatch(p, x.key, t0));
+      claim = { p: p, m: m };
+    });
+    if (!claim) continue;
+    try {
+      await tr.sendMail({ from: { name: cfg.name, address: key.user }, to: claim.m.to, subject: claim.m.subject, text: claim.m.text });
+      sent++; names.push((claim.p.co || claim.p.name || claim.m.to) + " (" + L.MAIL_NAMES[x.key] + ")");
+    } catch (e) {
+      const p = claim.p;   // put it back as it was, so it's tried again later
+      await ref.update({ st: p.st, lastTpl: p.lastTpl == null ? FV.delete() : p.lastTpl, hist: p.hist || [], upd: Date.now(), mailedAt: p.mailedAt == null ? FV.delete() : p.mailedAt }).catch(function () {});
+      logger.warn("prospect email failed", { code: String(e && (e.responseCode || e.code) || "").slice(0, 20) });
+      if (L.mailAuthErr(e)) { authBad = true; break; }
+      if (++fails >= 3) break;
+    }
+    if (i < picks.length - 1) await new Promise(function (r) { setTimeout(r, 10000 + Math.floor(Math.random() * 20000)); });   // not all at once
+  }
+  const upd = { day: day, sent: before + sent, cap: cap, at: Date.now() };
+  if (sent) upd.last = Date.now();
+  if (authBad) upd.bad = Date.now();
+  await stRef.set(upd, { merge: true });
+  if (sent) await db.collection("agents/log/items").add({ agent: "msg_v", w: 1, at: Date.now(), n: 0, t: "Emailed " + sent + " prospect" + (sent === 1 ? "" : "s") + " on its own", d: names.join(", ").slice(0, 330) + ". " + (before + sent) + " of " + cap + " today." }).catch(function () {});
+  if (authBad) await db.collection("agents/log/items").add({ agent: "msg_v", w: 0, at: Date.now(), n: 1, t: "Gmail refused the app password: prospect emails paused", d: "Make a new app password and connect Gmail again in the Sales Director's plan. Nothing is lost: due emails go out once it's back." }).catch(function () {});
+  logger.info("prospect mail", { sent: sent, fails: fails, authBad: authBad, picks: picks.length, today: before + sent, cap: cap });
+  return { sent: sent, fails: fails, authBad: authBad };
+}
+exports.prospectMailer = onSchedule({ schedule: "5,35 9-16 * * 1-5", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 540, maxInstances: 1 }, async function () { await mailRun(); });
+// "Connect Gmail" in the Sales Director's plan: the owner's own login only. Checks the password with Gmail before saving it.
+exports.mailKey = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstances: 1, timeoutSeconds: 60 }, async function (req, res) {
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
+  const m = /^Bearer (.{20,4096})$/.exec(String(req.get("Authorization") || ""));
+  if (!m) { res.status(401).json({ error: "sign-in" }); return; }
+  let caller; try { caller = await admin.auth().verifyIdToken(m[1]); } catch (e) { res.status(401).json({ error: "sign-in" }); return; }
+  if (caller.email !== L.OWNER_EMAIL) { res.status(403).json({ error: "owner" }); return; }
+  const b = req.body && typeof req.body === "object" ? req.body : {}, stRef = db.doc("agents/state/items/mailer"), FV = admin.firestore.FieldValue;
+  try {
+    if (b.off === true) {
+      await db.doc("serverKeys/gmail").delete();
+      await stRef.set({ key: false, user: FV.delete(), bad: FV.delete(), keyAt: Date.now() }, { merge: true });
+      res.status(200).json({ ok: true, off: true }); return;
+    }
+    const user = String(b.user || "").trim().toLowerCase(), pass = String(b.pass || "").replace(/\s+/g, "");
+    if (!L.MAIL_OK.test(user) || user.length > 120) { res.status(400).json({ error: "user" }); return; }
+    if (!/^[a-z]{16}$/i.test(pass)) { res.status(400).json({ error: "pass" }); return; }
+    const last = await stRef.get();
+    if (last.exists && Date.now() - (Number(last.get("tryAt")) || 0) < 15000) { res.status(429).json({ error: "wait" }); return; }
+    await stRef.set({ tryAt: Date.now() }, { merge: true });
+    try { await mailTransport({ user: user, pass: pass }).verify(); }
+    catch (e) { res.status(400).json({ error: L.mailAuthErr(e) ? "refused" : "unreachable" }); return; }
+    await db.doc("serverKeys/gmail").set({ user: user, pass: pass, at: Date.now() });
+    await stRef.set({ key: true, user: user, keyAt: Date.now(), bad: FV.delete() }, { merge: true });
+    res.status(200).json({ ok: true, user: user });
+  } catch (e) {
+    logger.error("mailKey failed", { err: String(e).slice(0, 200) });
+    res.status(500).json({ error: "later" });
+  }
+});

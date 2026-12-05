@@ -9579,6 +9579,7 @@ window.VPEX_SIG = [
   .so-tgt .so-bar { grid-column: 1 / -1; margin-top: 8px; }
   .so-plan h5 { margin: 12px 0 6px; font-size: 12.5px; color: var(--x-dim); }
   .so-pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .so-mail { display: grid; gap: 8px; margin: 6px 0 4px; } .so-mail .so-f { grid-template-columns: minmax(0, 1fr); } .so-mail-st { font-size: 12.5px; color: var(--x-dim); line-height: 1.45; } .so-mail-st b { color: var(--x-text); } .so-mail-st.bad b { color: var(--x-bad, #e5484d); } .so-mail-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .so-mail-row .so-f { flex: 1 1 200px; }
   .so-f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; align-items: center; font-size: 12px; color: var(--x-faint); }
   .so-f span { grid-column: 1 / -1; } .so-f em { font-style: normal; color: var(--x-dim); }
   .so-f input { min-width: 0; font: inherit; font-size: 14px; color: var(--x-text); background: var(--x-panel2); border: 1px solid var(--x-line); border-radius: 8px; padding: 7px 9px; font-variant-numeric: tabular-nums; }
@@ -27599,6 +27600,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     errs: {}, sendQ: [], sending: false, autoAt: 0, sayAt: 0, sayI: 0, say: null, refreshing: false, P2: {} };
   var INTEL_URL = "https://us-central1-dovetail-f863c.cloudfunctions.net/intelNow";
   var LEADGEN_URL = "https://us-central1-dovetail-f863c.cloudfunctions.net/leadGenNow";
+  var MAILKEY_URL = "https://us-central1-dovetail-f863c.cloudfunctions.net/mailKey";
   var AG_STAGES = ["Qualified", "Pitched", "Objection", "Committed"];
   function agRgb(a, al) { return cc(a.col, al); }
   function agLt(a) { var c = a.col; return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 165; }   // light badges get a dark mark
@@ -28053,7 +28055,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var SO_DEPTS = [["lg", "Lead Gen", "search"], ["fu", "Follow-Up", "clock"], ["msg", "Email & Text", "mail"], ["cl", "Closing", "trophy"], ["in", "Intelligence & Growth", "chart"]];
   var SO_PDEF = { target: 10000000, by: "2029-12-31", vShare: 0.5, firm: "", v: { reps: 8, ttp: 0.25, churn: 0.04, reply: 0.06, r2t: 0.35 }, d: { check: 50000, fee: 0.07, a2c: 0.15, attempts: 3 } };
   var SO_STAGES = [["new", "New"], ["contacted", "Contacted"], ["replied", "Replied"], ["demo", "Demo booked"], ["trial", "On trial"], ["won", "Paying"], ["lost", "Not now"]];
-  var SO = { plan: null, planOk: false, pros: [], prosOk: false };
+  var SO = { plan: null, planOk: false, pros: [], prosOk: false, mailSt: null };
   function soFirm() { var p = SO.plan || {}; return String(p.firm || (typeof hireCfg === "function" ? hireCfg().co : "") || "").trim() || "Your firm"; }
   function soPlan() {
     var p = SO.plan || {}, d = SO_PDEF, n = function (x, def, lo, hi) { x = Number(x); return isFinite(x) && x >= lo && x <= hi ? x : def; };
@@ -28160,6 +28162,30 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var SO_LG_SEGS = [["insurance", "Insurance agencies"], ["realestate", "Real estate offices"], ["mortgage", "Mortgage lenders"], ["advisors", "Financial advisors"], ["solar", "Solar companies"]];
   var SO_LG_STATES = ["NJ", "NY", "PA", "CT", "FL", "TX", "CA", "GA", "NC", "IL", "OH", "AZ", "MA", "MD", "VA"];
   function soLg() { var g = (SO.plan && SO.plan.lg) || {}; return { on: g.on !== false, states: Array.isArray(g.states) && g.states.length ? g.states : ["NJ", "NY", "PA", "CT", "FL"], segs: Array.isArray(g.segs) && g.segs.length ? g.segs : SO_LG_SEGS.map(function (x) { return x[0]; }), perDay: Number(g.perDay) > 0 ? Number(g.perDay) : 25 }; }
+  // VPEX emails sent on their own from your Gmail (server: prospectMailer): plan.mail, and the server's status in agents/state/items/mailer
+  function soMail() { var m = (SO.plan && SO.plan.mail) || {}; return { on: m.on === true, addr: String(m.addr || ""), since: Number(m.since) || 0 }; }
+  function soMailCap(now) { var s = soMail().since; return Math.min(50, 20 + 10 * (s ? Math.floor(Math.max(0, (now || Date.now()) - s) / (7 * DAY)) : 0)); }
+  function soMailLive() { var m = soMail(), st = SO.mailSt || {}; return !!(m.on && m.addr.trim().length >= 10 && st.key && !st.bad); }
+  function soMailToday() { var st = SO.mailSt || {}; return st.day === cmdNyDate(Date.now()) ? Number(st.sent) || 0 : 0; }
+  function soMailStatus() {
+    var st = SO.mailSt || {}, m = soMail();
+    if (st.key && st.bad) return '<div class="so-mail-st bad"><b>Gmail refused the app password, so emails are paused.</b> Make a new app password and connect again. Due emails go out once it’s back.</div>';
+    if (!st.key) return '<div class="so-mail-st"><b>Gmail isn’t connected.</b> Turn on 2-Step Verification for the Gmail you send from, make an app password at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> (name it VPEX) and paste it here. VPEX’s server keeps it; no login can read it back.</div>';
+    return '<div class="so-mail-st"><b>Sending from ' + escapeHtml(st.user || "your Gmail") + '.</b> ' + (soMailLive() ? soMailToday() + ' of ' + soMailCap() + ' sent today.' : !m.on ? 'Turn it on above to start.' : 'Add your mailing address to start.') + '</div>';
+  }
+  function soMailKey(off) {
+    var u = TEAM.auth && TEAM.auth.currentUser; if (!u) return Promise.resolve("Sign in again first");
+    var user = ((document.getElementById("soMailUser") || {}).value || "").trim(), pass = ((document.getElementById("soMailPass") || {}).value || "").replace(/\s+/g, "");
+    if (!off && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(user)) return Promise.resolve("Enter the Gmail address you send from");
+    if (!off && !/^[a-z]{16}$/i.test(pass)) return Promise.resolve("An app password is 16 letters (spaces are fine)");
+    showToast(off ? "Disconnecting Gmail…" : "Checking the password with Gmail…", { kind: "info" });
+    return u.getIdToken().then(function (tk) { return fetch(MAILKEY_URL, { method: "POST", headers: { "Authorization": "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(off ? { off: true } : { user: user, pass: pass }) }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (r) {
+        if (r.s === 200) { var el = document.getElementById("soMailPass"); if (el) el.value = ""; return off ? "Gmail disconnected. No more emails go out on their own." : "Gmail connected" + (soMail().on ? "" : ". Turn on “Email prospects on their own” and save the plan to start."); }
+        return r.s === 403 ? "Only the owner's login can do this" : r.j.error === "refused" ? "Gmail said no to that address and password. Check both, or make a new app password." : r.j.error === "wait" ? "Wait a few seconds, then try again" : r.j.error === "unreachable" ? "Couldn't reach Gmail. Try again in a minute." : "Couldn't save it. Try again.";
+      }, function () { return "Couldn't reach the server. Check your connection."; });
+  }
   function soPros(st) { return SO.pros.filter(function (p) { return !st || p.st === st; }); }
   function soProsSave(p, patch, note) {
     var now = Date.now(), up = Object.assign({}, patch, { upd: now });
@@ -28296,7 +28322,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     (function () {
       var due = SO.pros.filter(function (p) { return soNextStep(p) && (p.email || p.phone); }), noWay = SO.pros.filter(function (p) { return p.st === "new" && !p.email && !p.phone; }), finds = [], props = [];
       if (noWay.length) finds.push({ sev: "warn", t: noWay.length + " prospect" + (noWay.length === 1 ? " has" : "s have") + " no email or phone", d: noWay.slice(0, 4).map(function (p) { return p.co || p.name; }).join(", ") + ". Add one (paste the row again with it) and an opener is drafted.", src: [{ l: "Prospects", run: function () { agOpen("lg_v"); } }] });
-      due.slice(0, 12).forEach(function (p) { var d = soDraftFor(p, soNextStep(p)); if (d) props.push(d); });
+      var live = soMailLive();
+      due.filter(function (p) { return !(live && p.email); }).slice(0, 12).forEach(function (p) { var d = soDraftFor(p, soNextStep(p)); if (d) props.push(d); });
+      finds.unshift(live ? { sev: "ok", t: "Emails go out on their own: " + soMailToday() + " of " + soMailCap() + " today", d: "Openers, follow-ups and last notes leave your Gmail on weekdays between 9 and 5 (New York time). A reply stops them. Texts still wait for your OK.", src: [{ l: "Settings", run: function () { agOpen("dir"); } }] }
+        : soMail().on ? { sev: "warn", t: "Emails aren't going out on their own yet", d: (SO.mailSt && SO.mailSt.bad ? "Gmail refused the app password. Connect again" : !(SO.mailSt && SO.mailSt.key) ? "Connect Gmail" : "Add your mailing address") + " in the Sales Director's plan. Until then, each one waits for your OK.", src: [{ l: "Settings", run: function () { agOpen("dir"); } }] } : null);
+      if (!finds[0]) finds.shift();
       var test = { v_introA: { sent: 0, rep: 0 }, v_introB: { sent: 0, rep: 0 } };
       SO.pros.forEach(function (p) { var k = (p.hist || []).filter(function (h) { return h.st === "contacted"; }).length ? soVarFor(p) : ""; if (!k) return; test[k].sent++; if (["replied", "demo", "trial", "won"].indexOf(p.st) >= 0) test[k].rep++; });
       var a = test.v_introA, b = test.v_introB;
@@ -28443,7 +28473,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<h5>VPEX Lead Gen</h5><label class="so-auto"><input type="checkbox" id="soLgOn"' + (soLg().on ? ' checked' : '') + '><span><b>Find prospects every weekday</b> From public business listings, up to <input id="soLgN" type="number" min="1" max="100" value="' + soLg().perDay + '" class="so-n" aria-label="Prospects a day"> a day.</span></label>' +
       '<div class="so-chips" id="soLgSegs">' + SO_LG_SEGS.map(function (x) { return '<label><input type="checkbox" value="' + x[0] + '"' + (soLg().segs.indexOf(x[0]) >= 0 ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join("") + '</div>' +
       '<div class="so-chips" id="soLgStates">' + SO_LG_STATES.map(function (x) { return '<label><input type="checkbox" value="' + x + '"' + (soLg().states.indexOf(x) >= 0 ? ' checked' : '') + '><span>' + x + '</span></label>'; }).join("") + '</div>' +
-      '<label class="so-auto"><input type="checkbox" id="soAuto"' + (soAutoOn() ? ' checked' : '') + '><span><b>Autopilot</b> Agents book follow-ups, move ones more than 2 days late to reps who are dialing, give stalled deals a next step, write call prep and move prospects along on their own. Every action is logged with Undo. Messages and security changes still wait for your OK.</span></label>' +
+      '<h5>VPEX emails</h5><label class="so-auto"><input type="checkbox" id="soMailOn"' + (soMail().on ? ' checked' : '') + '><span><b>Email prospects on their own</b> The opener, the 3-day follow-up and the last note go out from your Gmail on weekdays, 9 to 5 New York time: 20 a day the first week, then 10 more each week up to 50. A reply stops them. Texts and your firm’s messages still wait for your OK.</span></label>' +
+      '<div class="so-mail"><label class="so-f"><span>Mailing address (the law wants one at the bottom of every sales email)</span><input id="soMailAddr" type="text" maxlength="200" autocomplete="street-address" value="' + escapeHtml(soMail().addr) + '" placeholder="Street or PO box, city, state, ZIP"></label>' +
+      soMailStatus() + '<div class="so-mail-row"><label class="so-f"><span>Gmail you send from</span><input id="soMailUser" type="email" maxlength="120" autocomplete="off" value="' + escapeHtml((SO.mailSt && SO.mailSt.user) || "vincentsconnect1@gmail.com") + '"></label><label class="so-f"><span>App password</span><input id="soMailPass" type="password" maxlength="24" autocomplete="new-password" placeholder="16 letters"></label></div>' +
+      '<div class="ag-acts"><button type="button" class="cx-b" id="soMailKeyGo">' + (SO.mailSt && SO.mailSt.key ? "Connect again" : "Connect Gmail") + '</button>' + (SO.mailSt && SO.mailSt.key ? '<button type="button" class="cx-b" id="soMailKeyOff">Disconnect</button>' : '') + '</div></div>' +
+      '<label class="so-auto"><input type="checkbox" id="soAuto"' + (soAutoOn() ? ' checked' : '') + '><span><b>Autopilot</b> Agents book follow-ups, move ones more than 2 days late to reps who are dialing, give stalled deals a next step, write call prep and move prospects along on their own. Every action is logged with Undo. Messages (other than VPEX emails, when they go out on their own) and security changes still wait for your OK.</span></label>' +
       '<div class="ag-acts"><button type="button" class="cx-b pri" id="soSave">Save the plan</button><span class="so-note">Every target and grade recalculates from these.</span></div></div>';
   }
   function soWorkToday() { var t0 = dayStart(0); return AG.log.filter(function (x) { return x.w && !x.undone && x.at >= t0; }).length; }
@@ -28470,6 +28504,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     try {
       CMD.unsub.push(agCol("prospects").onSnapshot(function (qs) { SO.pros = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); SO.prosOk = true; agChanged(); }, function () { SO.prosOk = false; }));
       CMD.unsub.push(agCol("cfg").doc("plan").onSnapshot(function (d) { SO.plan = d && d.exists ? d.data() : null; SO.planOk = true; agRoster(); agChanged(); }, function () {}));
+      CMD.unsub.push(agCol("state").doc("mailer").onSnapshot(function (d) { SO.mailSt = d && d.exists ? d.data() : null; agChanged(); }, function () {}));
     } catch (e) {}
   }
   function soSavePlan(box) {
@@ -28479,12 +28514,16 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       d: { check: num("soCheck"), fee: num("soFee") / 100, a2c: num("soA2c") / 100, attempts: num("soAtt") }, auto: !!(box.querySelector("#soAuto") || {}).checked, at: Date.now(),
       lg: { on: !!(box.querySelector("#soLgOn") || {}).checked, perDay: Math.max(1, Math.min(100, Math.round(num("soLgN")) || 25)),
         segs: [].slice.call(box.querySelectorAll("#soLgSegs input:checked")).map(function (x) { return x.value; }), states: [].slice.call(box.querySelectorAll("#soLgStates input:checked")).map(function (x) { return x.value; }) } };
+    var mOn = !!(box.querySelector("#soMailOn") || {}).checked, mAddr = String(v("soMailAddr")).replace(/\s+/g, " ").trim().slice(0, 200), old = soMail();
+    if (mOn && mAddr.length < 10) return Promise.reject("Add your mailing address first: every sales email needs one.");
+    rec.mail = { on: mOn, addr: mAddr, name: soMe(), since: old.since || (mOn ? Date.now() : 0) };
     SO.plan = rec; agRoster(); AG.cache = null;
-    return agCol("cfg").doc("plan").set(rec).then(function () { agLog("dir", "Plan updated", "Goal " + soMoney(rec.target) + " by " + rec.by + ", VPEX " + Math.round(rec.vShare * 100) + "%"); return "Plan saved. Every target recalculated."; });
+    return agCol("cfg").doc("plan").set(rec).then(function () { agLog("dir", "Plan updated", "Goal " + soMoney(rec.target) + " by " + rec.by + ", VPEX " + Math.round(rec.vShare * 100) + "%" + (mOn !== old.on ? ". VPEX emails on their own: " + (mOn ? "on" : "off") : "")); return "Plan saved. Every target recalculated."; });
   }
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t || !CMD.on) return;
-    if (t.closest("#soSave")) { var box = t.closest("#soPlan"); soSavePlan(box).then(function (m) { showToast(m, { kind: "ok" }); agRefreshOpen(); }, function () { showToast("Couldn't save. Check your connection.", { kind: "err" }); }); return; }
+    if (t.closest("#soSave")) { var box = t.closest("#soPlan"); soSavePlan(box).then(function (m) { showToast(m, { kind: "ok" }); agRefreshOpen(); }, function (e) { showToast(typeof e === "string" ? e : "Couldn't save. Check your connection.", { kind: "err" }); }); return; }
+    if (t.closest("#soMailKeyGo") || t.closest("#soMailKeyOff")) { var off = !!t.closest("#soMailKeyOff"); soMailKey(off).then(function (m) { showToast(m, { kind: /^Gmail (connected|disconnected)/.test(m) ? "ok" : "err" }); agRefreshOpen(); }); return; }
     if (t.closest("#soImportGo")) { var ta = document.getElementById("soImportTx"); if (!ta || !ta.value.trim()) return; soImport(ta.value).then(function (m) { ta.value = ""; showToast(m, { kind: "ok" }); agRefreshOpen(); }, function () { showToast("Couldn't save. Check your connection.", { kind: "err" }); }); return; }
     var un = t.closest("[data-ag-undo]"); if (un) { un.disabled = true; agUndo(un.getAttribute("data-ag-undo")).then(function (m) { if (m) showToast(m, { kind: "ok" }); agRefreshOpen(); }); return; }
     var ed = t.closest("[data-ag-edit]"); if (ed) { var id = ed.getAttribute("data-ag-edit"), it = AG.q.filter(function (x) { return x.id === id; })[0]; if (!it || !it.act) return; var li = ed.closest("li"), wrap = li && li.querySelector(".ag-edit"); if (!wrap) return; wrap.hidden = !wrap.hidden; if (!wrap.hidden) wrap.querySelector("textarea").focus(); return; }
@@ -28500,7 +28539,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var now = Date.now();
     AG.q.filter(function (x) { return x.status === "pending" && x.kind === "message" && x.act; }).forEach(function (x) {
       var why = "";
-      if (x.act.biz === "v") { var p = SO.pros.filter(function (y) { return y.id === x.act.pid; })[0]; if (SO.prosOk && (!p || soNextStep(p) !== x.act.tpl)) why = "Not sent: the prospect moved on"; }
+      if (x.act.biz === "v") { var p = SO.pros.filter(function (y) { return y.id === x.act.pid; })[0]; if (SO.prosOk && (!p || soNextStep(p) !== x.act.tpl)) why = "Not sent: the prospect moved on"; else if (x.act.ch === "email" && soMailLive()) why = "Not needed: VPEX emails it on its own"; }
       else if (x.at < now - 3 * DAY) why = "Not sent: it sat for 3 days";
       if (why) { x.status = "expired"; agCol("queue").doc(x.id).update({ status: "expired", decidedAt: now, result: why }).catch(function () {}); }
     });
@@ -28845,7 +28884,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   // for the browser tests (only on the in-page test backend): read the city's state and work its controls
   try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
-    so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; }, texts: function () { return state.texts || []; }, work: function () { SO.workAt = 0; return soWork(); }, undo: agUndo, tasks: function () { return state.tasks; }, calls: function () { return state.callLog; }, offices: function () { return OC.list.map(function (o) { return [o.id, o.d.name, o.st.kind, (o.owner || {}).phone || '']; }); } } }; } } catch (e) {}
+    so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, mailLive: soMailLive, mailKey: soMailKey, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; }, texts: function () { return state.texts || []; }, work: function () { SO.workAt = 0; return soWork(); }, undo: agUndo, tasks: function () { return state.tasks; }, calls: function () { return state.callLog; }, offices: function () { return OC.list.map(function (o) { return [o.id, o.d.name, o.st.kind, (o.owner || {}).phone || '']; }); } } }; } } catch (e) {}
   /** ---------- Admin controls ---------- **/
   function closeAdminHub() { document.getElementById("adminModal").classList.remove("show"); }
   function openAdminHub() {

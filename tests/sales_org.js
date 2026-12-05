@@ -227,6 +227,30 @@ const SHEET = [
     check('plan: the firm\'s agents carry its name' + tag, await ev(() => { window.__ag.all(); window.__ag.open('cl_d'); return document.getElementById('cxcTitle').textContent === 'Northwind Capital Closing'; }), await ev(() => document.getElementById('cxcTitle').textContent));
     check('plan: nonsense falls back to the defaults' + tag, await ev(() => { const S = window.__ag.so.SO, keep = S.plan; S.plan = { target: 'abc', vShare: 7, by: 'soon', d: { fee: -1 } }; const p = window.__ag.so.plan(); S.plan = keep; return p.target === 1e7 && p.vShare === 0.5 && p.by === '2029-12-31' && p.d.fee === 0.07; }));
 
+    // ---- VPEX emails on their own (sent by the server from your Gmail) ----
+    await ev(() => window.__ag.open('dir')); await page.waitForTimeout(300);
+    check('emails on their own: off to start, with its settings in the plan' + tag, await ev(() => { const b = document.getElementById('soMailOn'); return !!b && !b.checked && !!document.getElementById('soMailAddr') && !!document.getElementById('soMailPass') && /Gmail isn’t connected/.test(document.querySelector('#soPlan').innerText); }));
+    await ev(() => { document.getElementById('soMailOn').checked = true; document.getElementById('soMailAddr').value = ''; document.getElementById('soSave').click(); }); await page.waitForTimeout(500);
+    db = await fs1();
+    check('emails on their own: no mailing address, no save (the law wants one in every email)' + tag, !(db['agents/cfg/items/plan'].mail && db['agents/cfg/items/plan'].mail.on) && await ev(() => /Add your mailing address first/.test(document.body.innerText)));
+    await ev(() => { document.getElementById('soMailOn').checked = true; document.getElementById('soMailAddr').value = '  123 Main St,   Newark, NJ 07102 '; document.getElementById('soSave').click(); }); await page.waitForTimeout(500);
+    db = await fs1();
+    const pm = db['agents/cfg/items/plan'].mail;
+    check('emails on their own: saved with the address and the day it started (for the 20-a-day ramp)' + tag, pm && pm.on === true && pm.addr === '123 Main St, Newark, NJ 07102' && pm.since > 0 && pm.name, pm);
+    check('emails on their own: until Gmail is connected, drafts still wait for your OK' + tag, await ev(() => { window.__ag.so.SO.mailSt = null; const a = window.__ag.all(); return !window.__ag.so.mailLive() && a.msg_v.finds.some(f => /aren't going out on their own yet/.test(f.t) && /Connect Gmail/.test(f.d)); }));
+    const ml = await ev(() => { const S = window.__ag.so.SO, now = Date.now(); S.mailSt = { key: true, user: 'vincentsconnect1@gmail.com', day: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now)), sent: 3 };
+      S.pros.push({ id: 'pMail', co: 'Mailable Co', name: 'Ann Fox', email: 'ann@mailable.example', st: 'new', at: now, hist: [{ st: 'new', at: now }] }, { id: 'pText', co: 'Texty Co', name: 'Tom Ng', email: '', phone: '(201) 555-0123', st: 'new', at: now, hist: [{ st: 'new', at: now }] });
+      window.__ag.AG.q.push({ id: 'msg_v_pMail_x', agent: 'msg_v', kind: 'message', status: 'pending', at: now, t: 'Email Ann', act: { type: 'send', biz: 'v', ch: 'email', to: 'ann@mailable.example', pid: 'pMail', tpl: window.__ag.so.next(S.pros.filter(p => p.id === 'pMail')[0]) } });
+      const a = window.__ag.all(); window.__ag.so.auto(); const q = window.__ag.AG.q.filter(x => x.id === 'msg_v_pMail_x')[0];
+      const out = { live: window.__ag.so.mailLive(), emailDrafts: a.msg_v.props.filter(p => p.act.ch === 'email').length, textDraft: a.msg_v.props.some(p => p.act.pid === 'pText' && p.act.ch === 'text'), find: (a.msg_v.finds[0] || {}).t, q: q.status };
+      S.pros.splice(-2, 2); return out; });
+    check('emails on their own: once Gmail is connected, no email drafts wait for you (texts still do)' + tag, ml.live && ml.emailDrafts === 0 && ml.textDraft, ml);
+    check('emails on their own: Email & Text says how many went out today' + tag, /^Emails go out on their own: 3 of 20 today$/.test(ml.find), ml.find);
+    check('emails on their own: an email draft already waiting is cleared, not sent twice' + tag, ml.q === 'expired', ml.q);
+    check('emails on their own: Gmail refuses the password, so it says so and drafts come back' + tag, await ev(() => { const S = window.__ag.so.SO; S.mailSt.bad = Date.now(); const a = window.__ag.all(); const ok = !window.__ag.so.mailLive() && a.msg_v.finds.some(f => /aren't going out/.test(f.t) && /refused/.test(f.d)); S.mailSt = null; window.__ag.AG.cache = null; return ok; }));
+    if (c.w < 500) check('phone: the email settings fit the screen' + tag, await ev(() => [...document.querySelectorAll('#soPlan .so-mail, #soPlan .so-mail input, #soMailOn')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)));
+    if (process.env.SHOT) { await ev(() => document.getElementById('soMailOn').closest('label').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await page.screenshot({ path: process.env.SHOT + '-' + c.n + '.png' }); }
+    check('connect Gmail: a password that isn\'t 16 letters is caught before it leaves the phone' + tag, await ev(() => { document.getElementById('soMailUser').value = 'vincentsconnect1@gmail.com'; document.getElementById('soMailPass').value = 'abc'; return window.__ag.so.mailKey(false); }) === 'An app password is 16 letters (spaces are fine)');
     // ---- the panels view ----
     await ev(() => window.__city.set(false)); await page.waitForTimeout(400);
     check('panels view: the Sales Director first, then the sales organization in pairs' + tag, await ev(() => { const g = [...document.querySelectorAll('#cx-agents .ag-grp h4')].map(h => h.firstChild.textContent.trim()); const so = [...document.querySelectorAll('#cx-agents .so-grp .ag-card')].map(b => b.getAttribute('data-ag-open')); return g[0] === 'Sales Director' && g[1] === 'Sales organization' && so.length === 10 && so[0] === 'lg_v' && so[1] === 'lg_d'; }));

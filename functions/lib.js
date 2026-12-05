@@ -1073,6 +1073,73 @@ function lgRecord(p, now, i) {
     src: p.src, osm: p.osm, notes: "", st: "new", at: now + i, by: "lg_v", hist: [{ st: "new", at: now, n: "found by VPEX Lead Gen" }] };
 }
 
+// ---------- VPEX prospect emails that go out on their own (prospectMailer) ----------
+// The same sequence the app drafts (keep these in step with SO_TPL in index.html; tests/prospect_mail.js compares them):
+// an opener (A or B, half each), a follow-up 3 days later, a last note 5 days after that. Sent from the owner's Gmail.
+const MAIL_TPL = {
+  v_introA: { s: "Your floor's dialer, for $49 a rep", b: "Hi {first},\n\nI run VPEX, a power dialer built for sales floors like {co}. Reps dial from their own phones off one shared list, follow-ups book themselves, and you see the whole floor live. It's $49 a rep a month, no contract, free for 7 days.\n\nWorth a 10-minute look this week?\n\n{me}\nVPEX · vpexdialer.com" },
+  v_introB: { s: "Quick question about {co}'s calls", b: "Hi {first},\n\nHow are your reps dialing today? Most dialers run $95 to $240 a seat. VPEX does it for $49 a rep: one shared list, calls from the reps' own phones, follow-ups that book themselves and a live scoreboard. Free for 7 days.\n\nOpen to a quick demo?\n\n{me}\nvpexdialer.com" },
+  v_bump: { s: "Re: VPEX for {co}", b: "Hi {first},\n\nFollowing up on my note about VPEX. I can set {co} up with a free 7-day trial so your reps try it on a real list. Want me to send the link?\n\n{me}" },
+  v_break: { s: "Closing the loop", b: "Hi {first},\n\nI'll stop here so I'm not crowding your inbox. If a $49-a-rep dialer is ever worth a look for {co}, the free trial is at vpexdialer.com.\n\n{me}" }
+};
+const MAIL_NAMES = { v_introA: "opener A", v_introB: "opener B", v_bump: "follow-up", v_break: "last note" };
+const MAIL_DAY = 864e5, MAIL_START = 20, MAIL_STEP = 10, MAIL_MAX = 50, MAIL_PER_RUN = 8;
+const MAIL_OK = /^[^@\s"<>,;]+@[^@\s"<>,;]+\.[a-z]{2,}$/i;
+const MAIL_STOP = "Not interested? Reply \"stop\" and I won't email again.";
+// plan.mail: { on, addr (postal address, the law wants one in every sales email), name (who signs), since (first day on) }
+function mailCfg(plan) {
+  const m = (plan && plan.mail) || {};
+  const addr = str(m.addr).replace(/\s+/g, " ").trim().slice(0, 200), since = Number(m.since) || 0;
+  const name = firstName(str(m.name)) || "Vincent";
+  return { on: m.on === true, addr: addr, name: name.slice(0, 40), since: since, ready: m.on === true && addr.length >= 10 };
+}
+// 20 a day the first week, 10 more each week after, never more than 50
+function mailCap(since, now) {
+  const wk = since ? Math.floor(Math.max(0, now - since) / (7 * MAIL_DAY)) : 0;
+  return Math.min(MAIL_MAX, MAIL_START + MAIL_STEP * wk);
+}
+function mailHash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }   // = cityStrHash in the app
+function mailVar(id) { return mailHash(id) % 2 ? "v_introB" : "v_introA"; }
+// which email a prospect is due, if any (the app's soNextStep, for prospects with a good email address)
+function mailStep(p, now) {
+  if (!p || !MAIL_OK.test(str(p.email).trim()) || p.optOut) return "";
+  const c = (p.hist || []).filter(function (h) { return h && h.st === "contacted"; }), last = c[c.length - 1];
+  if (p.st === "new") return mailVar(p.id);
+  if (p.st !== "contacted" || !last) return "";
+  if (c.length === 1 && now - last.at > 3 * MAIL_DAY) return "v_bump";
+  if (c.length === 2 && now - last.at > 5 * MAIL_DAY) return "v_break";
+  return "";
+}
+function mailFill(t, ctx) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return ctx[k] != null && ctx[k] !== "" ? ctx[k] : k === "co" ? "your team" : k === "first" ? "there" : ""; }); }
+function mailFirst(n) { const s = str(n).trim(); return firstName(s) || s || "there"; }
+function mailBuild(p, key, cfg) {
+  const T = MAIL_TPL[key]; if (!T || !cfg || !cfg.addr) return null;
+  const to = str(p.email).trim().toLowerCase(); if (!MAIL_OK.test(to)) return null;
+  const ctx = { first: mailFirst(p.name), co: str(p.co).trim(), me: cfg.name };
+  return { to: to, subject: mailFill(T.s, ctx), text: mailFill(T.b, ctx) + "\n\n--\nVPEX · " + cfg.addr + "\n" + MAIL_STOP };
+}
+// who gets an email this run: follow-ups first (they're on a clock), then openers, oldest prospect first
+function mailPick(pros, now, n) {
+  const due = [];
+  (pros || []).forEach(function (p) { const k = mailStep(p, now); if (k) due.push({ p: p, key: k }); });
+  const rank = function (x) { return x.key === "v_bump" || x.key === "v_break" ? 0 : 1; };
+  due.sort(function (a, b) { return rank(a) - rank(b) || (Number(a.p.at) || 0) - (Number(b.p.at) || 0); });
+  const seen = {}, out = [];
+  due.forEach(function (x) { const e = str(x.p.email).trim().toLowerCase(); if (out.length >= n || seen[e]) return; seen[e] = 1; out.push(x); });
+  return out;
+}
+// runs are at :05 and :35 from 9 to 4:35 (New York), 16 a weekday: spread what's left over the runs left
+function mailRunsLeft(h, m) {
+  if (h < 9) return 16; if (h > 16) return 1;
+  return (16 - h) * 2 + (m < 35 ? 2 : 1);
+}
+function mailTake(left, h, m) { return left <= 0 ? 0 : Math.min(MAIL_PER_RUN, left, Math.ceil(left / mailRunsLeft(h, m))); }
+function mailPatch(p, key, now) {
+  return { st: "contacted", lastTpl: key, upd: now, mailedAt: now,
+    hist: (p.hist || []).concat([{ st: "contacted", at: now, n: "emailed on its own: " + MAIL_NAMES[key] }]).slice(-40) };
+}
+function mailAuthErr(e) { return !!e && (e.code === "EAUTH" || e.responseCode === 535 || e.responseCode === 534); }
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -1086,4 +1153,5 @@ module.exports = {
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
-  agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };
+  agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain,
+  MAIL_TPL, MAIL_NAMES, MAIL_OK, MAIL_STOP, MAIL_PER_RUN, mailCfg, mailCap, mailVar, mailStep, mailFill, mailBuild, mailPick, mailRunsLeft, mailTake, mailPatch, mailAuthErr };
