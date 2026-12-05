@@ -135,8 +135,8 @@ async function openCity(br, c, opts) {
 
     // ---- a December Friday evening: holiday lights and the report card ----
     ({ ctx, page, errs, ev } = await openCity(br, c, { now: FRI_EVE }));
-    const hol = await ev(() => window.__city.s.B.filter(b => b.bigTree).length);
-    check('December: a holiday tree in each park' + tag, hol === 2, hol);
+    const hol = await ev(() => ({ tree: window.__city.s.B.filter(b => b.greatTree).length, church: window.__city.s.B.filter(b => b.church).length }));
+    check('December: the great tree over the rink in Riverside Park; the cathedral in the park' + tag, hol.tree === 1 && hol.church === 1, hol);
     await ev(() => window.__ag.report()); await page.clock.runFor(500); await page.waitForTimeout(150);
     const reps = await ev(() => Object.keys(JSON.parse(localStorage.getItem('__mockfs'))).filter(k => k.startsWith('agents/reports/items/')));
     check('Friday after 4 PM: the week\'s report card is saved' + tag, reps.length === 1, reps);
@@ -150,7 +150,7 @@ async function openCity(br, c, opts) {
   }
   // an ordinary week: no decorations
   const o = await openCity(br, { w: 1280, h: 860 }, { now: Date.parse('2027-04-14T12:00:00-04:00') });
-  check('an ordinary week: no holiday trees', (await o.ev(() => window.__city.s.B.filter(b => b.bigTree).length)) === 0);
+  check('an ordinary week: no holiday tree; the cathedral stays', (await o.ev(() => window.__city.s.B.filter(b => b.greatTree).length)) === 0 && (await o.ev(() => window.__city.s.B.filter(b => b.church).length)) === 1);
   await o.ctx.close();
   await br.close();
   console.log('city_round3: ' + pass + ' passed, ' + fail + ' failed');
