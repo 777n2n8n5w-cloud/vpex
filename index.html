@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-05">
+<meta name="vpex-build" content="2027-04-06">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -29088,27 +29088,112 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
 
   /* ----- the high-speed line between the two sides ----- */
-  // An elevated line along the west shore, VPEX Station to Exchange Station. The train runs all day; its lights turn gold
-  // while it carries findings one department has handed to another across the channel.
+  // An elevated line along the west shore, VPEX Station to Exchange Station: an old steel train, graffiti end to end, runs
+  // all day. Its route sign is a gold diamond (express) while it carries findings one department has handed to another across the channel.
   var AG_RAIL = { x: -1, y0: 4, y1: 102, z: 2 };
   function agRail(g, N, T) {
-    var R = AG_RAIL, P = CITY.P, a = cityP(R.x, R.y0, R.z), b = cityP(R.x, R.y1, R.z);
-    g.strokeStyle = cc(cmix([150, 160, 176], [40, 48, 64], N)); g.lineWidth = 1.2;
-    for (var y = R.y0; y <= R.y1; y += 4) { var p0 = cityP(R.x, y, 0), p1 = cityP(R.x, y, R.z); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
-    g.strokeStyle = cc(cmix([200, 210, 224], [70, 84, 110], N)); g.lineWidth = 3.2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-    g.strokeStyle = cc(P.sig, 0.35 + 0.4 * N); g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1] - 1.5); g.lineTo(b[0], b[1] - 1.5); g.stroke();
-    [[8, "VPEX STATION"], [60, "EXCHANGE STATION"]].forEach(function (st) { var q = [cityP(R.x - 0.9, st[0] - 1.6, R.z), cityP(R.x + 0.9, st[0] - 1.6, R.z), cityP(R.x + 0.9, st[0] + 1.6, R.z), cityP(R.x - 0.9, st[0] + 1.6, R.z)];
-      g.fillStyle = cc(cmix([120, 130, 146], [26, 32, 46], N)); g.beginPath(); g.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) g.lineTo(q[i][0], q[i][1]); g.closePath(); g.fill();
-      if (CITY.cam.z > 0.7) { var lp = cityP(R.x, st[0], R.z + 1.4); g.font = "700 9px " + P.font; g.textAlign = "center"; g.fillStyle = cc([255, 255, 255], 0.55); g.fillText(st[1], lp[0], lp[1]); g.textAlign = "left"; } });
-    // the train: there and back, slowing into each station
-    var per = 26, ph = (T % per) / per, u = ph < 0.5 ? ph * 2 : 2 - ph * 2, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    var cars = 3, len = 2.1, head = 8 + e * 52, dir = ph < 0.5 ? 1 : -1, carry = (AG.routes || []).some(function (x) { return !x.help; }), lc = carry ? P.gold : P.sig;
-    for (var c = 0; c < cars; c++) {
-      var yc = head - dir * c * (len + 0.25), q0 = cityP(R.x - 0.45, yc - len / 2, R.z + 0.15), q1 = cityP(R.x + 0.45, yc - len / 2, R.z + 0.15), q2 = cityP(R.x + 0.45, yc + len / 2, R.z + 0.15), q3 = cityP(R.x - 0.45, yc + len / 2, R.z + 0.15), t0 = cityP(R.x, yc, R.z + 0.9);
-      g.fillStyle = cc(cmix([236, 240, 248], [150, 164, 190], N)); g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.lineTo(q2[0], q2[1]); g.lineTo(q3[0], q3[1]); g.closePath(); g.fill();
-      g.strokeStyle = cc(lc, 0.9); g.lineWidth = 2.2; g.beginPath(); var m0 = cityP(R.x, yc - len / 2, R.z + 0.6), m1 = cityP(R.x, yc + len / 2, R.z + 0.6); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
-      if (N > 0.3 || carry) cityLight(g, t0[0], t0[1], lc, 16 * (0.5 + N * 0.5));
+    var R = AG_RAIL, P = CITY.P, steel = cmix([92, 104, 96], [28, 34, 32], N), steelD = cmix([62, 72, 66], [18, 22, 22], N);
+    // the elevated structure: riveted columns, a girder with cross-bracing, ties and the running rails
+    for (var y = R.y0; y <= R.y1; y += 4) {
+      [-1.4, -0.6].forEach(function (cx, i) { var b0 = cityP(cx, y, 0), t0 = cityP(cx, y, R.z); g.strokeStyle = cc(i ? steel : steelD); g.lineWidth = 2.4; g.beginPath(); g.moveTo(b0[0], b0[1]); g.lineTo(t0[0], t0[1]); g.stroke(); });
+      var f0 = cityP(-1.4, y, 0.02), f1 = cityP(-0.6, y, 0.02); g.fillStyle = "rgba(0,0,0,0.2)"; g.fillRect(f1[0] - 3, f1[1] - 1, 6, 2); g.fillRect(f0[0] - 3, f0[1] - 1, 6, 2);
     }
+    var gTop = R.z, gBot = R.z - 0.42, side = function (yy, z) { return cityP(-0.55, yy, z); };
+    agPoly(g, [side(R.y0, gBot), side(R.y1, gBot), side(R.y1, gTop), side(R.y0, gTop)], cc(steel));
+    g.strokeStyle = cc(steelD); g.lineWidth = 0.8; g.beginPath();
+    for (var yb = R.y0; yb < R.y1; yb += 1) { var p0 = side(yb, gBot), p1 = side(yb + 1, gTop), p2 = side(yb, gTop), p3 = side(yb + 1, gBot); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.moveTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); }
+    g.stroke();
+    g.strokeStyle = cc(cmix([96, 76, 58], [30, 24, 20], N)); g.lineWidth = 1.6; g.beginPath(); for (var ty = R.y0; ty < R.y1; ty += 0.45) { var a = cityP(-1.45, ty, gTop + 0.04), b = cityP(-0.55, ty, gTop + 0.04); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } g.stroke();
+    g.strokeStyle = cc(cmix([190, 196, 204], [110, 118, 130], N)); g.lineWidth = 1; [-1.25, -0.75].forEach(function (rx) { var a = cityP(rx, R.y0, gTop + 0.1), b = cityP(rx, R.y1, gTop + 0.1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
+    // the stations: a platform and a canopy over it, a sign on each
+    [[8, "VPEX STATION"], [60, "EXCHANGE STATION"]].forEach(function (st) {
+      var y0 = st[0] - 3.4, y1 = st[0] + 3.4, px = -0.45, pw = 0.9;
+      agPoly(g, [cityP(px, y0, gTop + 0.2), cityP(px + pw, y0, gTop + 0.2), cityP(px + pw, y1, gTop + 0.2), cityP(px, y1, gTop + 0.2)], cc(cmix([170, 166, 156], [52, 52, 56], N)));
+      agPoly(g, [cityP(px + pw, y0, gTop - 0.1), cityP(px + pw, y1, gTop - 0.1), cityP(px + pw, y1, gTop + 0.2), cityP(px + pw, y0, gTop + 0.2)], cc(cmix([130, 126, 118], [36, 36, 40], N)));
+      for (var cy = y0 + 0.4; cy < y1; cy += 1.6) { var c0 = cityP(px + pw * 0.7, cy, gTop + 0.2), c1 = cityP(px + pw * 0.7, cy, gTop + 1.9); g.strokeStyle = cc(steelD); g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(c1[0], c1[1]); g.stroke(); }
+      agPoly(g, [cityP(-1.6, y0, gTop + 1.95), cityP(px + pw + 0.1, y0, gTop + 1.95), cityP(px + pw + 0.1, y1, gTop + 1.75), cityP(-1.6, y1, gTop + 1.75)], cc(cmix([120, 64, 52], [44, 26, 24], N), 0.92));
+      if (N > 0.3) for (var ly = y0 + 0.8; ly < y1; ly += 1.6) { var lp = cityP(px + pw * 0.5, ly, gTop + 1.7); cityLight(g, lp[0], lp[1], [255, 226, 170], 14 * N); }
+      if (CITY.cam.z > 0.7) { var sp = cityP(px + pw + 0.1, st[0], gTop + 2.3); g.font = "800 9px " + P.font; g.textAlign = "center"; g.fillStyle = "#101418"; var tw = g.measureText(st[1]).width + 10; g.fillRect(sp[0] - tw / 2, sp[1] - 9, tw, 12); g.fillStyle = "#f4f4f0"; g.fillText(st[1], sp[0], sp[1]); g.textAlign = "left"; }
+    });
+    // the train: four old steel cars, covered top to bottom in graffiti. There and back, slowing into each station.
+    var per = 30, ph = (T % per) / per, u = ph < 0.5 ? ph * 2 : 2 - ph * 2, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    var dir = ph < 0.5 ? 1 : -1, cars = 4, len = 3.2, gap = 0.18, head = 9.5 + e * 51, carry = (AG.routes || []).some(function (x) { return !x.help; });
+    var list = []; for (var c = 0; c < cars; c++) { var yc = head - dir * c * (len + gap); list.push({ i: c, y0: yc - len / 2, y1: yc + len / 2, lead: c === 0, tail: c === cars - 1 }); }
+    list.sort(function (a, b) { return a.y0 - b.y0; }).forEach(function (cr) { agSubwayCar(g, cr, gTop + 0.16, N, T, dir, carry); });
+    // a spark off the third rail now and then, after dark
+    if (N > 0.3 && !CITY.rm && Math.sin(T * 7.3) > 0.985) { var sk = cityP(-0.5, head - dir * len, gTop + 0.12); g.globalCompositeOperation = "lighter"; for (var s = 0; s < 6; s++) { g.strokeStyle = "rgba(180,220,255,0.9)"; g.lineWidth = 1; g.beginPath(); g.moveTo(sk[0], sk[1]); g.lineTo(sk[0] + (Math.random() - 0.5) * 14, sk[1] + Math.random() * 8 - 6); g.stroke(); } cityLight(g, sk[0], sk[1], [160, 210, 255], 18); g.globalCompositeOperation = "source-over"; }
+  }
+  // Graffiti for each car, made up once from the car's number: a big painted piece, throw-ups, and tags in marker
+  var AG_GRAF = {};
+  var AG_GRAF_WORDS = ["VPEX", "DIAL", "CLOSE", "HUSTLE", "LEADS", "GRIND", "NYC", "KING", "CALL", "BOOM", "WIN", "RISE"];
+  function agGraf(i) {
+    if (AG_GRAF[i]) return AG_GRAF[i];
+    var h = function (k) { return cityHash(i * 97 + k * 13 + 5); }, pal = [[255, 70, 150], [120, 230, 60], [255, 150, 30], [60, 200, 255], [170, 90, 255], [255, 220, 40], [255, 60, 60]];
+    var o = { piece: AG_GRAF_WORDS[(i * 5 + 1) % AG_GRAF_WORDS.length], c1: pal[(i * 3) % pal.length], c2: pal[(i * 3 + 2) % pal.length], c3: pal[(i * 3 + 4) % pal.length], tags: [], ups: [] };
+    for (var t = 0; t < 7; t++) o.tags.push({ u: 0.15 + h(t) * 2.8, v: 0.12 + h(t + 20) * 0.9, w: AG_GRAF_WORDS[Math.floor(h(t + 40) * AG_GRAF_WORDS.length)], col: [[20, 20, 24], [200, 30, 40], [240, 240, 240], [30, 60, 200]][t % 4], s: 0.1 + h(t + 60) * 0.08, r: (h(t + 80) - 0.5) * 0.4 });
+    for (var k = 0; k < 2; k++) o.ups.push({ u: 0.2 + k * 1.9 + h(k + 100) * 0.4, v: 0.08, w: AG_GRAF_WORDS[Math.floor(h(k + 120) * AG_GRAF_WORDS.length)].slice(0, 4), col: pal[Math.floor(h(k + 140) * pal.length)] });
+    return (AG_GRAF[i] = o);
+  }
+  function agSubwayCar(g, cr, z0, N, T, dir, carry) {
+    var x0 = -1.5, w = 1.0, y0 = cr.y0, len = cr.y1 - cr.y0, H = 1.2, P = CITY.P, Gf = agGraf(cr.i);
+    var steel = cmix([178, 182, 186], [74, 78, 86], N), steelS = cmix([150, 154, 160], [56, 60, 68], N), roof = cmix([120, 124, 130], [40, 42, 48], N);
+    // shadow on the deck, the trucks and wheels
+    agPoly(g, [cityP(x0, y0, z0 - 0.05), cityP(x0 + w, y0, z0 - 0.05), cityP(x0 + w, cr.y1, z0 - 0.05), cityP(x0, cr.y1, z0 - 0.05)], "rgba(0,0,0,0.3)");
+    [0.55, len - 0.55].forEach(function (tu) { agPoly(g, [cityP(x0 + w, y0 + tu - 0.42, z0 - 0.02), cityP(x0 + w, y0 + tu + 0.42, z0 - 0.02), cityP(x0 + w, y0 + tu + 0.42, z0 + 0.2), cityP(x0 + w, y0 + tu - 0.42, z0 + 0.2)], "#1c1e22");
+      [-0.24, 0.24].forEach(function (wo) { var wc = cityP(x0 + w, y0 + tu + wo, z0 + 0.08); g.fillStyle = "#0d0e10"; g.beginPath(); g.arc(wc[0], wc[1], 2.6, 0, 6.283); g.fill(); g.fillStyle = "#5a5e66"; g.beginPath(); g.arc(wc[0], wc[1], 1, 0, 6.283); g.fill(); }); });
+    var zb = z0 + 0.18;
+    // the near end, then the roof, then the long side (it faces the city)
+    var endY = cr.y1;   // the end you can see is always the lower one on screen
+    var en = function (x, z) { return cityP(x, endY, z); };
+    agPoly(g, [en(x0, zb), en(x0 + w, zb), en(x0 + w, zb + H), en(x0, zb + H)], cc(steelS));
+    var isFront = cr.lead && dir > 0, isBack = cr.tail && dir < 0;
+    agPoly(g, [en(x0 + 0.3, zb + 0.55), en(x0 + 0.7, zb + 0.55), en(x0 + 0.7, zb + 1.05), en(x0 + 0.3, zb + 1.05)], cc(cmix([40, 50, 60], [14, 18, 24], N)));   // the end door's window
+    if (isFront || isBack) {
+      var lc = isFront ? [255, 246, 214] : [255, 50, 40];
+      [x0 + 0.14, x0 + w - 0.14].forEach(function (hx) { var hp = en(hx, zb + 0.35); g.fillStyle = cc(lc); g.beginPath(); g.arc(hp[0], hp[1], 1.5, 0, 6.283); g.fill(); if (N > 0.2) cityLight(g, hp[0], hp[1], lc, isFront ? 18 : 10); });
+      // the route sign: the V line, a diamond when it runs express (carrying findings across), a circle when local
+      if (isFront) { var sg = en(x0 + 0.5, zb + 1.02); g.fillStyle = "#0b0c0e"; g.fillRect(sg[0] - 6, sg[1] - 5, 12, 9); g.fillStyle = carry ? "#e8a020" : "#2f7de1"; g.beginPath(); if (carry) { g.moveTo(sg[0], sg[1] - 4.2); g.lineTo(sg[0] + 4.2, sg[1] - 0.5); g.lineTo(sg[0], sg[1] + 3.2); g.lineTo(sg[0] - 4.2, sg[1] - 0.5); } else g.arc(sg[0], sg[1] - 0.5, 3.4, 0, 6.283); g.fill();
+        g.font = "800 4.6px " + P.font; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText("V", sg[0], sg[1] + 1.1); g.textAlign = "left"; }
+    }
+    agPoly(g, [cityP(x0, y0, zb + H), cityP(x0 + w, y0, zb + H), cityP(x0 + w, cr.y1, zb + H), cityP(x0, cr.y1, zb + H)], cc(roof));
+    [0.6, len / 2, len - 0.6].forEach(function (au) { agIsoBox2(g, x0 + 0.25, y0 + au - 0.3, zb + H, 0.5, 0.6, 0.14, cmix([140, 144, 150], [50, 52, 58], N)); });
+    // the side, in old brushed steel gone grimy toward the bottom
+    var O = cityP(x0 + w, cr.y1, zb), U = cityP(x0 + w, cr.y1 - 1, zb), V = cityP(x0 + w, cr.y1, zb + 1);   // left to right as you look at it
+    g.save(); g.transform(U[0] - O[0], U[1] - O[1], V[0] - O[0], V[1] - O[1], O[0], O[1]);   // from here, x runs along the car and y up its side, in world units
+    var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, cc(cmix(steel, [60, 54, 46], 0.35))); gr.addColorStop(0.35, cc(steel)); gr.addColorStop(1, cc(cmix(steel, [255, 255, 255], 0.12)));
+    g.fillStyle = gr; g.fillRect(0, 0, len, H);
+    g.strokeStyle = "rgba(0,0,0,0.18)"; g.lineWidth = 0.012; for (var rv = 0.1; rv < len; rv += 0.1) { g.beginPath(); g.moveTo(rv, 0.03); g.lineTo(rv, H - 0.03); g.stroke(); }   // the fluting
+    // the piece: a word in fat letters, outlined in black, across the lower half
+    // (text is set at 50px and scaled down to world units: canvases don't draw fonts a fraction of a pixel tall well)
+    var pc = Gf.piece, fs = 0.5, k = fs / 50;
+    g.save(); g.translate(len * 0.08, 0.1); g.scale(k, -k); g.font = "italic 900 50px Impact, 'Arial Black', system-ui, sans-serif";
+    var m = Math.max(1, g.measureText(pc).width), sx = Math.min(1.6, (len * 0.84) / (m * k)); g.scale(sx, 1);
+    var pg = g.createLinearGradient(0, -40, 0, 0); pg.addColorStop(0, cc(Gf.c1)); pg.addColorStop(0.55, cc(Gf.c2)); pg.addColorStop(1, cc(Gf.c3));
+    g.lineJoin = "round"; g.strokeStyle = "#0a0a0c"; g.lineWidth = 9; g.strokeText(pc, 0, 0); g.strokeStyle = cc(cmix(Gf.c3, [255, 255, 255], 0.6)); g.lineWidth = 3; g.strokeText(pc, 1.2, -1.2); g.fillStyle = pg; g.fillText(pc, 0, 0);
+    g.fillStyle = "rgba(255,255,255,0.75)"; for (var hl = 0; hl < 6; hl++) g.fillRect(4 + hl * m / 6, -34, 4, 3);   // shine
+    g.restore();
+    // throw-ups and tags over everything, the way the cars really looked
+    Gf.ups.forEach(function (t) { g.save(); g.translate(t.u, H - 0.08); g.scale(0.22 / 50, -0.22 / 50); g.font = "900 50px 'Arial Black', system-ui, sans-serif"; g.lineJoin = "round"; g.lineWidth = 9; g.strokeStyle = "#0a0a0c"; g.strokeText(t.w, 0, 50); g.fillStyle = cc(t.col); g.fillText(t.w, 0, 50); g.restore(); });
+    Gf.tags.forEach(function (t) { g.save(); g.translate(t.u, t.v); g.rotate(t.r); g.scale(t.s / 50, -t.s / 50); g.font = "italic 700 50px 'Brush Script MT', 'Segoe Script', cursive"; g.fillStyle = cc(t.col, 0.9); g.fillText(t.w, 0, 0); g.restore(); });
+    // windows and doors, painted over in places, lit from inside after dark
+    var winZ0 = 0.6, winZ1 = 0.92;
+    for (var wu = 0.25; wu < len - 0.3; wu += 0.55) {
+      var door = Math.abs(wu - len / 3) < 0.3 || Math.abs(wu - 2 * len / 3) < 0.3;
+      if (door) { g.fillStyle = "rgba(0,0,0,0.28)"; g.fillRect(wu - 0.02, 0.04, 0.42, 0.96); g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = 0.015; g.beginPath(); g.moveTo(wu + 0.19, 0.04); g.lineTo(wu + 0.19, 1); g.stroke(); }
+      var lit = N > 0.3, wg = g.createLinearGradient(0, winZ0, 0, winZ1); wg.addColorStop(0, lit ? "rgba(255,226,160,0.95)" : "rgba(40,52,66,0.95)"); wg.addColorStop(1, lit ? "rgba(255,240,200,0.9)" : "rgba(130,150,170,0.85)");
+      g.fillStyle = wg; g.fillRect(wu, winZ0, door ? 0.15 : 0.38, winZ1 - winZ0); if (door) g.fillRect(wu + 0.23, winZ0, 0.15, winZ1 - winZ0);
+      if (lit && cityHash(cr.i * 31 + Math.round(wu * 10)) > 0.55) { g.fillStyle = "rgba(30,24,20,0.55)"; g.beginPath(); g.arc(wu + 0.19, winZ0 + 0.1, 0.06, 0, 6.283); g.fill(); g.fillRect(wu + 0.13, winZ0, 0.12, 0.08); }   // a rider
+      if (cityHash(cr.i * 17 + Math.round(wu * 10)) > 0.6) { g.strokeStyle = cc(Gf.c1, 0.85); g.lineWidth = 0.02; g.beginPath(); g.moveTo(wu + 0.03, winZ0 + 0.05); for (var sc = 0; sc < 5; sc++) g.lineTo(wu + 0.05 + sc * 0.06, winZ0 + 0.05 + (sc % 2) * 0.12); g.stroke(); }   // scratchiti
+    }
+    g.fillStyle = "rgba(0,0,0,0.35)"; g.fillRect(0, 0, len, 0.04); g.fillRect(0, H - 0.03, len, 0.03);
+    g.save(); g.translate(len - 0.5, 0.98); g.scale(0.1 / 50, -0.1 / 50); g.fillStyle = "#101114"; g.font = "700 50px system-ui, sans-serif"; g.fillText(String(7400 + cr.i * 3 + 1), 0, 0); g.restore();   // the car number
+    g.restore();
+    if (N > 0.3) { var mid = cityP(x0 + w, y0 + len / 2, zb + 0.75); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.22 * N; g.save(); g.translate(mid[0], mid[1]); g.scale(2.4, 0.9); g.drawImage(cityGlow([255, 214, 150]), -20, -20, 40, 40); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+  }
+  function agIsoBox2(g, x, y, z, w, d, h, col) {
+    agPoly(g, [cityP(x, y + d, z), cityP(x + w, y + d, z), cityP(x + w, y + d, z + h), cityP(x, y + d, z + h)], cc(col));
+    agPoly(g, [cityP(x + w, y, z), cityP(x + w, y + d, z), cityP(x + w, y + d, z + h), cityP(x + w, y, z + h)], cc(cmix(col, [0, 0, 0], 0.25)));
+    agPoly(g, [cityP(x, y, z + h), cityP(x + w, y, z + h), cityP(x + w, y + d, z + h), cityP(x, y + d, z + h)], cc(cmix(col, [255, 255, 255], 0.15)));
   }
 
   /* ----- each agent walks with its team: Research & Verification and Strategy & Optimization ----- */
