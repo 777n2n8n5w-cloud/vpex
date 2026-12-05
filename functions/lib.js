@@ -1202,6 +1202,20 @@ function placingList(plan) {
   return out;
 }
 
+
+// The golden hour: when the call plan's best window opens, each rep hears "dial now", with the numbers behind it
+function goldenMessage(w, base, calls) {
+  const h = Number(w.lh), hr = (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  return { kind: "golden", title: str("Golden hour: call " + w.zone + " leads now", 90),
+    body: str("It's " + hr + " there. " + w.rate + "% pick up at that hour vs " + base + "% on average (from " + Number(calls || 0).toLocaleString("en-US") + " of your calls). " + Number(w.n || 0).toLocaleString("en-US") + " leads ready.", 170),
+    link: APP_URL, tag: "vpex-golden", leadId: "", office: "" };
+}
+function goldenDue(plan, now) {
+  if (!plan || !Array.isArray(plan.windows)) return [];
+  const sent = plan.sent || {};
+  return plan.windows.filter(function (w) { return w && typeof w.at === "number" && w.at <= now + 5 * 60000 && w.at > now - 10 * 60000 && !sent[w.id]; });
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -1214,7 +1228,7 @@ module.exports = {
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
-  AGENT_IDS, agentLink, RIVALS, RIVAL_NEWS, pageText, rivalPrices, placingList,
+  goldenMessage, goldenDue, AGENT_IDS, agentLink, RIVALS, RIVAL_NEWS, pageText, rivalPrices, placingList,
   INTEL_WATCH, yahooHistUrl, stooqUrl, stooqSym, parseYahooHist, parseStooq, nyParts, marketOpen, marketRead, GH_REPO, ghRunsUrl, auditChecks,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
   agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };
