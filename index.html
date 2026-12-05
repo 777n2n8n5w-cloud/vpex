@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-04">
+<meta name="vpex-build" content="2027-04-05">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -29082,9 +29082,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       add({ id: "sec:w" + i, dist: "security", kind: "fill", x: 30.9 + (i % 3) * 4.4, y: i < 3 ? 66.8 : 76, w: 0.9, d: 0.9, h: 2.2, col: x[1] ? P.good : P.grey, lc: x[1] ? P.good : P.grey, lit: x[1] ? 0.8 : 0.1, base: [30, 30, 38], roof: "light", name: x[0], sub: x[1] ? "Watching" : "Off", act: function () { agOpenView("security", "security"); } }); });
     // Pulse Square and Dispatch
     add({ id: "pq:mast", dist: "pulse", kind: "fill", x: 21.2, y: 85.2, w: 1.6, d: 1.6, h: 5.4, col: P.warm, lc: P.warm, lit: 0.7, base: [40, 32, 26], roof: "antenna", name: "Pulse", tagline: "What's happening now", act: function () { cityOpen("pulse"); } });
-    add({ id: "dp:hq", dist: "dispatch", kind: "fill", x: 34.8, y: 84.8, w: 2.8, d: 2.8, h: 2.2 + Math.min(3, (CITY.need || 0) * 0.25), col: P.warn, lc: CITY.alerts ? P.bad : P.warn, lit: CITY.need ? 0.9 : 0.2, base: [40, 34, 22], roof: CITY.alerts ? "alarm" : "light", name: "Dispatch", tagline: agDistStat("dispatch"), act: function () { cityOpen("dispatch"); } });
+    add({ id: "dp:hq", dist: "dispatch", kind: "fill", x: 37.8, y: 81.2, w: 2.6, d: 2.6, h: 2.2 + Math.min(3, (CITY.need || 0) * 0.25), col: P.warn, lc: CITY.alerts ? P.bad : P.warn, lit: CITY.need ? 0.9 : 0.2, base: [40, 34, 22], roof: CITY.alerts ? "alarm" : "light", name: "Dispatch", tagline: agDistStat("dispatch"), act: function () { cityOpen("dispatch"); } });
     try { agCityModel2(add, P); } catch (e) { if (window.console) console.warn("Command City model:", e && e.message); }
-    for (var t = 0; t < 30; t++) { var tx = 2.6 + cityHash(t * 17 + 5) * 10.8, ty = 80.6 + cityHash(t * 31 + 9) * 10.8; if (Math.abs(tx - 8) < 2.2 && Math.abs(ty - 86) < 2) continue; add({ id: "river:t" + t, dist: "river", kind: "tree", x: tx, y: ty, w: 0.6, d: 0.6, h: 0.9 + cityHash(t * 7) * 0.9, lit: 0 }); }
+    for (var t = 0; t < 30; t++) { var tx = 2.6 + cityHash(t * 17 + 5) * 10.8, ty = 80.6 + cityHash(t * 31 + 9) * 10.8; if (tx > 2.6 && tx < 11.6 && ty > 80.2 && ty < 91.2) continue; add({ id: "river:t" + t, dist: "river", kind: "tree", x: tx, y: ty, w: 0.6, d: 0.6, h: 0.9 + cityHash(t * 7) * 0.9, lit: 0 }); }
   }
 
   /* ----- the high-speed line between the two sides ----- */
@@ -29237,7 +29237,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var V = agVisitors();
     [13.4, 15.9].forEach(function (gx, i) { add({ id: "gate:" + i, dist: "security", kind: "fill", x: gx, y: -1.7, w: 0.7, d: 0.7, h: 2.4, col: [210, 200, 186], lc: V.length ? P.warn : P.good, lit: 0.6, base: [60, 56, 52], roof: "light", gate: i === 1, name: "The gate", tagline: V.length ? V.length + " waiting to be let in" : "No one waiting", act: function () { agOpen("sec"); } }); });
     // the holiday trees, when it's the season
-    var Hd = agHoliday(); if (Hd && Hd.tree) [[8, 8, "park"], [8, 86, "river"]].forEach(function (t, i) { add({ id: "decor:tree" + i, dist: t[2], kind: "tree", x: t[0] - 0.3, y: t[1] - 0.3, w: 0.6, d: 0.6, h: 0.01, lit: 0, bigTree: true }); });
+    var Hd = agHoliday(); if (Hd && Hd.tree) add({ id: "decor:greattree", dist: "river", kind: "tree", x: 4.9, y: 84.1, w: 0.6, d: 0.6, h: 0.01, lit: 0, greatTree: true });
+    add({ id: "decor:church", dist: "dispatch", kind: "tree", x: 34.9, y: 89.3, w: 0.6, d: 0.6, h: 0.01, lit: 0, church: true });
   }
   function agViewHtml2(kind) { return kind === "investors" ? agInvestorsHtml() : kind === "placing" ? agPlacingHtml() : kind === "rivals" ? agRivalsHtml() : null; }
   function agViewSub2(kind) {
@@ -29268,7 +29269,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
 
   /* ----- drawn with each building, so it sits at the right depth: holiday lights, frost, the reservoir's level, the gate's arch, the big trees ----- */
   function agDecor(g, b, T, N, z) {
-    if (b.bigTree) { agBigTree(g, b, T, N); return; }
+    if (b.greatTree) { agGreatTree(g, b, T, N); return; }
+    if (b.church) { var co = cityP(25.4, 0, 0); g.save(); g.translate(co[0], co[1]); agChurch(g, T, N); g.restore(); return; }
     if (b.kind === "tree" || b.kind === "ghost" || b.kind === "light" || b.hh < 0.4) return;
     var x = b.x, y = b.y, w = b.w, d = b.d, h = b.hh;
     if (b.res) {   // the water level, inside the tank's glass
@@ -29297,25 +29299,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       }
     });
   }
-  function agBigTree(g, b, T, N) {
-    var cx = b.x + 0.3, cy = b.y + 0.3, base = cityP(cx, cy, 0), H = agHoliday(), pal = H ? H.pal : [[255, 212, 96]];
-    g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(base[0], base[1], 26, 9, 0, 0, 6.283); g.fill();
-    g.fillStyle = "#5a3b22"; g.fillRect(base[0] - 3, base[1] - 10, 6, 10);
-    for (var lv = 0; lv < 4; lv++) {   // four tiers of green, each a little darker below
-      var y0 = base[1] - 8 - lv * 15, wdt = 26 - lv * 5.5, top = y0 - 22;
-      g.fillStyle = cc(cmix([34, 120, 70], [8, 40, 26], N * 0.6 + lv * 0.04)); g.beginPath(); g.moveTo(base[0] - wdt, y0); g.lineTo(base[0], top); g.lineTo(base[0] + wdt, y0); g.closePath(); g.fill();
-      g.fillStyle = "rgba(255,255,255," + (agFrosty() ? 0.5 : 0.08).toFixed(2) + ")"; g.beginPath(); g.moveTo(base[0] - wdt * 0.5, y0 - 11); g.lineTo(base[0], top); g.lineTo(base[0] + wdt * 0.35, y0 - 13); g.closePath(); g.fill();
-      for (var i = 0; i < 7; i++) { var t = (i + 0.5) / 7, px = base[0] - wdt * 0.9 + wdt * 1.8 * t, py = y0 - 3 - Math.sin(t * Math.PI) * 3, c = pal[(i + lv + Math.floor(T * 2)) % pal.length];
-        g.fillStyle = cc(c, 0.6 + 0.4 * Math.sin(T * 4 + i * 1.7 + lv)); g.beginPath(); g.arc(px, py, 1.7, 0, 6.283); g.fill(); }
-    }
-    var st = [base[0], base[1] - 8 - 3 * 15 - 24];
-    cityLight(g, st[0], st[1], [255, 220, 120], 26 + 6 * Math.sin(T * 2));
-    g.fillStyle = "#ffe08a"; g.beginPath(); for (var p = 0; p < 10; p++) { var r = p % 2 ? 2.6 : 6, a = -Math.PI / 2 + p * Math.PI / 5; g.lineTo(st[0] + Math.cos(a) * r, st[1] + Math.sin(a) * r); } g.closePath(); g.fill();
-  }
-
   /* ----- on the water: deal boats, light on the waves after dark, and cloud shadows by day ----- */
   function agWater(g, N, T) {
     AG.spots = [];
+    agRink(g, N, T);
     // lit windows reflected in the sea and the channel
     if (N > 0.25) { g.globalCompositeOperation = "lighter";
       CITY.B.forEach(function (b) { if (b.lit < 0.3 || b.kind === "tree") return; var shore = b.x + b.w > 39 ? "sea" : (b.y + b.d > 40 && b.y + b.d <= 46) || (b.y >= 50 && b.y < 56) ? "ch" : ""; if (!shore) return;
@@ -29466,6 +29453,185 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   window.addEventListener("hashchange", function () { var m = /^#command\/([a-z_]+)/.exec(location.hash); if (!m) return; if (!CMD.on && cmdCan()) openCommand(); agDeepLink(m[1]); });
 
   document.addEventListener("pointerdown", function (e) { if (AG.touring && e.target && e.target.id === "cxcCv" && AG.tourStop) AG.tourStop(); }, true);
+
+  /* ===== the plaza (VPEX's park): the great tree and the skating rink; the cathedral in Riverside Park ===== */
+  function agPoly(g, pts, col) { g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fill(); }
+  function agRinkOn() { var n = agNyNow(); return (n.m === 11 && n.d >= 15) || n.m === 12 || n.m <= 2 || (n.m === 3 && n.d <= 15); }
+  // stone in daylight, warm and floodlit after dark
+  function agStone(N, k) { return cmix(cmix([226, 218, 202], [150, 136, 118], N * 0.75), [255, 214, 160], N * 0.18) .map(function (v) { return v * k; }); }
+
+  /* ----- the rink: the park's pond frozen over for the season, with skaters going round ----- */
+  function agRink(g, N, T) {
+    if (!agRinkOn()) return;
+    var c = cityP(8, 87.2, 0), rx = 2.6 * CS * 1.414, ry = 1.3 * CS * 1.414;
+    // the sunken rink: a stone rim, then the ice
+    g.fillStyle = cc(agStone(N, 0.78)); g.beginPath(); g.ellipse(c[0], c[1], rx + 7, ry + 4, 0, 0, 6.283); g.fill();
+    var ice = g.createLinearGradient(c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry);
+    ice.addColorStop(0, cc(cmix([236, 246, 255], [120, 150, 190], N))); ice.addColorStop(0.55, cc(cmix([206, 228, 248], [80, 110, 160], N))); ice.addColorStop(1, cc(cmix([236, 246, 255], [110, 140, 186], N)));
+    g.fillStyle = ice; g.beginPath(); g.ellipse(c[0], c[1], rx, ry, 0, 0, 6.283); g.fill();
+    g.strokeStyle = cc([255, 255, 255], 0.35); g.lineWidth = 0.8;   // skate marks
+    for (var m = 0; m < 6; m++) { g.beginPath(); g.ellipse(c[0], c[1], rx * (0.45 + m * 0.08), ry * (0.45 + m * 0.08), 0, m, m + 2.2); g.stroke(); }
+    var H = agHoliday();
+    if (N > 0.3 && H && H.tree) {   // the tree's lights in the ice
+      g.globalCompositeOperation = "lighter"; for (var r = 0; r < 26; r++) { var a = -Math.PI / 2 + (cityHash(r * 3) - 0.5) * 1.3, d = cityHash(r * 7) * 0.8; g.fillStyle = cc(H.pal[r % H.pal.length], 0.25 * N * (0.6 + 0.4 * Math.sin(T * 3 + r))); g.fillRect(c[0] + Math.cos(a) * rx * d - 1, c[1] + Math.sin(a) * ry * d, 2, 5); } g.globalCompositeOperation = "source-over";
+    }
+    // the gold railing and its lamps
+    g.strokeStyle = cc(cmix([214, 176, 92], [255, 206, 120], N)); g.lineWidth = 1.6; g.beginPath(); g.ellipse(c[0], c[1], rx + 3, ry + 1.6, 0, 0, 6.283); g.stroke();
+    for (var p = 0; p < 16; p++) { var t = p / 16 * 6.283, px = c[0] + Math.cos(t) * (rx + 3), py = c[1] + Math.sin(t) * (ry + 1.6); g.fillStyle = cc([214, 176, 92]); g.fillRect(px - 0.8, py - 6, 1.6, 6); if (N > 0.3) cityLight(g, px, py - 7, [255, 214, 150], 10); }
+    // a ring of flags behind the rink
+    for (var f = 0; f < 11; f++) { var ft = Math.PI + 0.25 + f / 10 * (Math.PI - 0.5), fx = c[0] + Math.cos(ft) * (rx + 16), fy = c[1] + Math.sin(ft) * (ry + 9);
+      g.strokeStyle = cc([200, 204, 214]); g.lineWidth = 1; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy - 20); g.stroke();
+      var wav = Math.sin(T * 3 + f) * 1.5; g.fillStyle = cc([[214, 58, 64], [40, 90, 190], [240, 240, 244], [40, 150, 90], [250, 190, 50]][f % 5]); g.beginPath(); g.moveTo(fx, fy - 20); g.lineTo(fx + 8, fy - 18 + wav); g.lineTo(fx, fy - 14); g.closePath(); g.fill(); }
+    // skaters, round and round (counterclockwise, as at the real rinks), a few holding hands
+    for (var k = 0; k < 14; k++) {
+      var rr = 0.38 + cityHash(k * 11) * 0.5, sp = 0.18 + cityHash(k * 5) * 0.16, ang = (CITY.rm ? 0 : -T * sp) + k * 0.45 + cityHash(k) * 6, sx = c[0] + Math.cos(ang) * rx * rr, sy = c[1] + Math.sin(ang) * ry * rr;
+      var coat = [[214, 58, 64], [40, 90, 190], [250, 190, 50], [40, 150, 90], [150, 70, 200], [240, 240, 244]][k % 6], lean = Math.cos(ang) * 1.6, kick = CITY.rm ? 0 : Math.sin(T * 6 + k) * 1.2;
+      g.fillStyle = "rgba(0,0,40,0.18)"; g.beginPath(); g.ellipse(sx, sy, 3, 1.1, 0, 0, 6.283); g.fill();
+      g.strokeStyle = "#20242e"; g.lineWidth = 1.2; g.lineCap = "round"; g.beginPath(); g.moveTo(sx - 0.8, sy - 4); g.lineTo(sx - 1 - kick, sy); g.moveTo(sx + 0.8, sy - 4); g.lineTo(sx + 1 + kick, sy); g.stroke();
+      g.fillStyle = cc(coat); cityRR(g, sx - 2 + lean * 0.4, sy - 9.5, 4, 5.6, 1.6); g.fill();
+      g.fillStyle = "#eadfd3"; g.beginPath(); g.arc(sx + lean * 0.6, sy - 11.2, 1.6, 0, 6.283); g.fill();
+      g.fillStyle = cc(k % 6 === 5 ? [214, 58, 64] : [240, 240, 244]); g.fillRect(sx - 1.6 + lean * 0.6, sy - 13.2, 3.2, 1.1);   // a knit hat
+    }
+  }
+
+  /* ----- the great tree: a towering spruce behind the rink, strung with thousands of lights and crowned with a star ----- */
+  function agGreatTree(g, b, T, N) {
+    var B = cityP(b.x + 0.3, b.y + 0.3, 0), Hp = 11.5 * CS * CHZ, Wb = 64, H = agHoliday(), pal = [[255, 64, 64], [64, 220, 110], [70, 130, 255], [255, 206, 70], [255, 150, 40], [240, 246, 255], [255, 90, 200]];
+    // shadow and the base, wrapped
+    g.fillStyle = "rgba(0,0,0,0.28)"; g.beginPath(); g.ellipse(B[0] + 10, B[1] + 2, Wb * 1.05, Wb * 0.36, 0, 0, 6.283); g.fill();
+    g.fillStyle = "#4a3020"; g.fillRect(B[0] - 4, B[1] - 14, 8, 14);
+    // the boughs: eleven tiers, each with drooping tips, lit from the left
+    var tiers = 11, wOf = function (u) { return Wb * Math.pow(1 - u, 1.08); };
+    for (var i = 0; i < tiers; i++) {
+      var u0 = i / tiers * 0.94, yb = B[1] - 10 - u0 * Hp, w = wOf(u0) + 4, top = B[1] - 10 - Math.min(1, u0 + 0.2) * Hp;
+      var gr = g.createLinearGradient(B[0] - w, 0, B[0] + w, 0);
+      gr.addColorStop(0, cc(cmix([46, 120, 72], [14, 44, 30], N))); gr.addColorStop(0.55, cc(cmix([26, 88, 52], [8, 30, 20], N))); gr.addColorStop(1, cc(cmix([14, 56, 34], [4, 18, 12], N)));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(B[0], top);
+      var n = 9; for (var j = 0; j <= n; j++) { var t = j / n, px = B[0] + w * (t * 2 - 1), droop = 4 + Math.abs(Math.sin(t * Math.PI)) * 7; g.lineTo(px, yb + (j % 2 ? -3 : droop * 0.5) + Math.sin(t * Math.PI) * 4); }
+      g.closePath(); g.fill();
+      if (agFrosty()) { g.fillStyle = "rgba(250,252,255,0.55)"; g.beginPath(); g.moveTo(B[0] - w * 0.6, yb - 8); g.lineTo(B[0], top + 4); g.lineTo(B[0] - w * 0.15, yb - 10); g.closePath(); g.fill(); }
+    }
+    // the lights: strands spiraling up the tree, only the near side, twinkling
+    var lit = N > 0.25 ? 1 : 0.55;
+    g.globalCompositeOperation = N > 0.25 ? "lighter" : "source-over";
+    for (var k = 0; k < 230; k++) {
+      var u = (k + 0.5) / 230, ang = k * 2.39996, s = Math.sin(ang); if (s < -0.2) continue;
+      var w2 = wOf(u * 0.94) * 0.9, x = B[0] + Math.cos(ang) * w2, y = B[1] - 14 - u * Hp * 0.93 + s * 3, c = pal[k % pal.length], tw = 0.55 + 0.45 * Math.sin(T * (2 + (k % 5)) + k);
+      g.fillStyle = cc(c, lit * tw * (0.55 + 0.45 * s)); g.beginPath(); g.arc(x, y, N > 0.25 ? 2.1 : 1.6, 0, 6.283); g.fill();
+      if (N > 0.4 && k % 4 === 0) { g.globalAlpha = 0.35 * tw; g.drawImage(cityGlow(c), x - 7, y - 7, 14, 14); g.globalAlpha = 1; }
+    }
+    g.globalCompositeOperation = "source-over";
+    // the star: twelve points, faceted, with light streaming off it
+    var st = [B[0], B[1] - 14 - Hp * 0.97 - 6], R = 13, pulse = 0.85 + 0.15 * Math.sin(T * 2);
+    cityLight(g, st[0], st[1], [255, 226, 140], (44 + 10 * Math.sin(T * 1.5)) * (0.6 + 0.4 * N));
+    if (!CITY.rm && N > 0.2) { g.strokeStyle = "rgba(255,240,200," + (0.35 * N).toFixed(2) + ")"; g.lineWidth = 1; for (var r = 0; r < 8; r++) { var ra = T * 0.3 + r * Math.PI / 4, l = 26 + 10 * Math.sin(T * 2 + r); g.beginPath(); g.moveTo(st[0] + Math.cos(ra) * 8, st[1] + Math.sin(ra) * 8); g.lineTo(st[0] + Math.cos(ra) * l, st[1] + Math.sin(ra) * l); g.stroke(); } }
+    for (var q = 0; q < 12; q++) {
+      var a0 = -Math.PI / 2 + q * Math.PI / 6, a1 = a0 + Math.PI / 12, a2 = a0 - Math.PI / 12, tip = [st[0] + Math.cos(a0) * R * pulse, st[1] + Math.sin(a0) * R * pulse];
+      g.fillStyle = q % 2 ? "#ffe6a0" : "#fff6d8"; g.beginPath(); g.moveTo(st[0], st[1]); g.lineTo(st[0] + Math.cos(a2) * R * 0.42, st[1] + Math.sin(a2) * R * 0.42); g.lineTo(tip[0], tip[1]); g.closePath(); g.fill();
+      g.fillStyle = q % 2 ? "#f2c860" : "#ffd97a"; g.beginPath(); g.moveTo(st[0], st[1]); g.lineTo(tip[0], tip[1]); g.lineTo(st[0] + Math.cos(a1) * R * 0.42, st[1] + Math.sin(a1) * R * 0.42); g.closePath(); g.fill();
+    }
+    g.fillStyle = "#fffdf2"; g.beginPath(); g.arc(st[0], st[1], 3, 0, 6.283); g.fill();
+  }
+
+  /* ----- the cathedral in Riverside Park: Gothic, in pale stone, twin spires and a cross over every peak ----- */
+  function agCross(g, x, y, z, size, N, T) {   // a Latin cross: the long upright, the crossbar a third of the way down
+    var a = cityP(x, y, z), top = cityP(x, y, z + size), bar = cityP(x, y, z + size * 0.68), arm = size * 0.3 * CS;
+    if (N > 0.25) cityLight(g, bar[0], bar[1], [255, 222, 150], 12 + 8 * N);
+    g.lineCap = "butt"; g.strokeStyle = cc(cmix([212, 172, 80], [255, 214, 120], N)); g.lineWidth = Math.max(1.6, size * 3.2);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(top[0], top[1]); g.moveTo(bar[0] - arm, bar[1]); g.lineTo(bar[0] + arm, bar[1]); g.stroke();
+    g.strokeStyle = "rgba(255,248,220,0.7)"; g.lineWidth = 0.7; g.beginPath(); g.moveTo(a[0] - 0.6, a[1]); g.lineTo(top[0] - 0.6, top[1]); g.stroke();
+  }
+  function agLancet(g, plane, u0, u1, z0, z1, glass, N, T, seed) {   // a pointed window on a wall: plane(u, z) gives the screen point
+    var mid = (u0 + u1) / 2, spring = z1 - (u1 - u0) * 0.9, pts = [plane(u0, z0), plane(u1, z0), plane(u1, spring)];
+    for (var i = 1; i < 6; i++) { var t = i / 6; pts.push(plane(u1 - (u1 - mid) * Math.sin(t * Math.PI / 2), spring + (z1 - spring) * Math.sin(t * Math.PI / 2) * 0.98 + (z1 - spring) * t * 0.02)); }
+    pts.push(plane(mid, z1));
+    for (var j = 5; j >= 1; j--) { var s = j / 6; pts.push(plane(u0 + (mid - u0) * Math.sin(s * Math.PI / 2), spring + (z1 - spring) * Math.sin(s * Math.PI / 2))); }
+    pts.push(plane(u0, spring));
+    agPoly(g, pts, cc(cmix([40, 46, 62], [20, 22, 34], N)));   // the stone reveal
+    if (glass) {   // stained glass: jewel colors in panes, glowing from inside after dark
+      var cols = [[40, 90, 200], [200, 40, 60], [240, 190, 60], [40, 150, 100], [130, 60, 190]], rows = 5;
+      g.save(); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) g.lineTo(pts[k][0], pts[k][1]); g.closePath(); g.clip();
+      for (var r = 0; r < rows; r++) for (var cI = 0; cI < 2; cI++) { var zz0 = z0 + (z1 - z0) * r / rows, zz1 = z0 + (z1 - z0) * (r + 1) / rows, uu0 = u0 + (u1 - u0) * cI / 2, uu1 = u0 + (u1 - u0) * (cI + 1) / 2;
+        var col = cols[(r * 2 + cI + seed) % cols.length]; agPoly(g, [plane(uu0, zz0), plane(uu1, zz0), plane(uu1, zz1), plane(uu0, zz1)], cc(cmix(cmix(col, [20, 22, 34], 0.25), cmix(col, [255, 240, 200], 0.3), N), 0.95)); }
+      g.restore();
+      g.strokeStyle = cc(agStone(N, 0.6)); g.lineWidth = 0.6; var m0 = plane(mid, z0), m1 = plane(mid, z1 - 0.1); g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
+      if (N > 0.3) { var cg = plane(mid, (z0 + z1) / 2); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.3 * N * (0.85 + 0.15 * Math.sin(T * 0.8 + seed)); g.drawImage(cityGlow([255, 190, 120]), cg[0] - 12, cg[1] - 14, 24, 28); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    }
+  }
+  function agRose(g, plane, cu, cz, r, N, T) {   // the rose window: twelve petals of colored glass in stone tracery
+    var pt = function (a, rr) { return plane(cu + Math.cos(a) * rr, cz + Math.sin(a) * rr); }, ring = [];
+    for (var i = 0; i < 28; i++) ring.push(pt(i / 28 * 6.283, r * 1.12));
+    agPoly(g, ring, cc(agStone(N, 0.62)));
+    var cols = [[40, 90, 200], [200, 40, 60], [240, 190, 60], [40, 150, 100], [130, 60, 190], [40, 160, 200]];
+    for (var p = 0; p < 12; p++) { var a0 = p / 12 * 6.283, a1 = (p + 1) / 12 * 6.283, col = cols[p % cols.length], tw = 0.8 + 0.2 * Math.sin(T + p);
+      agPoly(g, [pt(0, 0), pt(a0 + 0.04, r * 0.96), pt((a0 + a1) / 2, r), pt(a1 - 0.04, r * 0.96)], cc(cmix(cmix(col, [20, 22, 34], 0.25), cmix(col, [255, 240, 200], 0.35 * tw), N))); }
+    var hub = []; for (var h = 0; h < 14; h++) hub.push(pt(h / 14 * 6.283, r * 0.24)); agPoly(g, hub, cc(cmix([240, 200, 80], [255, 220, 120], N)));
+    g.strokeStyle = cc(agStone(N, 0.85)); g.lineWidth = 0.7; g.beginPath(); for (var s = 0; s < 12; s++) { var a = pt(s / 12 * 6.283, r * 0.24), b = pt(s / 12 * 6.283, r); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); } g.stroke();
+    if (N > 0.3) { var c = plane(cu, cz); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.45 * N; g.drawImage(cityGlow([255, 170, 110]), c[0] - 22, c[1] - 22, 44, 44); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+  }
+  function agIsoBox(g, x, y, z, w, d, h, N) {   // a stone block: its two near walls and its top, lit from the upper left
+    var P = function (a, b, c) { return cityP(a, b, c); };
+    agPoly(g, [P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], cc(agStone(N, 0.92)));
+    agPoly(g, [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], cc(agStone(N, 0.74)));
+    agPoly(g, [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], cc(agStone(N, 1.04)));
+    g.strokeStyle = cc(agStone(N, 0.55), 0.5); g.lineWidth = 0.5;   // courses of stone
+    for (var k = 1; k < h / 0.45; k++) { var a = P(x, y + d, z + k * 0.45), b = P(x + w, y + d, z + k * 0.45), c = P(x + w, y, z + k * 0.45); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke(); }
+  }
+  function agSpire(g, x, y, z, w, d, h, N) {   // a pyramid of slate on a tower, with a pinnacle at each corner
+    var ax = x + w / 2, ay = y + d / 2, A = cityP(ax, ay, z + h);
+    agPoly(g, [cityP(x, y + d, z), cityP(x + w, y + d, z), A], cc(cmix([108, 118, 132], [48, 54, 68], N)));
+    agPoly(g, [cityP(x + w, y, z), cityP(x + w, y + d, z), A], cc(cmix([78, 88, 104], [34, 38, 50], N)));
+    g.strokeStyle = cc(cmix([150, 160, 176], [70, 78, 96], N), 0.7); g.lineWidth = 0.5;
+    for (var k = 1; k < 6; k++) { var t = k / 6, p0 = cityP(x + (ax - x) * t, y + d + (ay - y - d) * t, z + h * t), p1 = cityP(x + w + (ax - x - w) * t, y + d + (ay - y - d) * t, z + h * t), p2 = cityP(x + w + (ax - x - w) * t, y + (ay - y) * t, z + h * t); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }
+    [[x, y + d], [x + w, y + d], [x + w, y]].forEach(function (c) { var b0 = cityP(c[0], c[1], z), t0 = cityP(c[0], c[1], z + 0.9); agPoly(g, [[b0[0] - 2.2, b0[1]], [b0[0] + 2.2, b0[1]], t0], cc(agStone(N, 0.86))); });
+  }
+  function agChurch(g, T, N) {
+    var x0 = 6.6, y0 = 82.6;
+    // the forecourt and its steps
+    agPoly(g, [cityP(5.6, 89.4), cityP(10.4, 89.4), cityP(10.4, 91.6), cityP(5.6, 91.6)], cc(cmix([206, 200, 188], [70, 66, 62], N)));
+    for (var s = 0; s < 3; s++) agPoly(g, [cityP(7.2, 89.4 + s * 0.22, 0.12 * (3 - s)), cityP(8.8, 89.4 + s * 0.22, 0.12 * (3 - s)), cityP(8.8, 89.62 + s * 0.22, 0.12 * (3 - s)), cityP(7.2, 89.62 + s * 0.22, 0.12 * (3 - s))], cc(agStone(N, 0.95 - s * 0.05)));
+    // the nave, its slate roof, and buttresses between tall stained-glass windows
+    agIsoBox(g, x0, y0, 0, 2.8, 5.4, 3, N);
+    agPoly(g, [cityP(9.4, 82.6, 3), cityP(9.4, 88, 3), cityP(8, 88, 4.6), cityP(8, 82.6, 4.6)], cc(cmix([84, 94, 110], [34, 38, 50], N)));
+    g.strokeStyle = cc(cmix([212, 172, 80], [140, 112, 60], N)); g.lineWidth = 1; var rg0 = cityP(8, 82.6, 4.6), rg1 = cityP(8, 88, 4.6); g.beginPath(); g.moveTo(rg0[0], rg0[1]); g.lineTo(rg1[0], rg1[1]); g.stroke();
+    var nr = function (u, z) { return cityP(9.4, u, z); };
+    [82.95, 83.65, 86.0, 86.7, 87.4].forEach(function (u, i) { agLancet(g, nr, u, u + 0.4, 0.7, 2.55, true, N, T, i); });
+    [83.45, 85.8, 86.55, 87.25].forEach(function (u) { agIsoBox(g, 9.4, u - 0.08, 0, 0.28, 0.16, 2.6, N); agPoly(g, [cityP(9.4, u + 0.08, 2.6), cityP(9.68, u + 0.08, 2.6), cityP(9.4, u + 0.08, 3.1)], cc(agStone(N, 0.88))); });
+    // the transept's south arm, with its own small rose and a cross on the gable
+    agIsoBox(g, 9.4, 84.2, 0, 0.9, 1.4, 2.8, N);
+    agPoly(g, [cityP(9.4, 85.6, 2.8), cityP(10.3, 85.6, 2.8), cityP(10.3, 84.9, 4.1), cityP(9.4, 84.9, 4.1)], cc(cmix([96, 106, 122], [40, 44, 58], N)));
+    agPoly(g, [cityP(10.3, 84.2, 2.8), cityP(10.3, 85.6, 2.8), cityP(10.3, 84.9, 4.1)], cc(agStone(N, 0.74)));
+    agRose(g, function (u, z) { return cityP(10.3, u, z); }, 84.9, 2.0, 0.42, N, T);
+    agLancet(g, function (u, z) { return cityP(10.3, u, z); }, 84.65, 85.15, 0.35, 1.35, true, N, T, 3);
+    agCross(g, 10.3, 84.9, 4.1, 0.55, N, T);
+    // the crossing: a slender spire over the middle of the church
+    agIsoBox(g, 7.6, 84.5, 4.1, 0.8, 0.8, 0.9, N); agSpire(g, 7.6, 84.5, 5, 0.8, 0.8, 2.2, N); agCross(g, 8, 84.9, 7.2, 0.6, N, T);
+    // the west front: two towers and the great rose window between them
+    var tower = function (tx) {
+      agIsoBox(g, tx, 87.9, 0, 1.2, 1.6, 6.2, N);
+      var fr = function (u, z) { return cityP(u, 89.5, z); }, rt = function (u, z) { return cityP(tx + 1.2, u, z); };
+      agLancet(g, fr, tx + 0.25, tx + 0.55, 1.0, 2.6, true, N, T, tx | 0); agLancet(g, fr, tx + 0.65, tx + 0.95, 1.0, 2.6, true, N, T, (tx | 0) + 2);
+      agLancet(g, fr, tx + 0.3, tx + 0.9, 4.2, 5.6, false, N, T, 0); agLancet(g, rt, 88.4, 89.0, 4.2, 5.6, false, N, T, 0);   // the belfry openings
+      g.strokeStyle = cc(agStone(N, 0.5)); g.lineWidth = 0.6; for (var l = 0; l < 4; l++) { var a = fr(tx + 0.32, 4.5 + l * 0.28), b = fr(tx + 0.88, 4.5 + l * 0.28); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+      agIsoBox(g, tx - 0.08, 87.82, 6.2, 1.36, 1.76, 0.22, N);   // the cornice
+      agSpire(g, tx, 87.9, 6.42, 1.2, 1.6, 3.6, N);
+      agCross(g, tx + 0.6, 88.7, 10.02, 0.85, N, T);
+    };
+    tower(6.2);
+    // the facade between the towers: the portal, the rose, a gable with the great cross
+    agIsoBox(g, 7.4, 88, 0, 1.2, 1.25, 4.4, N);
+    var ff = function (u, z) { return cityP(u, 89.25, z); };
+    agPoly(g, [ff(7.4, 4.4), ff(8.6, 4.4), ff(8, 5.6)], cc(agStone(N, 0.95)));
+    agRose(g, ff, 8, 3.05, 0.48, N, T);
+    agLancet(g, ff, 7.62, 8.38, 0, 1.9, false, N, T, 0);   // the portal
+    var d0 = ff(7.72, 0), d1 = ff(8.28, 0), d2 = ff(8.28, 1.35), d3 = ff(7.72, 1.35); agPoly(g, [d0, d1, d2, d3], cc(cmix([110, 64, 36], [70, 40, 24], N)));
+    if (N > 0.3) cityLight(g, (d0[0] + d1[0]) / 2, d0[1] - 6, [255, 200, 130], 16 * N);
+    g.strokeStyle = cc([40, 26, 16]); g.lineWidth = 0.7; var dm0 = ff(8, 0), dm1 = ff(8, 1.35); g.beginPath(); g.moveTo(dm0[0], dm0[1]); g.lineTo(dm1[0], dm1[1]); g.stroke();
+    agCross(g, 8, 89.25, 5.6, 0.75, N, T);
+    tower(8.6);
+    // floodlights wash the front after dark
+    if (N > 0.3) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.22 * N; var fl = cityP(8, 89.6, 2.5); g.save(); g.translate(fl[0], fl[1]); g.scale(1.2, 1.6); g.drawImage(cityGlow([255, 210, 150]), -48, -48, 96, 96); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+  }
 
   /* ----- the agents on the streets ----- */
   function agPath(a) {
