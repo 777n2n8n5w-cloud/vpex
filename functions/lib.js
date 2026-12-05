@@ -947,12 +947,12 @@ function joinNames(a) { return a.length <= 1 ? a.join("") : a.length === 2 ? a[0
 // An agent's news worth a notification on every phone and computer the owner turned them on for (agents/log items with n: 1)
 function agentMessage(x, id) {
   const who = { lg_v: "VPEX Lead Gen", fu_v: "VPEX Follow-Up", cl_v: "VPEX Closing", msg_v: "VPEX Email & Text" }[x && x.agent] || "Your agents";
-  return { kind: "agent", title: str(who + ": " + (x && x.t || ""), 90), body: str(x && x.d || "", 170), link: APP_URL + "#command", tag: "vpex-agent-" + str(id, 40), leadId: "", office: "" };
+  return { kind: "agent", title: str(who + ": " + (x && x.t || ""), 90), body: str(x && x.d || "", 170), link: APP_URL + "#command/" + agentLink(x && x.agent), tag: "vpex-agent-" + str(id, 40), leadId: "", office: "" };
 }
 function briefMessage(d) {
   const b = d.brief || [];
   return { kind: "brief", title: "Your morning brief: " + b.length + " talking point" + (b.length === 1 ? "" : "s"), body: str(b[0] ? b[0].t : "", 170),
-    link: APP_URL + "#command", tag: "vpex-brief-" + str(d.date, 12), leadId: "", office: "" };
+    link: APP_URL + "#command/brief", tag: "vpex-brief-" + str(d.date, 12), leadId: "", office: "" };
 }
 function intelBrief(d, now) {
   const pts = [], by = {}; (d.markets || []).forEach(function (q) { by[q.sym] = q; });
@@ -1174,6 +1174,34 @@ function auditChecks(s, now) {
   return { at: now, checks: out, ok: n.ok, warn: n.warn, bad: n.bad, st: n.bad ? "bad" : n.warn ? "warn" : "ok" };
 }
 
+
+// A notification opens Command flown to where it happened: the agent's own panel (its id), else the agent's district
+const AGENT_IDS = ["sec", "brief", "mkt", "ai", "fin", "dir", "rep", "hire", "lg_v", "lg_d", "fu_v", "fu_d", "msg_v", "msg_d", "cl_v", "cl_d", "in_v", "in_d", "audit"];
+function agentLink(a) { return a === "audit" ? "ops" : AGENT_IDS.indexOf(a) >= 0 ? a : ""; }
+
+// ---------- Competitor Watch: rival dialers' pricing pages and news ----------
+// Each rival's public pricing page, read once a morning: the dollar amounts on it, and a fingerprint of them, so a change in
+// their prices is noticed the day it happens (the page itself is the source; nothing is guessed when a page doesn't answer).
+const RIVALS = [["PhoneBurner", "https://www.phoneburner.com/pricing"], ["Mojo Dialer", "https://www.mojosells.com/pricing/"], ["BatchDialer", "https://batchdialer.com/pricing"]];
+const RIVAL_NEWS = "PhoneBurner OR \"Mojo Dialer\" OR BatchDialer OR \"power dialer\"";
+function pageText(html) {
+  return xmlText(String(html || "").replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|div|li|h\d|td|tr)>/gi, " "));
+}
+function rivalPrices(text) {
+  const out = [], seen = new Set(), re = /\$\s?(\d{1,4}(?:[.,]\d{2})?)(?:\s*(?:\/|per|a)\s*(month|mo|user|seat|agent|license|year|yr))?/gi;
+  let m; while ((m = re.exec(String(text || ""))) && out.length < 10) {
+    const v = "$" + m[1].replace(",", ".") + (m[2] ? "/" + ({ month: "mo", seat: "user", agent: "user", license: "user", year: "yr" }[m[2].toLowerCase()] || m[2].toLowerCase()) : "");
+    if (Number(m[1].replace(",", ".")) > 0 && !seen.has(v)) { seen.add(v); out.push(v); }
+  }
+  return out;
+}
+// Companies the owner is placing (plan.placing): names only, at most 8, for a news search each
+function placingList(plan) {
+  const raw = plan && Array.isArray(plan.placing) ? plan.placing : [];
+  const out = []; raw.forEach(function (n) { n = str(n, 80).replace(/<[^>]*>/g, "").replace(/[^\w &.'-]/g, "").trim().slice(0, 60); if (n.length >= 2 && out.indexOf(n) < 0 && out.length < 8) out.push(n); });
+  return out;
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -1186,6 +1214,7 @@ module.exports = {
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
+  AGENT_IDS, agentLink, RIVALS, RIVAL_NEWS, pageText, rivalPrices, placingList,
   INTEL_WATCH, yahooHistUrl, stooqUrl, stooqSym, parseYahooHist, parseStooq, nyParts, marketOpen, marketRead, GH_REPO, ghRunsUrl, auditChecks,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
   agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };
