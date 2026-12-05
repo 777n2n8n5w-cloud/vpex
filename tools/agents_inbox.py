@@ -14,6 +14,28 @@ never holds a database key. Checks every field, keeps business contact details o
 """
 import json, os, re, sys, time, urllib.error, urllib.request
 
+AGENT_IDS = {"sec", "brief", "mkt", "ai", "fin", "dir", "rep", "hire", "lg_v", "lg_d", "fu_v", "fu_d", "msg_v", "msg_d", "cl_v", "cl_d", "in_v", "in_d"}
+CONF = {"Low", "Medium", "High"}
+
+
+def clean_strategy(x):
+    """The morning strategy review: notes for named agents (what to lead with today) and forecasts, which Wall Street shows
+    apart from verified data as opinion. Text only: no links, numbers or names are taken on trust from it anywhere else."""
+    if not isinstance(x, dict):
+        return None
+    txt = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+    notes, fc = [], []
+    for n in (x.get("notes") or [])[:20] if isinstance(x.get("notes"), list) else []:
+        if isinstance(n, dict) and n.get("dept") in AGENT_IDS and txt(n.get("t"), 200):
+            notes.append({"dept": n["dept"], "t": txt(n.get("t"), 200), "d": txt(n.get("d"), 300)})
+    for f in (x.get("forecast") or [])[:6] if isinstance(x.get("forecast"), list) else []:
+        if isinstance(f, dict) and txt(f.get("t"), 200):
+            fc.append({"t": txt(f.get("t"), 200), "d": txt(f.get("d"), 300), "horizon": txt(f.get("horizon"), 40), "conf": f.get("conf") if f.get("conf") in CONF else ""})
+    if not notes and not fc:
+        return None
+    return {"date": txt(x.get("date"), 40), "notes": notes, "forecast": fc}
+
+
 FIELDS = {"co": 120, "name": 80, "title": 80, "email": 120, "phone": 30, "web": 200, "seg": 80, "src": 300, "notes": 400}
 MAX = 60
 
@@ -220,8 +242,13 @@ def main():
         print("Not a message"); sys.exit(1)
     raw = msg.get("prospects") or []
     upd = msg.get("updates") if isinstance(msg.get("updates"), dict) else {}
-    if not isinstance(raw, list) or (not raw and not upd and "prospects" not in msg):
-        print("Nothing in the message: send prospects and/or updates"); sys.exit(1)
+    strat = clean_strategy(msg.get("strategy"))
+    if "strategy" in msg and not strat:
+        print("The strategy review has no usable notes or forecasts"); sys.exit(1)
+    if not isinstance(raw, list) or (not raw and not upd and "prospects" not in msg and not strat):
+        print("Nothing in the message: send prospects, updates and/or a strategy review"); sys.exit(1)
+    if strat:
+        print("Strategy review: %d notes, %d forecasts" % (len(strat["notes"]), len(strat["forecast"])))
     got = [c for c in (clean(p) for p in raw[:MAX]) if c]
     print("Message: %d prospects, %d usable; %d replies, %d bounces, %d calendar events" % (len(raw), len(got), len(upd.get("replies") or []), len(upd.get("bounces") or []), len(upd.get("events") or [])))
     if check:
@@ -255,6 +282,11 @@ def main():
         call("PATCH", base + "/agents/prospects/items/" + pid + "?" + mask, {"fields": {k: fs_val(v) for k, v in patch.items()}})
     for i, (agent, t, d, n) in enumerate(logs):
         call("POST", base + "/agents/log/items", {"fields": {k: fs_val(v) for k, v in {"agent": agent, "w": 1, "n": n, "at": now + i, "t": t[:200], "d": d[:400]}.items()}})
+    if strat:
+        call("PATCH", base + "/agents/strategy/items/latest", {"fields": {k: fs_val(v) for k, v in dict(strat, at=now).items()}})
+        call("POST", base + "/agents/log/items", {"fields": {k: fs_val(v) for k, v in {"agent": "dir", "n": 0, "at": now + 999,
+            "t": "Morning strategy review: %d note%s, %d forecast%s" % (len(strat["notes"]), "" if len(strat["notes"]) == 1 else "s", len(strat["forecast"]), "" if len(strat["forecast"]) == 1 else "s"),
+            "d": "From the daily Claude review. Notes are in each agent's panel; forecasts are on Wall Street, labeled as opinion."}.items()}})
     if not raw:
         print("Updated %d prospects" % len(changes))
         return

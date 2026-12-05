@@ -773,12 +773,68 @@ exports.intelNow = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstan
     const cur = await db.doc("agents/intel/items/latest").get();
     if (cur.exists && Date.now() - (Number(cur.get("at")) || 0) < 120000) { res.status(200).json({ ok: true, cached: true }); return; }
     const d = await intelRun("refresh");
+    try { await quotesRun("refresh"); } catch (e) { logger.warn("quotes refresh failed", { err: String(e).slice(0, 200) }); }
     res.status(200).json({ ok: true, points: d.brief.length, errs: d.errs });
   } catch (e) {
     logger.error("intelNow failed", { err: String(e).slice(0, 200) });
     res.status(500).json({ error: "later" });
   }
 });
+
+// ---------- Wall Street: the market's numbers through the day ----------
+// agents/intel/items/quotes: the indexes, Treasury yields and an AI & tech watchlist, each with 3 months of daily closes.
+// Every 5 minutes while the market is open (and once just after the close), hourly otherwise. Yahoo first; a symbol Yahoo
+// doesn't answer for is asked of Stooq; one nobody answers for is named in miss, never guessed.
+async function quotesRun(why) {
+  const now = Date.now(), miss = []; let fb = 0;
+  const one = async function (q) {
+    try { const j = await intelGet(L.yahooHistUrl(q[0]), "json", 8000); const r = L.parseYahooHist(j, q[0], q[1]); if (r) { r.src = "Yahoo Finance"; return r; } } catch (e) { /* try the backup */ }
+    const su = L.stooqUrl(q[0]);
+    if (su) { try { const r = L.parseStooq(await intelGet(su, "text", 6000), q[0], q[1]); if (r) { fb++; return r; } } catch (e) { /* named below */ } }
+    miss.push(q[1]); return null;
+  };
+  const all = function (list) { return Promise.all(list.map(one)); };
+  const [idx, yields, watch] = await Promise.all([all(L.INTEL_INDEXES), all(L.INTEL_YIELDS), all(L.INTEL_WATCH)]);
+  const d = { at: now, why: why || "schedule", open: L.marketOpen(now), idx: idx.filter(Boolean), yields: yields.filter(Boolean), watch: watch.filter(Boolean), miss: miss, fb: fb };
+  d.n = d.idx.length + d.yields.length + d.watch.length;
+  d.read = L.marketRead(d);
+  await db.doc("agents/intel/items/quotes").set(d);
+  logger.info("quotes", { why: why || "schedule", n: d.n, miss: miss.length, fb: fb });
+  return d;
+}
+// 9:00–4:55 PM New York on weekdays; it only fetches while the session is open or just closed (the closing prices)
+exports.quotesMarket = onSchedule({ schedule: "*/5 9-16 * * 1-5", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 60 }, async function () {
+  const now = Date.now(); if (!L.marketOpen(now) && !L.marketOpen(now - 6 * 60000)) return;
+  await quotesRun("market");
+});
+exports.quotesHourly = onSchedule({ schedule: "3 * * * *", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 60 }, async function () {
+  if (L.marketOpen(Date.now())) return;   // the 5-minute job has it
+  await quotesRun("hourly");
+});
+
+// ---------- Ops Center: the hourly self-audit ----------
+// agents/audit/items/latest: what's healthy, slipping or broken (the brief, the quotes, the sources, the GitHub workflows on
+// main, approvals stuck in your queue, agent errors), each with what to do. A change in the overall state is logged once.
+async function auditRun(why) {
+  const now = Date.now(), get = async function (p) { try { const x = await db.doc(p).get(); return x.exists ? x.data() : null; } catch (e) { return null; } };
+  const [intel, quotes, strategy, prev] = await Promise.all([get("agents/intel/items/latest"), get("agents/intel/items/quotes"), get("agents/strategy/items/latest"), get("agents/audit/items/latest")]);
+  const s = { intel: intel, quotes: quotes, strategy: strategy, queue: [], logs: [] };
+  try { const q = await db.collection("agents/queue/items").where("status", "==", "pending").limit(200).get(); s.queue = q.docs.map(function (x) { return x.data() || {}; }); } catch (e) { /* counted as none */ }
+  try { const l = await db.collection("agents/log/items").where("at", ">", now - 864e5).limit(300).get(); s.logs = l.docs.map(function (x) { return x.data() || {}; }); } catch (e) { /* none */ }
+  try {
+    const r = await fetch(L.ghRunsUrl(), { headers: { "User-Agent": L.INTEL_UA, "Accept": "application/vnd.github+json" }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? "GitHub's rate limit; next hour" : "GitHub answered " + r.status);
+    const j = await r.json(); s.runs = (j.workflow_runs || []).map(function (x) { return { name: x.name, status: x.status, conclusion: x.conclusion, created_at: x.created_at, html_url: x.html_url }; });
+  } catch (e) { s.runsErr = String(e && e.message || e).slice(0, 120); }
+  const a = L.auditChecks(s, now); a.why = why || "schedule";
+  await db.doc("agents/audit/items/latest").set(a);
+  if (!prev || prev.st !== a.st) {
+    const bad = a.checks.filter(function (c) { return c.st === "bad" || c.st === "warn"; });
+    await db.collection("agents/log/items").add({ agent: "audit", at: now, t: a.st === "ok" ? "Audit: everything checks out" : "Audit: " + (a.bad ? a.bad + " broken" : "") + (a.bad && a.warn ? ", " : "") + (a.warn ? a.warn + " slipping" : ""), d: bad.map(function (c) { return c.t; }).join(" · ").slice(0, 400) });
+  }
+  return a;
+}
+exports.auditHourly = onSchedule({ schedule: "11 * * * *", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 60 }, async function () { await auditRun("hourly"); });
 
 // ---------- Agent City: VPEX Lead Gen finds new prospects every weekday morning, on its own ----------
 // Asks OpenStreetMap's public business listings for sales floors (see L.LG_SEGS) in your states, skips any it has seen,

@@ -45,5 +45,12 @@ check("a meeting that already happened is ignored", ch == [], ch)
 ch, logs = A.apply_updates(copy.deepcopy(BASE), {"events": [{"emails": ["friend@gmail.com"], "start": NOW + 3600000}]}, NOW)
 check("a meeting with nobody on the list is ignored", ch == [], ch)
 check("bad input is ignored, not a crash", A.apply_updates(copy.deepcopy(BASE), {"replies": ["x", None, {"email": 5}], "events": ["x", {"start": "soon"}]}, NOW) == ([], []))
+# ---- the morning strategy review ----
+S = A.clean_strategy({"date": "Friday", "notes": [{"dept": "mkt", "t": "Lead with   the new S-1s", "d": "x" * 500}, {"dept": "nobody", "t": "dropped"}, {"dept": "ai", "t": ""}, "junk"],
+    "forecast": [{"t": "Chips stay volatile", "horizon": "Next week", "conf": "Low"}, {"t": "Bad confidence", "conf": "Certain"}, {"d": "no title"}]})
+check("strategy: notes only for real agents, text tidied and capped", S and S["notes"] == [{"dept": "mkt", "t": "Lead with the new S-1s", "d": "x" * 300}], S)
+check("strategy: forecasts keep horizon, and only Low/Medium/High confidence", S["forecast"][0] == {"t": "Chips stay volatile", "d": "", "horizon": "Next week", "conf": "Low"} and S["forecast"][1]["conf"] == "" and len(S["forecast"]) == 2, S)
+check("strategy: nothing usable is nothing", A.clean_strategy({"notes": [{"dept": "x", "t": "y"}]}) is None and A.clean_strategy("x") is None and A.clean_strategy(None) is None)
+
 print("agents_inbox: %d passed, %d failed" % (ok, bad))
 sys.exit(1 if bad else 0)

@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-02">
+<meta name="vpex-build" content="2027-04-03">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -9479,6 +9479,59 @@ window.VPEX_SIG = [
   .ag-st.st-watch { background: color-mix(in srgb, var(--x-warn) 18%, transparent); color: var(--x-warn); }
   .ag-st.st-alert { background: color-mix(in srgb, var(--x-bad) 18%, transparent); color: var(--x-bad); }
   .ag-st.st-idle, .ag-st.st-setup { background: color-mix(in srgb, var(--x-text) 8%, transparent); color: var(--x-dim); }
+  /* the three-agent team, verification badges, hand-offs between departments */
+  .ag-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+  .ag-tm { padding: 8px 10px; border-radius: 10px; background: var(--x-panel2); border: 1px solid var(--x-line); min-width: 0; }
+  .ag-tm i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c, var(--x-sig)); vertical-align: 1px; }
+  .ag-tm i.vr { background: #40e0d0; } .ag-tm i.st { background: #ffc452; transform: rotate(45deg); border-radius: 1px; }
+  .ag-tm span { font-size: 11.5px; color: var(--x-faint); } .ag-tm b { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+  .ag-tm small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--x-faint); }
+  @container (max-width: 520px) { .ag-team { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .ag-team { grid-template-columns: 1fr; } }
+  .ag-note { margin: 0 0 12px; padding: 8px 10px; border-radius: 10px; border: 1px dashed color-mix(in srgb, #ffc452 50%, var(--x-line)); font-size: 13px; line-height: 1.4; }
+  .ag-note b { color: #ffc452; margin-right: 4px; } .ag-note span { display: block; color: var(--x-faint); margin-top: 2px; }
+  .ag-v { display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 99px; font-style: normal; font-size: 11px; font-weight: 600; border: 1px solid var(--x-line); color: var(--x-faint); }
+  .ag-v.ok { color: var(--x-good); border-color: color-mix(in srgb, var(--x-good) 45%, transparent); } .ag-v.warn { color: var(--x-warn); border-color: color-mix(in srgb, var(--x-warn) 45%, transparent); }
+  .ag-f.dup { padding: 6px 12px; opacity: 0.62; } .ag-f.dup b { font-size: 12.5px; font-weight: 500; }
+  .ag-from { display: block; margin-bottom: 2px; font-size: 11.5px; color: var(--c); }
+  /* Wall Street */
+  .mk-st { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-weight: 600; font-size: 14px; } .mk-st small { color: var(--x-faint); font-weight: 500; }
+  .mk-st i { width: 8px; height: 8px; border-radius: 50%; background: var(--x-faint); } .mk-st i.on { background: var(--x-good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--x-good) 22%, transparent); }
+  .mk-h { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 3px solid var(--x-line); } .mk-h small { font-weight: 500; }
+  .mk-h.ver { border-color: var(--x-good); } .mk-h.an { border-color: var(--x-sig); } .mk-h.fc { border-color: #b79bff; }
+  .mk-idx { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; margin: 8px 0 10px; }
+  .mk-t { display: block; padding: 8px 10px; border-radius: 10px; background: var(--x-panel2); border: 1px solid var(--x-line); color: inherit; text-decoration: none; min-width: 0; }
+  .mk-t span { display: block; font-size: 11.5px; color: var(--x-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-t b { font-size: 15px; font-variant-numeric: tabular-nums; } .mk-t em { margin-left: 6px; font-style: normal; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .mk-t .mk-sp { display: block; margin-top: 4px; width: 100%; }
+  .mk .up { color: var(--x-good); } .mk .down { color: var(--x-bad); }
+  .mk-sp polyline { fill: none; stroke-width: 1.5; stroke: var(--x-good); vector-effect: non-scaling-stroke; } .mk-sp.down polyline { stroke: var(--x-bad); }
+  .mk-tb { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .mk-tb th { text-align: right; font-weight: 500; font-size: 11.5px; color: var(--x-faint); padding: 4px 6px; } .mk-tb th:first-child, .mk-tb td:first-child { text-align: left; }
+  .mk-tb td { text-align: right; padding: 6px; border-top: 1px solid var(--x-line); white-space: nowrap; } .mk-tb td a { color: inherit; text-decoration: none; } .mk-tb td small { color: var(--x-warn); }
+  .mk-tb td:first-child { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  @container (max-width: 460px) { .mk-tb th:nth-child(5), .mk-tb td:nth-child(5), .mk-tb th:nth-child(6), .mk-tb td:nth-child(6) { display: none; } }
+  @media (max-width: 460px) { .mk-tb th:nth-child(5), .mk-tb td:nth-child(5), .mk-tb th:nth-child(6), .mk-tb td:nth-child(6) { display: none; } }
+  .mk-miss { font-size: 12.5px; color: var(--x-warn); }
+  .mk-an, .mk-fc, .mk-nw { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+  .mk-an li, .mk-fc li { padding: 8px 10px; border-radius: 10px; background: var(--x-panel2); border: 1px solid var(--x-line); }
+  .mk-fc li { border-style: dashed; border-color: color-mix(in srgb, #b79bff 45%, var(--x-line)); }
+  .mk-an b, .mk-fc b { display: block; font-size: 13.5px; line-height: 1.35; } .mk-an span, .mk-fc span, .mk-fc small { display: block; margin-top: 2px; font-size: 12px; color: var(--x-faint); }
+  .mk-fcs { margin: -4px 0 12px; font-size: 11.5px; color: var(--x-faint); }
+  .mk-nw a { color: inherit; font-size: 13.5px; line-height: 1.35; } .mk-nw small { display: block; font-size: 11.5px; color: var(--x-faint); }
+  /* Ops Center */
+  .ops-au, .ops-feed { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+  .ops-au li, .ops-feed li { display: flex; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--x-panel2); border: 1px solid var(--x-line); }
+  .ops-au li > i, .ops-feed li > i { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--x-faint); }
+  .ops-au .st-ok > i { background: var(--x-good); } .ops-au .st-warn > i { background: var(--x-warn); } .ops-au .st-bad > i { background: var(--x-bad); } .ops-au .st-bad { border-color: color-mix(in srgb, var(--x-bad) 45%, var(--x-line)); }
+  .ops-au div, .ops-feed div { flex: 1; min-width: 0; } .ops-au b, .ops-feed b { display: block; font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
+  .ops-au span, .ops-feed span, .ops-feed small { display: block; font-size: 12px; color: var(--x-faint); overflow-wrap: anywhere; } .ops-au a { font-size: 12.5px; }
+  .ops-feed time { flex: none; font-size: 11.5px; color: var(--x-faint); } .ops-feed .k-alert, .ops-feed .k-error { border-color: color-mix(in srgb, var(--x-warn) 45%, var(--x-line)); } .ops-feed .k-help b::before { content: "Help: "; color: var(--x-warn); }
+  .ops-err { font-size: 12.5px; color: var(--x-warn); }
+  .ops-fl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; } .ops-fl em { font-style: normal; opacity: 0.7; }
+  .ops-tb { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 6px 0 12px; }
+  .ops-tb td { padding: 6px; border-top: 1px solid var(--x-line); text-align: right; white-space: nowrap; } .ops-tb td:first-child { text-align: left; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  .ops-tb td i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; } .ops-tb td.w { color: var(--x-warn); font-weight: 700; } .ops-tb tr { cursor: pointer; } .ops-tb tr:hover td { background: var(--x-panel2); }
   .ag-line { margin: 0 0 12px; font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; } .ag-line small { display: block; font-weight: 500; font-size: 12px; color: var(--x-faint); margin-top: 3px; }
   .ag-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin-bottom: 12px; }
   .ag-stats > * { padding: 8px 10px; border-radius: 10px; background: var(--x-panel2); border: 1px solid var(--x-line); text-decoration: none; color: inherit; min-width: 0; }
@@ -26538,11 +26591,23 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     content: { x: 30, y: 2,  sec: "content",  name: "Content", tag: "CONTENT", c: "pink" },
     systems: { x: 16, y: 2,  sec: "systems",  name: "Systems", tag: "SYSTEMS", c: "good" },
     hall:    { x: 2,  y: 16, sec: "controls", name: "City Hall", tag: "CITY HALL", c: "hall" },
-    park:    { x: 2,  y: 2,  sec: "",         name: "Park", tag: "", c: "good" }
+    park:    { x: 2,  y: 2,  sec: "",         name: "Park", tag: "", c: "good" },
+    // across the channel: the Exchange side, joined to VPEX's side by two bridges and the high-speed line
+    research: { x: 2,  y: 52, sec: "", view: "research", name: "Research Row", tag: "RESEARCH ROW", c: "opp" },
+    wall:     { x: 16, y: 52, sec: "", view: "markets",  name: "Wall Street", tag: "WALL STREET", c: "gold" },
+    ops:      { x: 30, y: 52, sec: "", view: "ops",      name: "Ops Center", tag: "OPS CENTER", c: "teal" },
+    agentshq: { x: 2,  y: 66, sec: "", view: "queue",    name: "Agent HQ", tag: "AGENT HQ", c: "sig" },
+    firm:     { x: 16, y: 66, sec: "", view: "firm",     name: "Firm Floor", tag: "FIRM FLOOR", c: "pink" },
+    security: { x: 30, y: 66, sec: "", view: "security", name: "Security", tag: "SECURITY", c: "bad" },
+    river:    { x: 2,  y: 80, sec: "",                   name: "Riverside Park", tag: "", c: "good" },
+    pulse:    { x: 16, y: 80, sec: "", view: "pulse",    name: "Pulse Square", tag: "PULSE", c: "warm" },
+    dispatch: { x: 30, y: 80, sec: "", view: "needs",    name: "Dispatch", tag: "DISPATCH", c: "warn" }
   };
+  var CITY_Y1 = 94;   // the far shore of the Exchange side (VPEX's side ends at 46; the channel is 46–50)
   var CITY_AREA = { money: "offices", floor: "floor", hiring: "hiring", growth: "growth", content: "content", systems: "systems" };
-  var CITY_DOCK = ["hq", "floor", "offices", "hiring", "growth", "content", "systems", "hall"];
-  var CITY_ROADS = [[[15, -2], [15, 46]], [[29, -2], [29, 46]], [[-2, 15], [44, 15]], [[-2, 29], [44, 29]]];
+  var CITY_DOCK = ["hq", "floor", "offices", "hiring", "growth", "content", "systems", "hall", "wall", "research", "ops", "agentshq", "firm", "security", "pulse", "dispatch"];
+  var CITY_ROADS = [[[15, -2], [15, 94]], [[29, -2], [29, 94]], [[-2, 15], [44, 15]], [[-2, 29], [44, 29]], [[-2, 65], [44, 65]], [[-2, 79], [44, 79]]];
+  function cityParkK(k) { return k === "park" || k === "river"; }
 
   function cityWanted() { return cmdPrefs().view !== "panels"; }
   function cityP(x, y, z) { return [(x - y) * CS, (x + y) * CS * 0.5 - (z || 0) * CS * CHZ]; }
@@ -26753,6 +26818,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     for (var t = 0; t < 34; t++) { var tx = 2.6 + cityHash(t * 11 + 3) * 10.8, ty = 2.6 + cityHash(t * 23 + 7) * 10.8; if (Math.abs(tx - 8) < 2.4 && Math.abs(ty - 8) < 2) continue;
       add({ id: "park:t" + t, dist: "park", kind: "tree", x: tx, y: ty, w: 0.6, d: 0.6, h: 0.9 + cityHash(t * 5) * 0.9, lit: 0 }); }
     for (var q = 0; q < 10; q++) add({ id: "hire:t" + q, dist: "hiring", kind: "tree", x: 4 + cityHash(q * 13 + 1) * 5.4, y: 34.6 + cityHash(q * 29 + 5) * 3.4, w: 0.5, d: 0.5, h: 0.8 + cityHash(q) * 0.6, lit: 0 });
+    try { agCityModel(add, P); } catch (e) { CITY.err++; }
     // keep each building's animation (height, intro) across refreshes
     var old = CITY.by, by = {};
     out.forEach(function (b, i) { var o = old[b.id]; b.hh = o ? o.hh : 0; b.pulse = o ? o.pulse : 0; b.delay = o ? 0 : (CITY.born ? 0.2 : 0.15 + 0.045 * Math.hypot(b.x - 22, b.y - 22) + cityHash(i) * 0.2); by[b.id] = b; });
@@ -26783,7 +26849,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function cityBox(g, b, T, N, z) {
     var x = b.x, y = b.y, w = b.w, d = b.d, h = Math.max(0.02, b.hh), P = CITY.P, hov = CITY.hover === b || CITY.sel === b;
-    var dim = CITY.open && CITY.open !== b.dist && b.dist !== "park" ? 0.42 : 1, col = b.col || P.grey, lw = 1 / Math.max(0.35, z);
+    var dim = CITY.open && CITY.open !== b.dist && !cityParkK(b.dist) ? 0.42 : 1, col = b.col || P.grey, lw = 1 / Math.max(0.35, z);
     var A = cityP(x, y, h), B = cityP(x + w, y, h), C = cityP(x + w, y + d, h), D = cityP(x, y + d, h), Cg = cityP(x + w, y + d, 0), Bg = cityP(x + w, y, 0), Dg = cityP(x, y + d, 0);
     if (b.kind === "tree") {
       var tc = cityP(x + w / 2, y + d / 2, 0), r = w * CS * 0.9, sway = CITY.rm ? 0 : Math.sin(T * 1.3 + b.seed % 13) * r * 0.06;
@@ -26944,30 +27010,39 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // the city sits on a slab floating in the dark, with a glow under it
     var u = cityP(27, 22, -6); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.16 + 0.22 * N; g.save(); g.translate(u[0], u[1]); g.scale(1, 0.5); g.drawImage(cityGlow(CITY.P.sig), -1500, -1500, 3000, 3000); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
     var dep = -3.2, earth = cmix([58, 52, 50], [8, 9, 16], N), deep = cmix([30, 70, 104], [3, 10, 24], N);
-    var sf = g.createLinearGradient(0, cityP(0, 46, 0)[1], 0, cityP(0, 46, dep)[1]); sf.addColorStop(0, cc(cmix(earth, [255, 255, 255], 0.06))); sf.addColorStop(1, cc(cmix(earth, [0, 0, 0], 0.6)));
-    g.fillStyle = sf; cityPoly(g, [[-2, 46, 0], [44, 46, 0], [44, 46, dep], [-2, 46, dep]]); g.fill();
-    g.fillStyle = cc(cmix(deep, [0, 0, 0], 0.25)); cityPoly(g, [[44, 46, 0], [56, 46, 0], [56, 46, dep], [44, 46, dep]]); g.fill();
-    g.fillStyle = cc(cmix(deep, [0, 0, 0], 0.45)); cityPoly(g, [[56, -2, 0], [56, 46, 0], [56, 46, dep], [56, -2, dep]]); g.fill();
+    var Y1 = CITY_Y1;
+    var sf = g.createLinearGradient(0, cityP(0, Y1, 0)[1], 0, cityP(0, Y1, dep)[1]); sf.addColorStop(0, cc(cmix(earth, [255, 255, 255], 0.06))); sf.addColorStop(1, cc(cmix(earth, [0, 0, 0], 0.6)));
+    g.fillStyle = sf; cityPoly(g, [[-2, Y1, 0], [44, Y1, 0], [44, Y1, dep], [-2, Y1, dep]]); g.fill();
+    g.fillStyle = cc(cmix(deep, [0, 0, 0], 0.25)); cityPoly(g, [[44, Y1, 0], [56, Y1, 0], [56, Y1, dep], [44, Y1, dep]]); g.fill();
+    g.fillStyle = cc(cmix(deep, [0, 0, 0], 0.45)); cityPoly(g, [[56, -2, 0], [56, Y1, 0], [56, Y1, dep], [56, -2, dep]]); g.fill();
     var sea = g.createLinearGradient(cityP(44, 20)[0], 0, cityP(56, 20)[0], 0); sea.addColorStop(0, cc(cmix([46, 104, 150], [5, 16, 34], N))); sea.addColorStop(1, cc(cmix([84, 144, 190], [3, 10, 24], N)));
-    g.fillStyle = sea; cityPoly(g, [[44, -2], [56, -2], [56, 46], [44, 46]]); g.fill();
+    g.fillStyle = sea; cityPoly(g, [[44, -2], [56, -2], [56, Y1], [44, Y1]]); g.fill();
     g.strokeStyle = cc(cmix([255, 255, 255], [120, 190, 255], N), 0.18); g.lineWidth = 1;
-    for (var i = 0; i < 26; i++) { var wx = 44.6 + cityHash(i * 3) * 10.4, wy = -1 + cityHash(i * 7) * 46 + Math.sin(T * 0.4 + i) * 0.6, a = cityP(wx, wy), b = cityP(wx + 0.9, wy); g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(T * 0.6 + i)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    for (var i = 0; i < 52; i++) { var wx = 44.6 + cityHash(i * 3) * 10.4, wy = -1 + cityHash(i * 7) * (Y1 - 2) + Math.sin(T * 0.4 + i) * 0.6, a = cityP(wx, wy), b = cityP(wx + 0.9, wy); g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(T * 0.6 + i)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
     if (N > 0.3) for (var rf = 0; rf < 14; rf++) { var ry = 1 + rf * 3.2 + Math.sin(T * 0.7 + rf) * 0.3, q0 = cityP(44.3, ry), q1 = cityP(47 + cityHash(rf) * 3, ry); g.globalAlpha = N * (0.25 + 0.25 * Math.sin(T * 1.7 + rf * 2)); g.strokeStyle = cc(rf % 3 ? CITY.P.warm : CITY.P.teal, 0.5); g.lineWidth = 2; g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.stroke(); }
     g.globalAlpha = 1;
-    var e0 = cityP(-2, 46), e1 = cityP(56, 46), e2 = cityP(56, -2); g.strokeStyle = cc(cmix(CITY.P.sig, [255, 255, 255], 0.3), 0.22 + 0.2 * N); g.lineWidth = 1.2; g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.stroke();
-    // land
-    g.fillStyle = cc(land); cityPoly(g, [[-2, -2], [44, -2], [44, 46], [-2, 46]]); g.fill();
-    g.strokeStyle = cc(CITY.P.teal, 0.35 + 0.15 * N); g.lineWidth = 1.2; g.beginPath(); var s0 = cityP(44, -2), s1 = cityP(44, 46); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]); g.stroke();
-    // roads, with lane marks
+    var e0 = cityP(-2, Y1), e1 = cityP(56, Y1), e2 = cityP(56, -2); g.strokeStyle = cc(cmix(CITY.P.sig, [255, 255, 255], 0.3), 0.22 + 0.2 * N); g.lineWidth = 1.2; g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.stroke();
+    // land: VPEX's side, the channel, the Exchange side
+    g.fillStyle = cc(land); cityPoly(g, [[-2, -2], [44, -2], [44, 46], [-2, 46]]); g.fill(); cityPoly(g, [[-2, 50], [44, 50], [44, Y1], [-2, Y1]]); g.fill();
+    var ch = g.createLinearGradient(cityP(-2, 48)[0], 0, cityP(44, 48)[0], 0); ch.addColorStop(0, cc(cmix([40, 92, 136], [4, 12, 28], N))); ch.addColorStop(1, cc(cmix([46, 104, 150], [5, 16, 34], N)));
+    g.fillStyle = ch; cityPoly(g, [[-2, 46], [44, 46], [44, 50], [-2, 50]]); g.fill();
+    g.strokeStyle = cc(cmix([255, 255, 255], [120, 190, 255], N), 0.16);
+    for (var ci = 0; ci < 12; ci++) { var cx0 = -1 + cityHash(ci * 5 + 1) * 44, cy0 = 46.6 + cityHash(ci * 9 + 2) * 2.8 + Math.sin(T * 0.5 + ci) * 0.2, c0 = cityP(cx0, cy0), c1 = cityP(cx0 + 1.1, cy0); g.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(T * 0.7 + ci)); g.beginPath(); g.moveTo(c0[0], c0[1]); g.lineTo(c1[0], c1[1]); g.stroke(); }
+    g.globalAlpha = 1;
+    g.strokeStyle = cc(CITY.P.teal, 0.35 + 0.15 * N); g.lineWidth = 1.2; g.beginPath(); var s0 = cityP(44, -2), s1 = cityP(44, Y1); g.moveTo(s0[0], s0[1]); g.lineTo(s1[0], s1[1]);
+    [46, 50].forEach(function (yy) { var b0 = cityP(-2, yy), b1 = cityP(44, yy); g.moveTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); }); g.stroke();
+    // roads, with lane marks; the two avenues cross the channel on bridges
     g.fillStyle = cc(cmix([46, 52, 62], [5, 7, 13], N));
-    [[14, -2, 2, 48], [28, -2, 2, 48], [-2, 14, 46, 2], [-2, 28, 46, 2]].forEach(function (r) { cityPoly(g, [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]]); g.fill(); });
+    [[14, -2, 2, Y1 + 2], [28, -2, 2, Y1 + 2], [-2, 14, 46, 2], [-2, 28, 46, 2], [-2, 64, 46, 2], [-2, 78, 46, 2]].forEach(function (r) { cityPoly(g, [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]]); g.fill(); });
+    g.strokeStyle = cc(cmix([220, 226, 236], [90, 110, 140], N), 0.55); g.lineWidth = 1;
+    [14, 16, 28, 30].forEach(function (bx) { var r0 = cityP(bx, 46, 0.35), r1 = cityP(bx, 50, 0.35); g.beginPath(); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]); g.stroke(); for (var bp = 46.5; bp < 50; bp += 1) { var u0 = cityP(bx, bp, 0), u1 = cityP(bx, bp, 0.35); g.beginPath(); g.moveTo(u0[0], u0[1]); g.lineTo(u1[0], u1[1]); g.stroke(); } });
     g.strokeStyle = cc(cmix([240, 220, 150], [120, 110, 80], N), 0.35); g.lineWidth = 0.8; g.setLineDash([5, 7]);
     CITY_ROADS.forEach(function (r) { var a = cityP(r[0][0], r[0][1]), b = cityP(r[1][0], r[1][1]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
     g.setLineDash([]);
     // districts: plates with a glowing edge in their color; the open one gets a grid and a sweep
     Object.keys(CITY_D).forEach(function (k) {
       var D = CITY_D[k], on = CITY.open === k, hov = CITY.hover && CITY.hover.dist === k, col = CITY.P[D.c] || CITY.P.sig;
-      g.fillStyle = cc(k === "park" ? cmix([70, 120, 86], [10, 26, 22], N) : k === "hiring" ? cmix(plate, cmix([70, 120, 86], [10, 26, 22], N), 0.35) : plate);
+      g.fillStyle = cc(cityParkK(k) ? cmix([70, 120, 86], [10, 26, 22], N) : k === "hiring" ? cmix(plate, cmix([70, 120, 86], [10, 26, 22], N), 0.35) : plate);
       cityPoly(g, [[D.x, D.y], [D.x + 12, D.y], [D.x + 12, D.y + 12], [D.x, D.y + 12]]); g.fill();
       g.strokeStyle = cc(col, on ? 0.9 : hov ? 0.6 : 0.16 + 0.14 * N); g.lineWidth = on ? 2.2 : 1.2;
       g.stroke();
@@ -26985,7 +27060,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     g.fillStyle = cc(cmix([120, 128, 140], [20, 26, 40], N)); cityPoly(g, [[19.4, 19.4], [24.6, 19.4], [24.6, 24.6], [19.4, 24.6]]); g.fill();
     g.fillStyle = cc(cmix([120, 100, 80], [36, 30, 26], N)); [19, 22.2, 25.4].forEach(function (py) { cityPoly(g, [[42.6, py], [47, py], [47, py + 0.8], [42.6, py + 0.8]]); g.fill(); });
     // street lights along the avenues at night
-    if (N > 0.3) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.5 * N; var sl = cityGlow([255, 196, 120]); CITY_ROADS.forEach(function (r) { for (var s = 0; s < 46; s += 3) { var vx = r[0][0] === r[1][0], px = vx ? r[0][0] + 1.1 : s - 1, py = vx ? s - 1 : r[0][1] + 1.1, q = cityP(px, py, 0.2); g.drawImage(sl, q[0] - 7, q[1] - 7, 14, 14); } }); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    if (N > 0.3) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.5 * N; var sl = cityGlow([255, 196, 120]); CITY_ROADS.forEach(function (r) { var vx = r[0][0] === r[1][0], a0 = vx ? r[0][1] : r[0][0], a1 = vx ? r[1][1] : r[1][0]; for (var s = a0 + 1; s < a1; s += 3) { if (vx && s > 45.4 && s < 50.6) continue; var px = vx ? r[0][0] + 1.1 : s, py = vx ? s : r[0][1] + 1.1, q = cityP(px, py, 0.2); g.drawImage(sl, q[0] - 7, q[1] - 7, 14, 14); } }); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+    try { agRail(g, N, T); } catch (e) { CITY.err++; }
   }
 
   /* ----- life: traffic, calls flying home, boats, applicants, aircraft, fireworks ----- */
@@ -27034,7 +27110,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // traffic: more of it when the floor is busy
     var want = Math.round(16 + Math.min(36, (CITY.F ? CITY.F.live * 5 + CITY.F.tToday.calls / 25 : 0)));
     var plain = 0; CITY.cars.forEach(function (c) { if (!c.path) plain++; });
-    while (plain < want) { var r = CITY_ROADS[(Math.random() * 4) | 0], dir = Math.random() < 0.5 ? 1 : -1; CITY.cars.push({ r: r, s: Math.random(), v: (0.025 + Math.random() * 0.03) * dir, lane: dir > 0 ? 0.45 : -0.45 }); plain++; }
+    while (plain < want) { var r = CITY_ROADS[(Math.random() * CITY_ROADS.length) | 0], dir = Math.random() < 0.5 ? 1 : -1; CITY.cars.push({ r: r, s: Math.random(), v: (0.025 + Math.random() * 0.03) * dir, lane: dir > 0 ? 0.45 : -0.45 }); plain++; }
     // money on the move: a gold car from a paying office toward HQ every few seconds
     sp.gold = (sp.gold === undefined ? 2 : sp.gold) - dt;
     if (sp.gold <= 0) { var pay = CITY.B.filter(function (b) { return b.paid; }); if (pay.length) { var o = pay[(Math.random() * pay.length) | 0]; CITY.cars.push({ path: [[o.x + o.w / 2, 29.45], [22.45, 29.45], [22.45, 25]], s: 0, v: 0.12, gold: true }); } sp.gold = 3 + Math.random() * 4; }
@@ -27240,7 +27316,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (k === "content") { var p = (CITY.posts || []).length; return p + " post" + (p === 1 ? "" : "s") + " this week"; }
     if (k === "systems") { var bad = (CITY.wf || []).filter(function (w) { return w.run && w.run.status === "completed" && (w.run.conclusion === "failure" || w.run.conclusion === "timed_out"); }).length; return bad ? bad + " failing" : "All running"; }
     if (k === "hall") return "Every control";
-    return "";
+    return agDistStat(k);
   }
   function cityOverlap(r, list, pad) { for (var i = 0; i < list.length; i++) { var o = list[i]; if (r.x < o.x + o.w + pad && r.x + r.w + pad > o.x && r.y < o.y + o.h + pad && r.y + r.h + pad > o.y) return o; } return null; }
   function cityLabels(g, W, H, T) {
@@ -27248,11 +27324,12 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var per = {}; CITY.beac.forEach(function (b) { per[b.dist] = b; });
     // district names, with how many things need you there, when you're looking at the whole city
     if (!open) {
-      var placed = [], order = ["hq", "floor", "offices", "growth", "hiring", "content", "systems", "hall"], showSub = !small && z > 0.42;
+      var placed = [], order = ["hq", "floor", "offices", "growth", "hiring", "content", "systems", "hall", "wall", "research", "ops", "agentshq", "firm", "security", "pulse", "dispatch"], showSub = !small && z > 0.42;
       order.forEach(function (k) {
         var D = CITY_D[k], tallest = 0;
         CITY.B.forEach(function (b) { if (b.dist === k && b.kind !== "mast") tallest = Math.max(tallest, b.hh + (b.kind === "hq" ? 4.5 : 0)); });
         var a = cityToScreen(cityP(D.x + 6, D.y + 6, tallest + 0.8)), sub = showSub ? cityDistStat(k) : "", sz = cityPillSize(g, D.tag, sub, per[k], small);
+        if (a[0] < -20 || a[0] > W + 20 || a[1] > H + 20) return;   // a district off the screen keeps its name to itself (the dock has it)
         var r = { x: Math.max(8, Math.min(W - sz.w - 8, a[0] - sz.w / 2)), y: Math.min(botY, a[1] - 4) - sz.h, w: sz.w, h: sz.h }, tries = 0, hit, y0 = r.y;
         // make room: step up past whatever is in the way; if that runs out of sky, try beside it instead
         while ((hit = cityOverlap(r, placed, 5)) && tries++ < 16) { r.y = hit.y - r.h - 6; if (r.y < topY) { r.y = y0; r.x = tries % 2 ? hit.x + hit.w + 6 : hit.x - r.w - 6; r.x = Math.max(8, Math.min(W - r.w - 8, r.x)); } }
@@ -27314,9 +27391,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return { x: cx - (v.x + v.w / 2 - CITY.w / 2) / z, y: cy - (v.y + v.h / 2 - CITY.h / 2) / z, z: z };
   }
   function cityHome() {
-    var t = cityP(-2, -2, 15)[1], b = cityP(56, 46, -3.2)[1];
-    if (CITY.w < 600) return cityFrameTo(-610, t, 760, b, 1.0);
-    return cityFrameTo(cityP(-2, 46)[0], t, cityP(56, -2)[0], b, 1.05);
+    var t = cityP(-2, -2, 15)[1], b = cityP(56, CITY_Y1, -3.2)[1];
+    if (CITY.w < 600) return cityFrameTo(-610, t, 760, cityP(56, 46, -3.2)[1], 1.0);   // a phone opens on VPEX's side; the Exchange side is across the bridge (or one tap in the dock)
+    return cityFrameTo(cityP(-2, CITY_Y1)[0], t, cityP(56, -2)[0], b, 1.05);
   }
   function cityDistCam(k) {
     var D = CITY_D[k], tall = 2; CITY.B.forEach(function (b) { if (b.dist === k) tall = Math.max(tall, b.h + (b.kind === "hq" ? 5 : 1)); });
@@ -27341,7 +27418,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (el && body) { body.textContent = ""; CITY.sec = { el: el, parent: el.parentNode, next: el.nextSibling }; body.appendChild(el); el.hidden = false; }
   }
   function cityOpen(k) {
-    var D = CITY_D[k]; if (!D || !D.sec || !document.getElementById("cxcCard")) return;
+    var D = CITY_D[k]; if (!D || !(D.sec || D.view) || !document.getElementById("cxcCard")) return;
+    if (D.view === "pulse") { cityOpenPulse(); CITY.open = k; return; }
+    if (D.view === "needs") { cityOpenNeeds("all"); CITY.open = k; requestAnimationFrame(function () { cityFlyTo(cityDistCam(k)); }); return; }
+    if (D.view) { agOpenView(D.view, k); return; }
     cityPark(); cityMove(D.sec); CITY.open = k; CITY.sel = null; AG.open = ""; AG.view = "";
     cityShowCard(D.name, cityDistStat(k), CITY.P[D.c] || CITY.P.sig);
     cmdRenderAll();
@@ -27380,14 +27460,14 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var ap = agPick(px, py); if (ap) return ap;
     var w = cityWorld(px, py);
     for (var i = CITY.B.length - 1; i >= 0; i--) {
-      var b = CITY.B[i]; if (b.kind === "tree" || b.dist === "park") continue;
+      var b = CITY.B[i]; if (b.kind === "tree" || cityParkK(b.dist)) continue;
       var x = b.x, y = b.y, bw = b.w, bd = b.d, pad = b.w < 1.6 ? 0.3 : 0, hh = b.hh + 0.2;
       var poly = [cityP(x - pad, y - pad, hh), cityP(x + bw + pad, y - pad, hh), cityP(x + bw + pad, y - pad, 0), cityP(x + bw + pad, y + bd + pad, 0), cityP(x - pad, y + bd + pad, 0), cityP(x - pad, y + bd + pad, hh)];
       if (cityInPoly(w[0], w[1], poly)) return { b: b };
     }
     // the ground: which district is this?
     var gx = (w[0] / CS + 2 * w[1] / CS) / 2, gy = (2 * w[1] / CS - w[0] / CS) / 2;
-    var ks = Object.keys(CITY_D); for (var k = 0; k < ks.length; k++) { var D = CITY_D[ks[k]]; if (D.sec && gx >= D.x && gx <= D.x + 12 && gy >= D.y && gy <= D.y + 12) return { dist: ks[k] }; }
+    var ks = Object.keys(CITY_D); for (var k = 0; k < ks.length; k++) { var D = CITY_D[ks[k]]; if ((D.sec || D.view) && gx >= D.x && gx <= D.x + 12 && gy >= D.y && gy <= D.y + 12) return { dist: ks[k] }; }
     return null;
   }
   function cityTap(px, py) {
@@ -27586,10 +27666,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   };
   var AGENTS = [
     { id: "sec", name: "Security Chief", job: "Keeps VPEX secure: logins, access changes, unusual activity, exposed keys", grp: "Security", col: [232, 64, 72], icon: "shield", home: "patrol", sp: 2.4, ph: 0 },
-    { id: "brief", name: "Daily Brief", job: "3–5 sourced talking points every morning for investors and clients", grp: "Intelligence", col: [236, 238, 244], icon: "doc", home: "hq", sp: 0.8, ph: 0.05 },
-    { id: "mkt", name: "Market Analyst", job: "Index moves, pre-IPO and IPO news, new IPO filings", grp: "Intelligence", col: [44, 196, 132], icon: "chart", home: "hq", sp: 1.2, ph: 0.4 },
-    { id: "ai", name: "AI Sector Scout", job: "The AI industry's biggest stories, funding rounds and IPO news", grp: "Intelligence", col: [146, 112, 255], icon: "spark", home: "content", sp: 1.3, ph: 0.2 },
-    { id: "fin", name: "Finance Desk", job: "Rates, macro news and private markets", grp: "Intelligence", col: [234, 176, 52], icon: "bank", home: "offices", sp: 1.1, ph: 0.6 },
+    { id: "brief", name: "Daily Brief", job: "3–5 sourced talking points every morning for investors and clients", grp: "Intelligence", col: [236, 238, 244], icon: "doc", home: "research", sp: 0.8, ph: 0.05 },
+    { id: "mkt", name: "Market Analyst", job: "Index moves, pre-IPO and IPO news, new IPO filings", grp: "Intelligence", col: [44, 196, 132], icon: "chart", home: "wall", sp: 1.2, ph: 0.4 },
+    { id: "ai", name: "AI Sector Scout", job: "The AI industry's biggest stories, funding rounds and IPO news", grp: "Intelligence", col: [146, 112, 255], icon: "spark", home: "research", rev: true, sp: 1.3, ph: 0.2 },
+    { id: "fin", name: "Finance Desk", job: "Rates, macro news and private markets", grp: "Intelligence", col: [234, 176, 52], icon: "bank", home: "wall", rev: true, sp: 1.1, ph: 0.6 },
     { id: "dir", name: "Sales Director", job: "Turns the revenue goal into daily targets for every agent, grades them, corrects and reassigns", grp: "Sales Director", col: [255, 206, 84], icon: "crown", home: "inspect", sp: 1.5, ph: 0.9 },
     { id: "rep", name: "Rep Outreach", job: "Check-ins and nudges to reps, sent only when you approve", grp: "Floor & hiring", col: [238, 76, 158], icon: "chat", home: "floor", sp: 1.3, ph: 0.25 },
     { id: "hire", name: "Recruiter", job: "Runs the hiring funnel for the new office", grp: "Floor & hiring", col: [176, 92, 246], icon: "hire", home: "hiring", sp: 1.2, ph: 0.1 }
@@ -27632,8 +27712,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         function (e) { AG.qOk = false; AG.locked = !!(e && e.code === "permission-denied"); agChanged(); });
       listen(function () { return agCol("log"); }, function (qs) { AG.log = all(qs).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); agChanged(); });
       listen(function () { return agCol("intel").doc("latest"); }, function (d) { AG.intel = d && d.exists ? d.data() : null; AG.intelOk = true; agChanged(); }, function () { AG.intelOk = true; agChanged(); });
+      listen(function () { return agCol("intel").doc("quotes"); }, function (d) { AG.quotes = d && d.exists ? d.data() : null; AG.quotesOk = true; agChanged(); }, function () { AG.quotesOk = true; });
+      listen(function () { return agCol("audit").doc("latest"); }, function (d) { AG.audit = d && d.exists ? d.data() : null; agChanged(); });
+      listen(function () { return agCol("strategy").doc("latest"); }, function (d) { AG.strategy = d && d.exists ? d.data() : null; agChanged(); });
       listen(function () { return agCol("state").doc("sec"); }, function (d) { AG.st.sec = d && d.exists ? d.data() : null; AG.stOk = true; agChanged(); });
-      var t = setInterval(function () { if (document.visibilityState === "visible") { AG.cache = null; agAuto(); } }, 60000);
+      var t = setInterval(function () { if (document.visibilityState === "visible") { AG.cache = null; agAuto(); if (AG.view === "ops" || AG.view === "markets") agRefreshOpen(); } }, 60000);
       CMD.unsub.push(function () { clearInterval(t); });
     } catch (e) {}
     soWatch();
@@ -27658,6 +27741,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (!r.status) r.status = r.finds.some(function (f) { return f.sev === "alert"; }) ? "alert" : r.finds.some(function (f) { return f.sev === "warn"; }) || r.wait.length ? "watch" : "ok";
       o[a.id] = r;
     });
+    try { agTeams(o); } catch (e) { AG.errs.teams = String(e && (e.stack || e.message) || e).slice(0, 300); }
     AG.cache = o; AG.cacheAt = Date.now();
     return o;
   }
@@ -27906,7 +27990,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       stats: [["Reps dialing", dialing.length + " of " + rows.length], ["Floor average", avg + " calls"], ["Drafts waiting", waiting]],
       watch: [["Reps with no calls by 10 AM", true], ["Reps idle 45+ minutes", true], ["Reps well behind the floor after 1 PM", true], ["The day's leader after 3 PM", true], ["Sends through VPEX (push + banner), only when you approve", true]] };
   };
-  function cityOpenSafe(k) { if (CITY.on) cityOpen(k); else cmdGo(CITY_D[k] ? CITY_D[k].sec : k); }
+  function cityOpenSafe(k) { if (CITY.on) cityOpen(k); else if (CITY_D[k] && CITY_D[k].view) agOpenView(CITY_D[k].view, ""); else cmdGo(CITY_D[k] ? CITY_D[k].sec : k); }
 
   // ---- Recruiter ----
   AG_RUN.hire = function () {
@@ -28145,7 +28229,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     in: { v: "Funnel, revenue, churn and competitors: where VPEX's next dollar comes from", d: "Patterns in the floor's calls: best hours, best lists, best openers" }
   };
   var SO_COL = { lg: { v: [232, 185, 74], d: [224, 17, 95] }, fu: { v: [240, 200, 110], d: [236, 72, 132] }, msg: { v: [214, 160, 40], d: [200, 40, 120] }, cl: { v: [250, 214, 120], d: [248, 96, 150] }, in: { v: [196, 150, 60], d: [180, 50, 110] } };
-  var SO_HOME = { lg: { v: "growth", d: "hall" }, fu: { v: "offices", d: "floor" }, msg: { v: "content", d: "park" }, cl: { v: "offices", d: "hq" }, in: { v: "growth", d: "systems" } };
+  var SO_HOME = { lg: { v: "growth", d: "firm" }, fu: { v: "offices", d: "firm" }, msg: { v: "content", d: "agentshq" }, cl: { v: "offices", d: "wall" }, in: { v: "growth", d: "research" } };
 
   // ---- VPEX prospects (agents/prospects/items): added by you, by import, or by a research run; each with its journey ----
   function soLeadGenNow() {   // the same search the server runs every weekday morning, now
@@ -28666,7 +28750,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function agFindHtml(f, key) {
     var rows = f.rows ? '<dl class="ag-dl">' + f.rows.map(function (r) { return '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>'; }).join("") + '</dl>' : '';
     if (f.form === "import") rows += '<div class="so-imp"><textarea id="soImportTx" rows="4" placeholder="Acme Insurance, Dana Ruiz, Owner, dana@acme.com, 555-0142, acme.com, Insurance agency, https://…" aria-label="Prospects to add"></textarea><button type="button" class="cx-b sm pri" id="soImportGo">Add prospects</button></div>';
-    return '<li class="ag-f sev-' + escapeHtml(f.sev || "info") + '"><i></i><div><b>' + escapeHtml(f.t) + '</b>' + (f.d ? '<p>' + escapeHtml(f.d) + '</p>' : '') + rows + agSrcHtml(f.src, key) +
+    if (f.v === "dup") return '<li class="ag-f dup"><i></i><div><b>' + escapeHtml(f.t) + '</b>' + agVBadge(f) + '</div></li>';
+    return '<li class="ag-f sev-' + escapeHtml(f.sev || "info") + '"><i></i><div><b>' + escapeHtml(f.t) + '</b>' + agVBadge(f) + (f.d ? '<p>' + escapeHtml(f.d) + '</p>' : '') + rows + agSrcHtml(f.src, key) +
       (f.acts && f.acts.length ? '<div class="ag-acts">' + agActsHtml(f.acts, key) + '</div>' : '') + '</div></li>';
   }
   function agPanelHtml(id, hero) {
@@ -28675,6 +28760,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var h = '<div class="ag-p" data-ag-panel="' + id + '" style="--c:' + cc(a.col) + '">';
     h += '<div class="ag-hero"><span class="ag-badge' + (agLt(a) ? ' lt' : '') + '">' + agIconSvg(a.icon, 26) + '</span><div>' + (hero ? '<b>' + escapeHtml(a.name) + '</b>' : '') + '<span>' + escapeHtml(a.job) + '</span></div><em class="ag-st st-' + r.status + '">' + AG_ST[r.status] + '</em></div>';
     h += '<p class="ag-line">' + escapeHtml(r.line || "") + (r.asOf ? ' <small>As of ' + escapeHtml(new Date(r.asOf).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) + '</small>' : '') + '</p>';
+    h += agTeamHtml(id);
     if (r.stats.length) h += '<div class="ag-stats">' + r.stats.map(function (s) { var inner = '<span>' + escapeHtml(s[0]) + '</span><b class="' + (s[3] || "") + '">' + escapeHtml(String(s[1])) + '</b>'; return s[2] && /^https:\/\//.test(s[2]) ? '<a href="' + escapeHtml(s[2]) + '" target="_blank" rel="noopener" title="Source">' + inner + '</a>' : '<div>' + inner + '</div>'; }).join("") + '</div>';
     if (r.acts && r.acts.length) h += '<div class="ag-acts top">' + agActsHtml(r.acts, id + ".top") + '</div>';
     if (r.target) { var tg = r.target, pc = tg.inverse ? (tg.act === 0 ? 1 : Math.max(0, 1 - tg.act / 10)) : tg.tgt > 0 ? tg.act / tg.tgt : null, gr = soGrade(pc === null ? null : Math.min(2, pc));
@@ -28735,13 +28821,14 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function agRefreshOpen() {
     var body = CITY.on ? document.getElementById("cxcBody") : null, card = document.getElementById("cxcCard");
-    var target = body && card && card.classList.contains("open") && !CITY.open && !CITY.sec ? body : null;
+    var vd = CITY.open && CITY_D[CITY.open] && CITY_D[CITY.open].view && CITY_D[CITY.open].view === AG.view;
+    var target = body && card && card.classList.contains("open") && (!CITY.open || vd) && !CITY.sec ? body : null;
     var modal = document.querySelector("#featModal.show .ag-modal");
-    var html = AG.view === "agent" && AG.open ? agPanelHtml(AG.open, !target) : AG.view === "queue" ? agQueueHtml() : AG.view === "roster" ? agRosterHtml() : "";
+    var html = AG.view === "agent" && AG.open ? agPanelHtml(AG.open, !target) : AG.view ? agViewHtml(AG.view) : "";
     if (!html) return;
     [target, modal].forEach(function (el) {
       if (!el) return; var ae = document.activeElement; if (ae && el.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-      var st = el.scrollTop; el.innerHTML = el === modal && AG.view !== "agent" ? '<h3>' + (AG.view === "queue" ? "Approvals" : "Agents") + '</h3>' + html : html; el.scrollTop = st;
+      var st = el.scrollTop; el.innerHTML = el === modal && AG.view !== "agent" ? '<h3>' + escapeHtml(AG.view === "queue" ? "Approvals" : AG.view === "roster" ? "Agents" : ((CITY_D[Object.keys(CITY_D).filter(function (d) { return CITY_D[d].view === AG.view; })[0]] || {}).name || "Agents")) + '</h3>' + html : html; el.scrollTop = st;
     });
     if (CITY.on) cityDock();
   }
@@ -28761,17 +28848,266 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     }
   });
 
+  /* ----- the Exchange side: Wall Street, Research Row, Ops Center, Agent HQ, Firm Floor, Security ----- */
+  // Every district opens a real view built from the same data the agents read. Wall Street keeps verified numbers, analysis
+  // and AI forecasts apart, each labeled. The Ops Center is the live feed: what every agent did, found, handed to another
+  // department or got stuck on, the hourly self-audit, and how each team is doing. It redraws when the database changes.
+  var AG_EXT = { brief: 1, mkt: 1, ai: 1, fin: 1 };   // their findings are outside claims, so they need a working source link
+  var AG_SEV = { alert: 4, warn: 3, opp: 2, info: 1 };
+  // who hands what to whom: [from, severities, to, why]
+  var AG_ROUTE = [
+    ["mkt", "opp", "cl_d", "New IPO filings to raise on investor calls"], ["mkt", "opp", "brief", "For tomorrow's talking points"],
+    ["ai", "opp", "msg_d", "AI funding news for new-deal notes"], ["ai", "opp", "in_v", "Where AI money is going: VPEX's market"],
+    ["fin", "opp", "cl_d", "Private-market news for deal conversations"], ["fin", "warn", "dir", "A rates move worth a look"],
+    ["sec", "alert warn", "dir", "Security issue: the Director holds risky work"], ["sec", "alert", "ops", "Security alert"],
+    ["rep", "warn alert", "dir", "A rep who needs attention"], ["hire", "opp", "dir", "Hiring news for the plan"],
+    ["fu_v", "alert warn", "cl_v", "Trials going quiet"], ["fu_d", "alert warn", "cl_d", "Investors going quiet"],
+    ["lg_v", "opp", "msg_v", "New prospects to write to"], ["lg_d", "opp", "msg_d", "New leads to write to"]
+  ];
+  function agNormT(t) { return String(t || "").toLowerCase().replace(/[“”"'’.,:;!?()]/g, "").replace(/\s+/g, " ").trim().slice(0, 90); }
+  // The three-agent team behind every agent: it does the work (Execution); its Research & Verification partner checks each
+  // finding (a working source link for outside claims, fresh enough, not already found by another agent, numbers that make
+  // sense); its Strategy & Optimization partner picks the one next step, hands findings to the departments that can use them,
+  // and asks the Ops Center for help when its agent is stuck.
+  function agTeams(o) {
+    var seen = {}, now = Date.now(), routes = [], S = AG.strategy, notes = (S && S.notes) || [];
+    // specialists first: a story the AI Scout or Finance Desk has is theirs, and the Market Analyst's broad copy is folded
+    AGENTS.slice().sort(function (a, b) { return (a.id === "mkt") - (b.id === "mkt"); }).forEach(function (a) {
+      var r = o[a.id]; if (!r) return;
+      var ext = !!AG_EXT[a.id], v = { ok: 0, un: 0, stale: 0, dup: 0, chk: 0 }, stale = ext && r.asOf && now - r.asOf > 30 * 36e5;
+      r.finds.forEach(function (f) {
+        var key = agNormT(f.t);
+        if (key && seen[key] && seen[key] !== a.id) { f.v = "dup"; f.dupOf = seen[key]; v.dup++; return; }
+        if (key) seen[key] = a.id;
+        var linked = (f.src || []).some(function (x) { return /^https:\/\//.test(x.u || ""); });
+        if (!ext) { f.v = "own"; v.ok++; } else if (!linked) { f.v = "un"; v.un++; } else if (stale) { f.v = "stale"; v.stale++; } else { f.v = "ok"; v.ok++; }
+      });
+      (r.stats || []).forEach(function (x) { var m = /[+−-](\d+(?:\.\d+)?)%/.exec(String(x[1])); if (m && Number(m[1]) > 15 && /S&P|Nasdaq|Dow|Russell/.test(x[0])) v.chk++; });
+      var best = null, bw = -1;
+      r.finds.forEach(function (f, i) { if (f.v === "dup") return; var w = (AG_SEV[f.sev] || 1) * 10 + (f.v === "ok" || f.v === "own" ? 3 : 0) + (f.acts && f.acts.length ? 2 : 0) - i * 0.01; if (w > bw) { bw = w; best = f; } });
+      var next = r.wait.length ? { t: r.wait.length + " waiting for your OK", k: "wait" } : r.status === "setup" && r.acts && r.acts[0] ? { t: r.acts[0].l, k: "setup" } : best ? { t: best.t, k: "find", sev: best.sev } : null;
+      var note = notes.filter(function (n) { return n && n.dept === a.id; })[0];
+      r.team = { v: v, next: next, note: note || null, load: r.finds.length + r.wait.length, out: 0, inN: 0 };
+      if (r.status === "idle" || stale || v.chk) routes.push({ from: a.id, to: "ops", sev: "warn", help: true, t: a.name + " needs help: " + (stale ? "its data is " + agHours(now - r.asOf) + " old" : v.chk ? "a number doesn't add up" : (r.line || "it couldn't read its data")), why: "Asked the Ops Center" });
+    });
+    AG_ROUTE.forEach(function (rt) {
+      var r = o[rt[0]], to = rt[2]; if (!r || (!o[to] && to !== "ops")) return;
+      r.finds.filter(function (f) { return f.v !== "dup" && f.v !== "un" && rt[1].split(" ").indexOf(f.sev || "info") >= 0; }).slice(0, 3).forEach(function (f) {
+        routes.push({ from: rt[0], to: to, sev: f.sev, t: f.t, d: f.d, src: f.src, why: rt[3] });
+      });
+    });
+    routes.forEach(function (x) { if (o[x.from] && o[x.from].team) o[x.from].team.out++; if (o[x.to]) { o[x.to].team.inN++; (o[x.to].inbox = o[x.to].inbox || []).push(x); } });
+    AG.routes = routes;
+  }
+  function agVBadge(f) {
+    var m = { ok: ["Verified", "ok"], own: ["VPEX records", "ok"], un: ["No source", "warn"], stale: ["Stale", "warn"], dup: ["Duplicate", "dim"] }[f.v];
+    return m ? '<em class="ag-v ' + m[1] + '" title="' + escapeHtml(f.v === "dup" ? "Also found by " + ((AG_BY[f.dupOf] || {}).name || "another agent") + ": shown once there" : f.v === "ok" ? "Checked: linked to its source and fresh" : f.v === "own" ? "From VPEX's own data" : f.v === "un" ? "Outside claim without a working link: not used" : "Older than this agent's window") + '">' + m[0] + '</em>' : '';
+  }
+  function agTeamHtml(id) {
+    var a = AG_BY[id], r = agAll()[id]; if (!a || !r || !r.team) return "";
+    var T = r.team, v = T.v, chk = [];
+    if (v.ok) chk.push(v.ok + " verified"); if (v.un) chk.push(v.un + " unsourced, held back"); if (v.stale) chk.push(v.stale + " stale"); if (v.dup) chk.push(v.dup + " duplicate" + (v.dup === 1 ? "" : "s") + " folded"); if (v.chk) chk.push(v.chk + " number" + (v.chk === 1 ? "" : "s") + " to check");
+    var h = '<div class="ag-team"><div class="ag-tm"><i class="ex"></i><span>Execution</span><b>' + escapeHtml(r.finds.length ? r.finds.length + " finding" + (r.finds.length === 1 ? "" : "s") : r.status === "setup" ? "Getting set up" : "On watch") + '</b></div>' +
+      '<div class="ag-tm"><i class="vr"></i><span>Research &amp; Verification</span><b>' + escapeHtml(chk.join(" · ") || "Nothing to check yet") + '</b></div>' +
+      '<div class="ag-tm"><i class="st"></i><span>Strategy &amp; Optimization</span><b>' + escapeHtml(T.next ? "Next: " + T.next.t : "Nothing pressing") + '</b>' + (T.out ? '<small>Shared ' + T.out + ' with other departments</small>' : '') + '</div></div>';
+    if (T.note) h += '<p class="ag-note"><b>Morning strategy review</b> ' + escapeHtml(T.note.t) + (T.note.d ? ' <span>' + escapeHtml(T.note.d) + '</span>' : '') + '</p>';
+    var inb = (r.inbox || []).filter(function (x) { return !x.help; });
+    if (inb.length) h += '<h4>From other departments <em>' + inb.length + '</em></h4><ul class="ag-fl ag-in">' + inb.slice(0, 8).map(function (x, i) { var fa = AG_BY[x.from] || {}; return '<li class="ag-f sev-' + escapeHtml(x.sev || "info") + '"><i></i><div><small class="ag-from" style="--c:' + cc(fa.col || [140, 140, 150]) + '">From ' + escapeHtml(fa.name || x.from) + ' · ' + escapeHtml(x.why) + '</small><b>' + escapeHtml(x.t) + '</b>' + agSrcHtml(x.src, id + ".in" + i) + '</div></li>'; }).join("") + '</ul>';
+    return h;
+  }
+
+  /* ----- the views each Exchange-side district opens ----- */
+  function agSpark(arr, up) {
+    if (!arr || arr.length < 2) return "";
+    var lo = Math.min.apply(null, arr), hi = Math.max.apply(null, arr), w = 84, h = 22, k = hi > lo ? (h - 2) / (hi - lo) : 0;
+    var pts = arr.map(function (x, i) { return (i * w / (arr.length - 1)).toFixed(1) + "," + (h - 1 - (x - lo) * k).toFixed(1); }).join(" ");
+    return '<svg class="mk-sp ' + (up ? "up" : "down") + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+  }
+  function agPctTxt(n) { return typeof n === "number" ? agSign(n) + "%" : "–"; }
+  function agTime(t) { try { return new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  function agMarketsHtml() {
+    var Q = AG.quotes, I = AG.intel || {}, S = AG.strategy, N = I.news || {};
+    if (!Q) return '<p class="cx-empty">' + (AG.quotesOk ? "The first market quotes arrive within the hour (every 5 minutes while the market is open)." : "Loading…") + '</p>';
+    var open = typeof Q.open === "boolean" ? Q.open : false, h = '<div class="mk">';
+    h += '<p class="mk-st"><i class="' + (open ? "on" : "") + '"></i>' + (open ? "Market open · updates every 5 minutes" : "Market closed · updates hourly") + ' <small>As of ' + escapeHtml(agTime(Q.at)) + '</small></p>';
+    h += '<h4 class="mk-h ver">Verified data <small>Quotes from Yahoo Finance (Stooq as backup), each linked to its source and time</small></h4>';
+    h += '<div class="mk-idx">' + (Q.idx || []).map(function (q) { var up = (q.pct || 0) >= 0; return '<a class="mk-t" href="' + escapeHtml(q.u) + '" target="_blank" rel="noopener"><span>' + escapeHtml(q.name) + '</span><b>' + escapeHtml(agLevel(q.last)) + '</b><em class="' + (typeof q.pct === "number" ? (up ? "up" : "down") : "") + '">' + agPctTxt(q.pct) + '</em>' + agSpark(q.spark, (q.m3 || 0) >= 0) + '</a>'; }).join("") + '</div>';
+    h += '<table class="mk-tb"><thead><tr><th>AI &amp; tech</th><th>Last</th><th>Day</th><th>1 mo</th><th>3 mo</th><th></th></tr></thead><tbody>' + (Q.watch || []).map(function (q) {
+      return '<tr><td><a href="' + escapeHtml(q.u) + '" target="_blank" rel="noopener"><b>' + escapeHtml(q.sym) + '</b> ' + escapeHtml(q.name) + '</a>' + (q.src === "Stooq" ? ' <small>Stooq</small>' : '') + '</td><td>' + escapeHtml(agLevel(q.last)) + '</td><td class="' + ((q.pct || 0) >= 0 ? "up" : "down") + '">' + agPctTxt(q.pct) + '</td><td class="' + ((q.m1 || 0) >= 0 ? "up" : "down") + '">' + agPctTxt(q.m1) + '</td><td class="' + ((q.m3 || 0) >= 0 ? "up" : "down") + '">' + agPctTxt(q.m3) + '</td><td>' + agSpark(q.spark, (q.m3 || 0) >= 0) + '</td></tr>';
+    }).join("") + '</tbody></table>';
+    if ((Q.yields || []).length) h += '<div class="mk-idx y">' + Q.yields.map(function (q) { var bp = typeof q.chg === "number" ? Math.round(q.chg * 100) : null; return '<a class="mk-t" href="' + escapeHtml(q.u) + '" target="_blank" rel="noopener"><span>' + escapeHtml(q.name.replace(" yield", "")) + '</span><b>' + q.last.toFixed(2) + '%</b><em class="' + (bp > 0 ? "up" : bp < 0 ? "down" : "") + '">' + (bp === null ? "–" : agSign0(bp) + " bp") + '</em></a>'; }).join("") + '</div>';
+    if ((Q.miss || []).length) h += '<p class="mk-miss">No quote right now for ' + escapeHtml(Q.miss.join(", ")) + '. Nothing is filled in for them.</p>';
+    h += '<h4 class="mk-h an">Analysis <small>Worked out only from the numbers above</small></h4>' + ((Q.read || []).length ? '<ul class="mk-an">' + Q.read.map(function (x) { return '<li><b>' + escapeHtml(x.t) + '</b><span>' + escapeHtml(x.basis) + '</span></li>'; }).join("") + '</ul>' : '<p class="cx-empty">Not enough data for analysis yet.</p>');
+    var fc = (S && S.forecast) || [];
+    h += '<h4 class="mk-h fc">AI forecast <small>From Claude’s morning strategy review. An opinion, not verified data and not investment advice</small></h4>' + (fc.length ? '<ul class="mk-fc">' + fc.map(function (x) { return '<li><b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '<small>' + escapeHtml([x.horizon, x.conf ? x.conf + " confidence" : ""].filter(Boolean).join(" · ")) + '</small></li>'; }).join("") + '</ul><p class="mk-fcs">Review of ' + escapeHtml(S.date || agTime(S.at)) + '</p>' : '<p class="cx-empty">No forecast yet. It comes with the next morning strategy review.</p>');
+    var heads = [].concat((N.markets || []).slice(0, 4), (N.ai || []).slice(0, 4), (N.ipo || []).slice(0, 3));
+    if (heads.length) h += '<h4>Headlines <small>' + (I.at ? escapeHtml(agTime(I.at)) : '') + '</small></h4><ul class="mk-nw">' + heads.map(function (n) { return '<li><a href="' + escapeHtml(n.u) + '" target="_blank" rel="noopener">' + escapeHtml(n.t) + '</a><small>' + escapeHtml(n.src || "") + (n.at ? " · " + cmdAgo(n.at) : "") + '</small></li>'; }).join("") + '</ul>';
+    return h + '</div>';
+  }
+  // the live feed: everything that happened, newest first, from the agents' log, approvals, hand-offs and the audit
+  function agFeed() {
+    var ev = [];
+    AG.log.slice(0, 120).forEach(function (x) { ev.push({ at: x.at || 0, a: x.agent, k: x.agent === "audit" ? "alert" : x.err ? "error" : x.w ? "work" : "activity", t: x.t, d: x.d }); });
+    AG.q.slice(0, 60).forEach(function (x) { ev.push({ at: x.decidedAt || x.at || 0, a: x.agent, k: x.status === "pending" ? "approval" : "decided", t: (x.status === "pending" ? "Asks for your OK: " : (x.status === "approved" || x.status === "done" ? "Approved: " : x.status === "denied" ? "Denied: " : x.status === "expired" ? "Expired: " : "")) + x.t }); });
+    (AG.routes || []).forEach(function (x) { ev.push({ at: 0, a: x.from, k: x.help ? "help" : "share", t: x.help ? x.t : "Shared with " + ((AG_BY[x.to] || {}).name || "Ops Center") + ": " + x.t, d: x.why }); });
+    var Q = AG.quotes; if (Q) (Q.idx || []).concat(Q.watch || []).forEach(function (q) { if (typeof q.pct === "number" && Math.abs(q.pct) >= (q.sym && q.sym[0] === "^" ? 2 : 4)) ev.push({ at: Q.at, a: "mkt", k: "alert", t: q.name + " " + agSign(q.pct) + "% on the day", d: "Verified: " + (q.src || "Yahoo Finance") }); });
+    return ev.sort(function (p, q) { return (q.at || 0) - (p.at || 0); });
+  }
+  function agOpsHtml() {
+    var A = AG.audit, all = agAll(), f = AG.feedF || "all", h = '<div class="ops">';
+    h += '<h4>Self-audit <small>' + (A ? 'Checked ' + escapeHtml(cmdAgo(A.at)) + ', every hour' : 'The first check runs within the hour') + '</small></h4>';
+    if (A) h += '<ul class="ops-au">' + A.checks.map(function (c) { return '<li class="st-' + escapeHtml(c.st) + '"><i></i><div><b>' + escapeHtml(c.t) + '</b>' + (c.d ? '<span>' + escapeHtml(c.d) + '</span>' : '') + (c.u && /^https:\/\//.test(c.u) ? '<a href="' + escapeHtml(c.u) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></li>'; }).join("") + '</ul>';
+    var errs = Object.keys(AG.errs || {}); if (errs.length) h += '<p class="ops-err">Couldn’t run just now: ' + escapeHtml(errs.map(function (k) { return (AG_BY[k] || {}).name || k; }).join(", ")) + '. Their teams retry on the next refresh.</p>';
+    h += '<h4>Departments <small>Findings, verified, waiting for you, shared</small></h4><table class="ops-tb"><tbody>' + AGENTS.map(function (a) { var r = all[a.id], T = r.team || { v: {}, out: 0, inN: 0 }, n = r.finds.length; return '<tr data-ag-open="' + a.id + '"><td><i style="background:' + cc(a.col) + '"></i>' + escapeHtml(a.name) + '</td><td>' + n + '</td><td>' + (n ? Math.round(100 * (T.v.ok || 0) / Math.max(1, n - (T.v.dup || 0))) + '%' : '–') + '</td><td class="' + (r.wait.length ? "w" : "") + '">' + r.wait.length + '</td><td>' + T.out + '↗ ' + T.inN + '↙</td></tr>'; }).join("") + '</tbody></table>';
+    var ev = agFeed(), F = { all: ev, alert: ev.filter(function (x) { return /alert|error|help/.test(x.k); }), share: ev.filter(function (x) { return x.k === "share"; }), work: ev.filter(function (x) { return /work|approval|decided/.test(x.k); }) };
+    h += '<h4>Live feed <small>Updates on its own</small></h4><div class="ops-fl">' + [["all", "All"], ["alert", "Alerts"], ["share", "Shared"], ["work", "Work"]].map(function (x) { return '<button type="button" class="cx-b sm' + (f === x[0] ? ' pri' : ' ghost') + '" data-ops-f="' + x[0] + '">' + x[1] + ' <em>' + F[x[0]].length + '</em></button>'; }).join("") + '</div>';
+    var list = F[f] || ev;
+    h += list.length ? '<ul class="ops-feed">' + list.slice(0, 80).map(function (x) { var a = AG_BY[x.a] || { name: x.a === "audit" ? "Audit" : "Agent", col: [120, 190, 200] }; return '<li class="k-' + escapeHtml(x.k) + '"><i style="background:' + cc(a.col) + '"></i><div><small>' + escapeHtml(a.name) + '</small><b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '</div><time>' + (x.at ? escapeHtml(cmdAgo(x.at)) : 'now') + '</time></li>'; }).join("") + '</ul>' : '<p class="cx-empty">Nothing here yet.</p>';
+    return h + '</div>';
+  }
+  function agCardsHtml(ids, title) {
+    var all = agAll();
+    return (title ? '<h4>' + title + '</h4>' : '') + '<div class="ag-ros">' + ids.filter(function (id) { return AG_BY[id]; }).map(function (id) {
+      var a = AG_BY[id], r = all[id], n = r.wait.length;
+      return '<button type="button" class="ag-card st-' + r.status + '" data-ag-open="' + a.id + '" style="--c:' + cc(a.col) + '"><span class="ag-badge' + (agLt(a) ? ' lt' : '') + '">' + agIconSvg(a.icon, 20) + '</span><span class="ag-ct"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(r.line || "") + '</small></span>' + (n ? '<em>' + n + '</em>' : '') + '</button>';
+    }).join("") + '</div>';
+  }
+  function agResearchHtml() {
+    var I = AG.intel, S = AG.strategy, h = agCardsHtml(["brief", "mkt", "ai", "fin"], "The intelligence desk");
+    var B = I && I.brief || []; if (B.length) h += '<h4>This morning’s talking points</h4><ul class="ag-brief">' + B.map(function (p, i) { return '<li><p>' + escapeHtml(p.t) + '</p>' + agSrcHtml(p.src, "rr.b" + i) + '</li>'; }).join("") + '</ul>';
+    var notes = (S && S.notes) || []; if (notes.length) h += '<h4>Morning strategy review <small>' + escapeHtml(S.date || agTime(S.at)) + ' · Claude’s read of the day’s findings</small></h4><ul class="ag-fl">' + notes.map(function (n) { return '<li class="ag-f sev-info"><i></i><div><b>' + escapeHtml(n.t) + '</b>' + (n.d ? '<p>' + escapeHtml(n.d) + '</p>' : '') + (AG_BY[n.dept] ? '<small>For ' + escapeHtml(AG_BY[n.dept].name) + '</small>' : '') + '</div></li>'; }).join("") + '</ul>';
+    return h + '<div class="ag-acts top"><button type="button" class="cx-b sm" data-ag-run="' + agReg("rr.refresh", agRefreshIntel) + '">Refresh now</button></div>';
+  }
+  function agFirmHtml() {
+    var ids = AGENTS.filter(function (a) { return a.biz === "d"; }).map(function (a) { return a.id; });
+    return agCardsHtml(["dir"].concat(ids), escapeHtml(soFirm()) + "’s sales organization") + agCardsHtml(["rep", "hire"], "The floor and hiring");
+  }
+  function agViewHtml(kind) {
+    return kind === "markets" ? agMarketsHtml() : kind === "ops" ? agOpsHtml() : kind === "research" ? agResearchHtml() : kind === "firm" ? agFirmHtml() : kind === "security" ? agPanelHtml("sec", false) : kind === "queue" ? agQueueHtml() : agRosterHtml();
+  }
+  function agViewSub(kind) {
+    var Q = AG.quotes, A = AG.audit, pend = AG.q.filter(function (x) { return x.status === "pending"; }).length;
+    if (kind === "markets") { var sp = Q && (Q.idx || []).filter(function (q) { return q.sym === "^GSPC"; })[0]; return sp ? "S&P 500 " + agLevel(sp.last) + (typeof sp.pct === "number" ? " " + agSign(sp.pct) + "%" : "") : "Markets"; }
+    if (kind === "ops") return A ? (A.st === "ok" ? "Everything checks out" : (A.bad ? A.bad + " broken" : "") + (A.bad && A.warn ? " · " : "") + (A.warn ? A.warn + " slipping" : "")) : "Live feed and self-audit";
+    if (kind === "queue") return pend ? pend + " waiting for you" : "All caught up";
+    if (kind === "research") return "The intelligence desk";
+    if (kind === "firm") return soFirm() + "’s sales organization";
+    if (kind === "security") return (agAll().sec || {}).line || "Security";
+    return "";
+  }
+  function agDistStat(k) {
+    var D = CITY_D[k]; if (!D || !D.view) return "";
+    if (D.view === "pulse") return "What’s happening now";
+    if (D.view === "needs") return CITY.need ? CITY.need + " thing" + (CITY.need === 1 ? "" : "s") + " for you" : "All clear";
+    try { return agViewSub(D.view); } catch (e) { return ""; }
+  }
+  function agOpenView(kind, k) {
+    AG.view = kind; AG.open = kind === "security" ? "sec" : "";
+    var dk = k || Object.keys(CITY_D).filter(function (d) { return CITY_D[d].view === kind; })[0] || "", D = CITY_D[dk];
+    var html = agViewHtml(kind), title = D ? D.name : "Agents";
+    if (CITY.on && document.getElementById("cxcCard")) {
+      cityPark(); CITY.open = dk; CITY.sel = null; document.getElementById("cxcBody").innerHTML = (kind === "security" ? "" : "") + html;
+      cityShowCard(title, agViewSub(kind), D ? (CITY.P[D.c] || CITY.P.sig) : CITY.P.sig);
+      if (dk) requestAnimationFrame(function () { cityFlyTo(cityDistCam(dk)); });
+      cityDock();
+    } else featOpen('<div class="ag-modal"><h3>' + escapeHtml(title) + '</h3>' + html + '</div>');
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-ops-f]") : null; if (!t || !CMD.on) return;
+    AG.feedF = t.getAttribute("data-ops-f"); agRefreshOpen();
+  });
+
+  /* ----- the Exchange side's buildings, from the same data ----- */
+  function agCityModel(add, P) {
+    var all = {}; try { all = agAll(); } catch (e) { all = {}; }
+    var Q = AG.quotes || {}, w = (Q.watch || []).slice(0, 12), idx = Q.idx || [];
+    // Wall Street: the Exchange, a tower for each index and one for each AI & tech name, green when up on the day
+    add({ id: "ws:ex", dist: "wall", kind: "fill", x: 19.8, y: 55.6, w: 4, d: 2.8, h: 2.6, col: [236, 226, 200], lc: P.gold, lit: Q.open ? 0.9 : 0.4, base: [40, 38, 46], roof: "dome", name: "The Exchange", tagline: Q.open ? "Market open" : "Market closed", sub: Q.at ? "Quotes as of " + agTime(Q.at) : "Waiting for the first quotes", act: function () { agOpenView("markets", "wall"); } });
+    idx.filter(function (q) { return q.sym !== "^VIX"; }).slice(0, 4).forEach(function (q, i) {
+      var up = (q.pct || 0) >= 0, col = up ? [64, 214, 150] : [255, 94, 112];
+      add({ id: "ws:i" + i, dist: "wall", kind: "fill", x: 16.6 + i * 2.9, y: 52.6, w: 1.8, d: 1.8, h: 4.6 + i * 0.5 + Math.min(1.5, Math.abs(q.pct || 0)), col: col, lc: cmix(col, [255, 255, 255], 0.4), lit: 0.5 + Math.min(0.5, Math.abs(q.pct || 0) / 3), base: cmix([24, 30, 44], col, 0.12), roof: i === 0 ? "light" : "antenna", name: q.name, tagline: agLevel(q.last) + " " + agPctTxt(q.pct), sub: "Verified · " + (q.src || "Yahoo Finance") + " · " + agTime(q.at), act: function () { agOpenView("markets", "wall"); } });
+    });
+    w.forEach(function (q, i) {
+      var up = (q.pct || 0) >= 0, col = typeof q.pct !== "number" ? P.grey : up ? [64, 214, 150] : [255, 94, 112], cx = 16.7 + (i % 4) * 2.85, cy = 59.4 + Math.floor(i / 4) * 1.55;
+      add({ id: "ws:w" + q.sym, dist: "wall", kind: "fill", x: cx, y: cy, w: 1.7, d: 1.15, h: 1.4 + Math.max(0, Math.min(3.6, 2 + (q.m3 || 0) / 10)), col: col, lc: cmix(col, [255, 255, 255], 0.45), lit: 0.35 + Math.min(0.6, Math.abs(q.pct || 0) / 4), base: cmix([24, 30, 44], col, 0.1), name: q.name + " (" + q.sym + ")", tagline: agLevel(q.last) + " " + agPctTxt(q.pct), sub: "3 months " + agPctTxt(q.m3) + " · " + (q.src || "Yahoo Finance"), act: function () { agOpenView("markets", "wall"); } });
+    });
+    // Research Row: a building for each of the intelligence desk, taller with more findings
+    ["brief", "mkt", "ai", "fin"].forEach(function (id, i) { var a = AG_BY[id], r = all[id] || { finds: [] }; if (!a) return;
+      add({ id: "rr:" + id, dist: "research", kind: "fill", x: 3.4 + (i % 2) * 5.6, y: 53.6 + Math.floor(i / 2) * 5.6, w: 2.8, d: 2.8, h: 2 + Math.min(4, Math.sqrt(r.finds.length) * 1.3), col: a.col, lc: cmix(a.col, [255, 255, 255], 0.4), lit: r.finds.length ? 0.75 : 0.15, base: cmix([24, 28, 44], a.col, 0.14), roof: i === 0 ? "dish" : "", name: a.name, tagline: r.line || "", sub: r.finds.length + " finding" + (r.finds.length === 1 ? "" : "s"), act: (function (x) { return function () { agOpen(x); }; })(id) }); });
+    // Ops Center: the control tower, lit by the audit; a small building for each check
+    var A = AG.audit, stc = !A ? P.grey : A.st === "ok" ? P.good : A.st === "warn" ? P.warn : P.bad;
+    add({ id: "ops:tw", dist: "ops", kind: "fill", x: 34.6, y: 56.6, w: 2.6, d: 2.6, h: 6.2, col: P.teal, lc: stc, lit: 0.85, base: [22, 34, 42], roof: "dish", name: "Ops Center", tagline: agViewSub("ops"), sub: "Live feed and the hourly self-audit", act: function () { agOpenView("ops", "ops"); } });
+    ((A && A.checks) || []).slice(0, 10).forEach(function (c, i) { var col = c.st === "ok" ? P.good : c.st === "warn" ? P.warn : c.st === "bad" ? P.bad : P.grey;
+      add({ id: "ops:c" + i, dist: "ops", kind: "fill", x: 30.8 + (i % 5) * 2.2, y: i < 5 ? 52.8 : 61.4, w: 1.2, d: 1.2, h: 0.9 + (c.st === "bad" ? 1.3 : c.st === "warn" ? 0.7 : 0.3), col: col, lc: col, lit: c.st === "ok" ? 0.3 : 0.9, base: cmix([22, 30, 40], col, 0.15), roof: c.st === "bad" ? "alarm" : "", name: c.t, sub: c.d || "", act: function () { agOpenView("ops", "ops"); } }); });
+    // Agent HQ: approvals: one pod for each thing waiting for you
+    var pend = AG.q.filter(function (x) { return x.status === "pending"; });
+    add({ id: "ahq:tw", dist: "agentshq", kind: "fill", x: 6.2, y: 70, w: 3, d: 3, h: 3.6 + Math.min(2.6, pend.length * 0.35), col: P.sig, lc: pend.length ? P.warn : P.sig, lit: 0.7, base: [22, 30, 50], roof: "antenna", name: "Approvals", tagline: pend.length ? pend.length + " waiting for you" : "All caught up", sub: "Nothing an agent proposes happens until you approve it", act: function () { agOpenView("queue", "agentshq"); } });
+    pend.slice(0, 10).forEach(function (x, i) { var a = AG_BY[x.agent] || { col: P.warn };
+      add({ id: "ahq:p" + x.id, dist: "agentshq", kind: "fill", x: 2.8 + (i % 5) * 2.2, y: i < 5 ? 75.2 : 67, w: 1.1, d: 1.1, h: 1.1, col: a.col, lc: P.warn, lit: 0.9, base: [24, 28, 40], name: x.t, sub: "From " + (a.name || "an agent") + ", waiting for your OK", act: function () { agOpenView("queue", "agentshq"); } }); });
+    // Firm Floor: the firm's sales organization, one office each, taller with more on its plate
+    AGENTS.filter(function (a) { return a.biz === "d"; }).forEach(function (a, i) { var r = all[a.id] || { finds: [], wait: [] };
+      add({ id: "ff:" + a.id, dist: "firm", kind: "fill", x: 17.2 + (i % 3) * 3.8, y: 67.6 + Math.floor(i / 3) * 5.4, w: 2.3, d: 2.3, h: 1.8 + Math.min(4, Math.sqrt(r.finds.length + (r.wait || []).length) * 1.2), col: a.col, lc: cmix(a.col, [255, 255, 255], 0.4), lit: r.finds.length ? 0.7 : 0.2, base: cmix([26, 24, 40], a.col, 0.14), roof: a.dept === "cl" ? "crown" : "", name: a.name, tagline: r.line || "", sub: r.finds.length + " finding" + (r.finds.length === 1 ? "" : "s"), act: (function (x) { return function () { agOpen(x); }; })(a.id) }); });
+    // Security: the keep, with a watchtower for each thing the Security Chief watches
+    var sr = all.sec || { watch: [], status: "ok" };
+    add({ id: "sec:keep", dist: "security", kind: "fill", x: 34.2, y: 70.2, w: 3.4, d: 3.4, h: 3, col: [232, 64, 72], lc: sr.status === "alert" ? P.bad : P.warm, lit: 0.6, base: [36, 24, 30], roof: sr.status === "alert" ? "alarm" : "", name: "Security", tagline: sr.line || "", sub: "The Security Chief's watch", act: function () { agOpenView("security", "security"); } });
+    (sr.watch || []).slice(0, 6).forEach(function (x, i) {
+      add({ id: "sec:w" + i, dist: "security", kind: "fill", x: 30.9 + (i % 3) * 4.4, y: i < 3 ? 66.8 : 76, w: 0.9, d: 0.9, h: 2.2, col: x[1] ? P.good : P.grey, lc: x[1] ? P.good : P.grey, lit: x[1] ? 0.8 : 0.1, base: [30, 30, 38], roof: "light", name: x[0], sub: x[1] ? "Watching" : "Off", act: function () { agOpenView("security", "security"); } }); });
+    // Pulse Square and Dispatch
+    add({ id: "pq:mast", dist: "pulse", kind: "fill", x: 21.2, y: 85.2, w: 1.6, d: 1.6, h: 5.4, col: P.warm, lc: P.warm, lit: 0.7, base: [40, 32, 26], roof: "antenna", name: "Pulse", tagline: "What's happening now", act: function () { cityOpen("pulse"); } });
+    add({ id: "dp:hq", dist: "dispatch", kind: "fill", x: 34.8, y: 84.8, w: 2.8, d: 2.8, h: 2.2 + Math.min(3, (CITY.need || 0) * 0.25), col: P.warn, lc: CITY.alerts ? P.bad : P.warn, lit: CITY.need ? 0.9 : 0.2, base: [40, 34, 22], roof: CITY.alerts ? "alarm" : "light", name: "Dispatch", tagline: agDistStat("dispatch"), act: function () { cityOpen("dispatch"); } });
+    for (var t = 0; t < 30; t++) { var tx = 2.6 + cityHash(t * 17 + 5) * 10.8, ty = 80.6 + cityHash(t * 31 + 9) * 10.8; add({ id: "river:t" + t, dist: "river", kind: "tree", x: tx, y: ty, w: 0.6, d: 0.6, h: 0.9 + cityHash(t * 7) * 0.9, lit: 0 }); }
+  }
+
+  /* ----- the high-speed line between the two sides ----- */
+  // An elevated line along the west shore, VPEX Station to Exchange Station. The train runs all day; its lights turn gold
+  // while it carries findings one department has handed to another across the channel.
+  var AG_RAIL = { x: -1, y0: 4, y1: 88, z: 2 };
+  function agRail(g, N, T) {
+    var R = AG_RAIL, P = CITY.P, a = cityP(R.x, R.y0, R.z), b = cityP(R.x, R.y1, R.z);
+    g.strokeStyle = cc(cmix([150, 160, 176], [40, 48, 64], N)); g.lineWidth = 1.2;
+    for (var y = R.y0; y <= R.y1; y += 4) { var p0 = cityP(R.x, y, 0), p1 = cityP(R.x, y, R.z); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
+    g.strokeStyle = cc(cmix([200, 210, 224], [70, 84, 110], N)); g.lineWidth = 3.2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    g.strokeStyle = cc(P.sig, 0.35 + 0.4 * N); g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1] - 1.5); g.lineTo(b[0], b[1] - 1.5); g.stroke();
+    [[8, "VPEX STATION"], [60, "EXCHANGE STATION"]].forEach(function (st) { var q = [cityP(R.x - 0.9, st[0] - 1.6, R.z), cityP(R.x + 0.9, st[0] - 1.6, R.z), cityP(R.x + 0.9, st[0] + 1.6, R.z), cityP(R.x - 0.9, st[0] + 1.6, R.z)];
+      g.fillStyle = cc(cmix([120, 130, 146], [26, 32, 46], N)); g.beginPath(); g.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) g.lineTo(q[i][0], q[i][1]); g.closePath(); g.fill();
+      if (CITY.cam.z > 0.7) { var lp = cityP(R.x, st[0], R.z + 1.4); g.font = "700 9px " + P.font; g.textAlign = "center"; g.fillStyle = cc([255, 255, 255], 0.55); g.fillText(st[1], lp[0], lp[1]); g.textAlign = "left"; } });
+    // the train: there and back, slowing into each station
+    var per = 26, ph = (T % per) / per, u = ph < 0.5 ? ph * 2 : 2 - ph * 2, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    var cars = 3, len = 2.1, head = 8 + e * 52, dir = ph < 0.5 ? 1 : -1, carry = (AG.routes || []).some(function (x) { return !x.help; }), lc = carry ? P.gold : P.sig;
+    for (var c = 0; c < cars; c++) {
+      var yc = head - dir * c * (len + 0.25), q0 = cityP(R.x - 0.45, yc - len / 2, R.z + 0.15), q1 = cityP(R.x + 0.45, yc - len / 2, R.z + 0.15), q2 = cityP(R.x + 0.45, yc + len / 2, R.z + 0.15), q3 = cityP(R.x - 0.45, yc + len / 2, R.z + 0.15), t0 = cityP(R.x, yc, R.z + 0.9);
+      g.fillStyle = cc(cmix([236, 240, 248], [150, 164, 190], N)); g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.lineTo(q2[0], q2[1]); g.lineTo(q3[0], q3[1]); g.closePath(); g.fill();
+      g.strokeStyle = cc(lc, 0.9); g.lineWidth = 2.2; g.beginPath(); var m0 = cityP(R.x, yc - len / 2, R.z + 0.6), m1 = cityP(R.x, yc + len / 2, R.z + 0.6); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
+      if (N > 0.3 || carry) cityLight(g, t0[0], t0[1], lc, 16 * (0.5 + N * 0.5));
+    }
+  }
+
+  /* ----- each agent walks with its team: Research & Verification and Strategy & Optimization ----- */
+  function agMate(g, x, y, s, col, kind, T, ph, still, N, P) {
+    var bob = still ? 0 : Math.abs(Math.sin(T * 7 + ph)) * 1 * s, step = still ? 0 : Math.sin(T * 7 + ph), c = kind === "vr" ? cmix(col, [120, 230, 220], 0.45) : cmix(col, [255, 214, 120], 0.45);
+    g.fillStyle = "rgba(0,0,0," + (0.22 + 0.1 * N).toFixed(2) + ")"; g.beginPath(); g.ellipse(x, y, 4 * s, 1.7 * s, 0, 0, 6.283); g.fill();
+    g.strokeStyle = cc(cmix(c, [12, 14, 20], 0.65)); g.lineWidth = 1.5 * s; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x - 1 * s, y - 4.6 * s - bob); g.lineTo(x - 1 * s + step * 1.4 * s, y - 0.5 * s); g.moveTo(x + 1 * s, y - 4.6 * s - bob); g.lineTo(x + 1 * s - step * 1.4 * s, y - 0.5 * s); g.stroke();
+    g.fillStyle = cc(c); cityRR(g, x - 2.7 * s, y - 11 * s - bob, 5.4 * s, 6.8 * s, 2.4 * s); g.fill();
+    g.fillStyle = "#eadfd3"; g.beginPath(); g.arc(x, y - 13.2 * s - bob, 2.1 * s, 0, 6.283); g.fill();
+    var by = y - 19 * s - bob; g.fillStyle = cc(kind === "vr" ? [64, 224, 208] : [255, 196, 82]); g.beginPath();
+    if (kind === "vr") g.arc(x, by, 2.6 * s, 0, 6.283); else { g.moveTo(x, by - 3 * s); g.lineTo(x + 2.8 * s, by); g.lineTo(x, by + 3 * s); g.lineTo(x - 2.8 * s, by); g.closePath(); }
+    g.fill();
+    if (kind === "vr") { g.strokeStyle = "#0b1a1a"; g.lineWidth = 1 * s; g.beginPath(); g.moveTo(x - 1.2 * s, by); g.lineTo(x - 0.3 * s, by + 0.9 * s); g.lineTo(x + 1.3 * s, by - 0.9 * s); g.stroke(); }
+  }
+
   /* ----- the agents on the streets ----- */
   function agPath(a) {
     var loop = function (D) { var x0 = D.x - 0.75, y0 = D.y - 0.75, x1 = D.x + 12.75, y1 = D.y + 12.75; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]; };
-    if (a.home === "inspect") return [[15, 1], [29, 1], [29, 15], [43, 15], [43, 29], [29, 29], [29, 43], [15, 43], [15, 29], [1, 29], [1, 15], [15, 15], [15, 1]];   // the Director walks every district
-    if (a.home === "patrol") return [[15, 15], [15, 43], [29, 43], [29, 1], [15, 1], [15, 15], [1, 15], [1, 29], [43, 29], [43, 15], [15, 15]];
+    // the Director walks every district on both sides; the Security Chief patrols the avenues, over both bridges
+    if (a.home === "inspect") return [[15, 1], [29, 1], [29, 15], [43, 15], [43, 29], [29, 29], [29, 65], [43, 65], [43, 79], [29, 79], [29, 93], [15, 93], [15, 79], [1, 79], [1, 65], [15, 65], [15, 29], [1, 29], [1, 15], [15, 15], [15, 1]];
+    if (a.home === "patrol") return [[15, 15], [15, 93], [29, 93], [29, 1], [15, 1], [15, 15], [1, 15], [1, 29], [43, 29], [43, 15], [29, 15], [29, 65], [1, 65], [1, 79], [43, 79], [43, 65], [29, 65], [29, 15], [15, 15]];
     var p = loop(CITY_D[a.home] || CITY_D.hq); return a.rev ? p.slice().reverse() : p;
   }
   var AG_P2 = {};
   function agStroke(g, k) { (AG_ICON[k] || []).forEach(function (d) { var p = AG_P2[d] || (AG_P2[d] = new Path2D(d)); g.stroke(p); }); }
   function agDraw(g, dt, T, N) {
-    var all = agAll(), z = CITY.cam.z, s = Math.max(1, Math.min(1.7, z * 1.4)), P = CITY.P, list = [];
+    var all = agAll(), z = CITY.cam.z, s = Math.max(1, Math.min(1.7, z * 1.4)), P = CITY.P, list = [], mates = [];
     AG.pos = {};
     if (!CITY.rm && T - AG.sayAt > 5.5) {   // one agent at a time says what it's on, in turn
       AG.sayAt = T; var withLine = AGENTS.filter(function (a) { return all[a.id] && all[a.id].line; });
@@ -28786,6 +29122,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var wp = cityP(q[0], q[1], 0), np = cityP(q2[0], q2[1], 0), sp = cityToScreen(wp);
       if (sp[0] < -60 || sp[0] > CITY.w + 60 || sp[1] < -80 || sp[1] > CITY.h + 40) return;
       list.push({ a: a, r: all[a.id], x: sp[0], y: sp[1], f: np[0] >= wp[0] ? 1 : -1, hold: hold });
+      // its two teammates walk a step behind: Research & Verification, then Strategy & Optimization
+      if (z >= 0.3) [["vr", 0.95, 0.38], ["st", 1.9, -0.38]].forEach(function (m) { var qm = cityPathAt(w.path, (w.s - m[1] / w.len + 1) % 1), mp = cityToScreen(cityP(qm[0] + m[2], qm[1] - m[2], 0)); mates.push({ mate: m[0], a: a, x: mp[0], y: mp[1] }); });
     });
     // name tags that would sit on top of another are left off; the open or hovered agent's always shows
     var zIn = CITY.cam.z >= 0.95, taken = [];
@@ -28796,7 +29134,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       p.lbl = must || !taken.some(function (t) { return r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h; });
       if (p.lbl) taken.push(r);
     });
-    list.sort(function (p, q) { return p.y - q.y; }).forEach(function (p) { agFigure(g, p, T, N, s, P); });
+    list.concat(mates).sort(function (p, q) { return p.y - q.y; }).forEach(function (p) { if (p.mate) agMate(g, p.x, p.y, s * 0.82, p.a.col, p.mate, T, p.a.ph * 40 + (p.mate === "vr" ? 1.3 : 2.6), CITY.rm || AG.open === p.a.id, N, P); else agFigure(g, p, T, N, s, P); });
   }
   function agFigure(g, p, T, N, s, P) {
     var a = p.a, c = a.col, x = p.x, y = p.y, st = p.r.status, still = CITY.rm || p.hold, ph = a.ph * 40;
@@ -28844,7 +29182,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return best ? { agent: best } : null;
   }
   // for the browser tests (only on the in-page test backend): read the city's state and work its controls
-  try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
+  try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, view: agOpenView, col: agCol, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
     so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; }, texts: function () { return state.texts || []; }, work: function () { SO.workAt = 0; return soWork(); }, undo: agUndo, tasks: function () { return state.tasks; }, calls: function () { return state.callLog; }, offices: function () { return OC.list.map(function (o) { return [o.id, o.d.name, o.st.kind, (o.owner || {}).phone || '']; }); } } }; } } catch (e) {}
   /** ---------- Admin controls ---------- **/
   function closeAdminHub() { document.getElementById("adminModal").classList.remove("show"); }

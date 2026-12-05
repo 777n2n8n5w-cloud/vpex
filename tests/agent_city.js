@@ -60,11 +60,16 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     await page.clock.runFor(5000); await page.waitForTimeout(400);
 
     // ---- the city ----
+    const wide = async () => { const cam0 = await ev(() => { const s = window.__city.s, p = window.__city.p(27, 46, 0), c = { x: s.cam.x, y: s.cam.y, z: s.cam.z }; s.fly = null; s.cam.x = p[0]; s.cam.y = p[1]; s.cam.z = 0.12; return c; }); await page.clock.runFor(200); await page.waitForTimeout(150); return cam0; };   // a phone opens on VPEX's side: step back to see both sides
+    const unwide = (c0) => ev((c) => { Object.assign(window.__city.s.cam, c); }, c0);
+    const cam0 = await wide();
     const pos1 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
+    await unwide(cam0); await page.clock.runFor(200); await page.waitForTimeout(150);
     check('eighteen agents on the streets (the Sales Director and ten sales agents among them)' + tag, Object.keys(pos1).length === 18 && ['dir', 'lg_v', 'lg_d', 'cl_v', 'cl_d'].every(k => pos1[k]), Object.keys(pos1));
+    const pos1b = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     await page.clock.runFor(1500); await page.waitForTimeout(150);
     const pos2 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
-    check('they walk' + tag, Object.keys(pos1).filter(k => pos2[k] && Math.hypot(pos1[k].x - pos2[k].x, pos1[k].y - pos2[k].y) > 2).length >= 8);
+    check('they walk' + tag, Object.keys(pos1b).filter(k => pos2[k] && Math.hypot(pos1b[k].x - pos2[k].x, pos1b[k].y - pos2[k].y) > 2).length >= 8);
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
     check('the dock has Agents and Approvals with how many are waiting' + tag, /^Agents Mission Approvals \d+ /.test(dock), dock);
     let S = await ev(() => { const a = window.__ag.all(); return Object.fromEntries(Object.keys(a).map(k => [k, { st: a[k].status, line: a[k].line, f: a[k].finds.length, w: a[k].wait.length }])); });
@@ -87,7 +92,9 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     }
 
     // tap the Security Chief on the city
-    const p = (await ev(() => window.__ag.AG.pos)).sec;
+    // (when it isn't walking under a district's name, which takes the tap)
+    let p = null;
+    for (let i = 0; i < 80 && !p; i++) { p = await ev(() => { const q = window.__ag.AG.pos.sec; return q && q.x > 30 && q.x < innerWidth - 30 && q.y > 140 && q.y < innerHeight - 140 && !(window.__city.s.hits || []).some(r => q.x >= r.x - 8 && q.x <= r.x + r.w + 8 && q.y >= r.y - 8 && q.y <= r.y + r.h + 8) ? q : null; }); if (!p) { await page.clock.runFor(700); await page.waitForTimeout(60); } }
     if (c.w < 500) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y);
     await page.clock.runFor(1200); await page.waitForTimeout(300);
     check('tapping an agent opens its card' + tag, await ev(() => document.getElementById('cxcCard').classList.contains('open') && document.getElementById('cxcTitle').textContent === 'Security Chief' && !!document.querySelector('#cxcBody [data-ag-panel="sec"]')));

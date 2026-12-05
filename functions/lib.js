@@ -1073,6 +1073,107 @@ function lgRecord(p, now, i) {
     src: p.src, osm: p.osm, notes: "", st: "new", at: now + i, by: "lg_v", hist: [{ st: "new", at: now, n: "found by VPEX Lead Gen" }] };
 }
 
+
+// ---------- Wall Street: quotes every 5 minutes while the market is open, hourly otherwise ----------
+// Free public sources only: Yahoo Finance's chart data (with 3 months of daily closes for the trend), and Stooq's quote CSV
+// when Yahoo doesn't answer for a symbol. Every number carries its source link and the time it is from.
+const INTEL_WATCH = [["NVDA", "Nvidia"], ["MSFT", "Microsoft"], ["GOOGL", "Alphabet"], ["META", "Meta"], ["AMZN", "Amazon"], ["AAPL", "Apple"],
+  ["AVGO", "Broadcom"], ["AMD", "AMD"], ["TSM", "TSMC"], ["PLTR", "Palantir"], ["ORCL", "Oracle"], ["ARM", "Arm"]];
+function yahooHistUrl(sym) { return "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(sym) + "?range=3mo&interval=1d"; }
+const STOOQ_SYM = { "^GSPC": "^spx", "^IXIC": "^ndq", "^DJI": "^dji" };
+function stooqSym(sym) { return STOOQ_SYM[sym] || (/^[A-Z.]{1,6}$/.test(sym) ? sym.toLowerCase() + ".us" : ""); }
+function stooqUrl(sym) { const s = stooqSym(sym); return s ? "https://stooq.com/q/l/?s=" + encodeURIComponent(s) + "&f=sd2t2ohlcv&h&e=csv" : ""; }
+function stooqPage(sym) { return "https://stooq.com/q/?s=" + encodeURIComponent(stooqSym(sym)); }
+// The quote with its trend: a sparkline of daily closes, the 20-day average, the 1- and 3-month change and the range's high and low
+function parseYahooHist(j, sym, name) {
+  const q = parseYahoo(j, sym, name); if (!q) return null;
+  try {
+    const r = j.chart.result[0], ts = r.timestamp || [], cl = ((((r.indicators || {}).quote || [])[0] || {}).close || []);
+    const pts = []; for (let i = 0; i < cl.length; i++) if (typeof cl[i] === "number" && isFinite(cl[i])) pts.push([Number(ts[i]) || 0, cl[i]]);
+    const c = pts.map(function (p) { return p[1]; });
+    if (c.length >= 2) {
+      q.spark = c.slice(-64).map(function (x) { return rnd(x, 2); });
+      q.hi = rnd(Math.max.apply(null, c.concat([q.last])), 2); q.lo = rnd(Math.min.apply(null, c.concat([q.last])), 2);
+      const back = function (n) { return c.length > n ? c[c.length - 1 - n] : null; };
+      const m1 = back(21), m3 = c[0];
+      if (m1) q.m1 = rnd((q.last - m1) / m1 * 100, 2);
+      if (m3) q.m3 = rnd((q.last - m3) / m3 * 100, 2);
+      if (c.length >= 20) { const a = c.slice(-20); q.ma20 = rnd(a.reduce(function (x, y) { return x + y; }, 0) / 20, 2); }
+    }
+  } catch (e) { /* the quote alone still stands */ }
+  return q;
+}
+// Stooq's CSV: Symbol,Date,Time,Open,High,Low,Close,Volume. No prior close in it, so no day change is claimed from it.
+function parseStooq(csv, sym, name) {
+  try {
+    const lines = String(csv || "").trim().split(/\r?\n/); if (lines.length < 2) return null;
+    const h = lines[0].toLowerCase().split(","), v = lines[1].split(","), get = function (k) { const i = h.indexOf(k); return i < 0 ? "" : v[i]; };
+    const last = Number(get("close")); if (!isFinite(last) || last <= 0 || get("close") === "N/D") return null;
+    const at = Date.parse(get("date") + "T" + (get("time") || "00:00:00") + "Z");
+    return { sym: sym, name: name || sym, last: rnd(last, 2), at: isFinite(at) ? at : 0, u: stooqPage(sym), src: "Stooq" };
+  } catch (e) { return null; }
+}
+function nyParts(ms) {
+  const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+  return { wd: p.weekday, min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+}
+// The regular session, 9:30 AM to 4 PM in New York on a weekday (exchange holidays aren't modeled: the quotes just don't move)
+function marketOpen(ms) { const p = nyParts(ms); return p.wd !== "Sat" && p.wd !== "Sun" && p.min >= 570 && p.min < 960; }
+// Analysis: worked out only from the verified quotes above, each line with how it was worked out. No predictions here.
+function marketRead(d) {
+  const out = [], idx = d.idx || [], w = (d.watch || []).filter(function (q) { return typeof q.pct === "number"; });
+  const pc = function (n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(2) + "%"; };
+  if (w.length) {
+    const up = w.filter(function (q) { return q.pct > 0; }).length, s = w.slice().sort(function (a, b) { return b.pct - a.pct; });
+    out.push({ k: "breadth", t: up + " of " + w.length + " AI & tech names are up on the day", basis: "Count of the watchlist above its prior close" });
+    out.push({ k: "movers", t: "Strongest: " + s[0].name + " " + pc(s[0].pct) + ". Weakest: " + s[s.length - 1].name + " " + pc(s[s.length - 1].pct) + ".", basis: "Day change from the last two closes" });
+  }
+  idx.filter(function (q) { return (q.sym === "^GSPC" || q.sym === "^IXIC") && q.ma20; }).forEach(function (q) {
+    const gap = (q.last - q.ma20) / q.ma20 * 100;
+    out.push({ k: "trend", t: q.name + " is " + Math.abs(gap).toFixed(1) + "% " + (gap >= 0 ? "above" : "below") + " its 20-day average" + (typeof q.m1 === "number" ? ", " + pc(q.m1) + " over a month" : ""), basis: "Last level against the mean of the last 20 daily closes" });
+  });
+  const vix = idx.filter(function (q) { return q.sym === "^VIX"; })[0];
+  if (vix) out.push({ k: "vix", t: "VIX " + vix.last.toFixed(2) + ": " + (vix.last < 15 ? "a calm market" : vix.last <= 25 ? "normal nerves" : "a stressed market") + " by the usual rule of thumb", basis: "Below 15 calm, 15–25 normal, above 25 stressed" });
+  const ty = (d.yields || []).filter(function (q) { return q.sym === "^TNX"; })[0];
+  if (ty && ty.spark && ty.spark.length > 21) { const bp = Math.round((ty.last - ty.spark[ty.spark.length - 22]) * 100); out.push({ k: "rates", t: "10-year yield " + ty.last.toFixed(2) + "%, " + (bp > 0 ? "up " : bp < 0 ? "down " : "flat ") + (bp ? Math.abs(bp) + " basis points" : "") + " over a month", basis: "Last level against the close 21 sessions back" }); }
+  return out;
+}
+
+// ---------- Ops Center: the hourly self-audit ----------
+// Looks at what the agents depend on and says plainly what's healthy, what's slipping and what's broken, with a link to fix it.
+const GH_REPO = "777n2n8n5w-cloud/vpex";
+function ghRunsUrl() { return "https://api.github.com/repos/" + GH_REPO + "/actions/runs?branch=main&per_page=40"; }
+function auditChecks(s, now) {
+  const out = [], age = function (t) { return t ? now - t : Infinity; }, hrs = function (ms) { const h = Math.round(ms / 36e5); return h < 48 ? h + " hours" : Math.round(h / 24) + " days"; };
+  const add = function (k, st, t, d, u) { out.push(u ? { k: k, st: st, t: t, d: d, u: u } : { k: k, st: st, t: t, d: d }); };
+  const I = s.intel, Q = s.quotes, open = marketOpen(now);
+  if (!I) add("intel", "warn", "No intelligence brief yet", "The first one comes at 6:15 AM, or tap Refresh now in Research Row.");
+  else if (age(I.at) > 30 * 36e5) add("intel", "bad", "The brief is " + hrs(age(I.at)) + " old", "The 6:15 AM run didn't save. Check the Deploy VPEX notifications workflow.");
+  else add("intel", "ok", "Brief is current", "From " + hrs(age(I.at)) + " ago.");
+  if (I && (I.errs || []).length) add("sources", "warn", (I.errs.length === 1 ? "1 source" : I.errs.length + " sources") + " didn't answer at the last brief", I.errs.join(", ") + ". The rest went out; the next run tries again.");
+  else if (I) add("sources", "ok", "Every news and data source answered", "");
+  const qMax = open ? 20 * 60000 : 3 * 36e5;
+  if (!Q) add("quotes", "warn", "No market quotes yet", "The quotes job runs every 5 minutes in market hours and hourly otherwise.");
+  else if (age(Q.at) > qMax) add("quotes", "bad", "Market quotes are " + Math.round(age(Q.at) / 60000) + " minutes old", open ? "They should refresh every 5 minutes while the market is open." : "They should refresh every hour.");
+  else add("quotes", "ok", "Market quotes are current", (Q.n || 0) + " symbols" + (Q.fb ? ", " + Q.fb + " from the backup source" : ""));
+  if (Q && (Q.miss || []).length) add("symbols", "warn", Q.miss.length + " symbol" + (Q.miss.length === 1 ? "" : "s") + " had no quote", Q.miss.join(", "));
+  if (s.runsErr) add("ci", "info", "Couldn't check GitHub just now", s.runsErr);
+  else if (s.runs) {
+    const latest = {}; s.runs.forEach(function (r) { if (!latest[r.name] || r.created_at > latest[r.name].created_at) latest[r.name] = r; });
+    const bad = Object.keys(latest).map(function (k) { return latest[k]; }).filter(function (r) { return r.status === "completed" && r.conclusion === "failure"; });
+    if (bad.length) bad.forEach(function (r) { add("ci:" + r.name, "bad", r.name + " failed", "Its latest run on main failed.", r.html_url); });
+    else add("ci", "ok", "Every workflow's latest run on main passed", Object.keys(latest).length + " workflows");
+  }
+  const pend = (s.queue || []).filter(function (x) { return x.status === "pending"; }), old = pend.filter(function (x) { return age(x.at) > 2 * 864e5; });
+  if (old.length) add("approvals", "warn", old.length + " approval" + (old.length === 1 ? "" : "s") + " waiting over 2 days", "They hold up the agents that proposed them. Agent HQ has them.");
+  else add("approvals", "ok", pend.length ? pend.length + " waiting for you, none stuck" : "Nothing waiting for your OK", "");
+  if (s.strategy && age(s.strategy.at) > 50 * 36e5) add("strategy", "warn", "The daily strategy review is " + hrs(age(s.strategy.at)) + " old", "It runs each morning from the scheduled task.");
+  const errs = (s.logs || []).filter(function (x) { return x.err && age(x.at) < 36e5 * 24; });
+  if (errs.length) add("agents", "warn", errs.length + " agent error" + (errs.length === 1 ? "" : "s") + " in the last day", errs.slice(0, 3).map(function (x) { return x.t; }).join(" · "));
+  const n = { ok: 0, warn: 0, bad: 0 }; out.forEach(function (c) { if (n[c.st] !== undefined) n[c.st]++; });
+  return { at: now, checks: out, ok: n.ok, warn: n.warn, bad: n.bad, st: n.bad ? "bad" : n.warn ? "warn" : "ok" };
+}
+
 module.exports = {
   loginEmail, loginInOffice, APP_URL, STALE_MS, DROP_MS, APPT_LEAD_MS, queueId, notifyAt, assigneeOf, taskEntries, diffQueue, handoffEvents, officeOpen,
   fmtWhen, leadLink, dueMessages, handoffMessage, testMessage, fcmMessage, deadToken, officeFromEmail, safeTz, firstName,
@@ -1085,5 +1186,6 @@ module.exports = {
   CAREERS_ORIGINS, OWNER_EMAIL, HIRE_STATUSES, HIRE_PICK, HIRE_BG, HIRE_LIC, CHECK_EMAIL, careersOriginOk, hireCode, parseApplication, parseVisit, hiringMessage, parseResume, RESUME_MAX, RESUME_TYPES,
   calKey, calEvents, calIcs, icsFold, bookKey, zParts, bookLive, bookSlots, bookBusy, bookPrune, bookLedgerBusy, bookClash, bookView, bookApply, bookWhen, bookMessage, BOOK_TTL, BOOK_PICKS, arranged,
   INTEL_INDEXES, INTEL_YIELDS, INTEL_NEWS, INTEL_UA, EFFR_URL, yahooUrl, yahooPage, newsUrl, secUrl, parseYahoo, parseEffr, parseNews, parseSec, secNew, secAmended, intelBrief, briefMessage, xmlText,
+  INTEL_WATCH, yahooHistUrl, stooqUrl, stooqSym, parseYahooHist, parseStooq, nyParts, marketOpen, marketRead, GH_REPO, ghRunsUrl, auditChecks,
   IV_TTL, IV_PICKS, ivKey, ivLen, ivLive, ivMatch, ivSlots, ivLocal, ivView, ivApply, ivMessage, CONSENT_METHODS, parseConsent, RETAIN,
   agentMessage, LG_SEGS, LG_STATES, LG_DEF, OVERPASS_URL, OVERPASS_URLS, lgCfg, lgCombos, overpassQuery, parseOverpass, emailFromHtml, lgFresh, lgKnown, lgRecord, lgDigits, lgDomain };

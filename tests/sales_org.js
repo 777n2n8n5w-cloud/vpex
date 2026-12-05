@@ -51,7 +51,11 @@ const SHEET = [
 
     // ---- the roster ----
     const ids = ['dir', 'lg_v', 'lg_d', 'fu_v', 'fu_d', 'msg_v', 'msg_d', 'cl_v', 'cl_d', 'in_v', 'in_d'];
+    const wide = async () => { const cam0 = await ev(() => { const s = window.__city.s, p = window.__city.p(27, 46, 0), c = { x: s.cam.x, y: s.cam.y, z: s.cam.z }; s.fly = null; s.cam.x = p[0]; s.cam.y = p[1]; s.cam.z = 0.12; return c; }); await page.clock.runFor(200); await page.waitForTimeout(150); return cam0; };   // a phone opens on VPEX's side: step back to see both sides
+    const unwide = (c0) => ev((c) => { Object.assign(window.__city.s.cam, c); }, c0);
+    const cam0 = await wide();
     const pos = await ev(() => Object.keys(window.__ag.AG.pos));
+    await unwide(cam0);
     check('the Director and ten agents walk the city' + tag, ids.every(k => pos.includes(k)), pos);
     const names = await ev(ids => { const a = window.__ag.all(); return ids.map(i => [i, document && window.__ag.AG && a[i] ? a[i].line : '']); }, ids);
     check('every one of them has a line to say' + tag, names.every(x => x[1]), names);

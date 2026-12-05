@@ -3,6 +3,8 @@
 #   tools/agents_inbox_send.sh prospects.json
 # prospects.json: {"note": "what this run looked for", "prospects": [{"co", "name", "title", "email", "phone", "web",
 # "seg", "src" (https link to where it was found, required), "notes"}]}. Business contact details only. 60 at most.
+# The morning strategy review sends {"strategy": {"date", "notes": [{"dept": agent id, "t", "d"}], "forecast": [{"t", "d",
+# "horizon", "conf": "Low"|"Medium"|"High"}]}}: notes land in each agent's panel, forecasts on Wall Street, labeled as opinion.
 # The public repo only ever sees ciphertext: the key that opens it lives in VPEX's database, readable by its server only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
