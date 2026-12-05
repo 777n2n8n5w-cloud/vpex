@@ -72,9 +72,16 @@ check('rival pricing: the dollar amounts on the page, not the ones in its code',
 check('rival pricing: a page with no prices gives none', L.rivalPrices(L.pageText('<p>Contact sales</p>')).length === 0);
 check('placing: names cleaned, no repeats, at most 8', JSON.stringify(L.placingList({ placing: ['SambaNova', 'SambaNova', '<b>x</b>', 'A'].concat(Array(10).fill(0).map((_, i) => 'Co ' + i)) })) === JSON.stringify(['SambaNova', 'Co 0', 'Co 1', 'Co 2', 'Co 3', 'Co 4', 'Co 5', 'Co 6']) && L.placingList({}).length === 0, L.placingList({ placing: ['SambaNova', 'SambaNova', '<b>x</b>', 'A'] }));
 
+
+// ---- the golden hour's notification ----
+const gw = { id: '1', at: 1000, zone: 'Central', lh: 10, rate: 34.2, n: 58 };
+const gm = L.goldenMessage(gw, 21.4, 412);
+check('golden: says which leads, the local hour, the rate against the average, and the calls behind it', gm.title === 'Golden hour: call Central leads now' && gm.body === "It's 10 AM there. 34.2% pick up at that hour vs 21.4% on average (from 412 of your calls). 58 leads ready." && gm.tag === 'vpex-golden', gm);
+check('golden: due within the quarter hour it starts, once', L.goldenDue({ windows: [gw] }, 1000 - 4 * 60000).length === 1 && L.goldenDue({ windows: [gw] }, 1000 - 6 * 60000).length === 0 && L.goldenDue({ windows: [gw] }, 1000 + 11 * 60000).length === 0 && L.goldenDue({ windows: [gw], sent: { 1: 5 } }, 1000).length === 0);
+
 // ---- the real scheduled functions ----
 (async () => {
-  const store = {};
+  const store = {}, pushed = [];
   const clone = o => JSON.parse(JSON.stringify(o));
   function snap(p) { const x = store[p]; return { exists: !!x, id: p.split('/').pop(), data: () => x && clone(x), get: k2 => x && x[k2] }; }
   function docRef(p) { return { path: p, get: async () => snap(p), set: async (v) => { store[p] = clone(v); }, update: async (v) => { Object.assign(store[p], clone(v)); } }; }
@@ -82,8 +89,9 @@ check('placing: names cleaned, no repeats, at most 8', JSON.stringify(L.placingL
     get: async () => { const docs = Object.keys(store).filter(k2 => k2.startsWith(cn + '/') && k2.split('/').length === cn.split('/').length + 1).filter(k2 => f.every(([fk, op, v]) => op === '==' ? store[k2][fk] === v : op === '>' ? store[k2][fk] > v : true)); return { docs: docs.map(k2 => snap(k2)), size: docs.length, empty: !docs.length }; } });
   const col = cn => Object.assign(qq(cn, []), { doc: id => docRef(cn + '/' + id), add: async v => { store[cn + '/' + Math.random().toString(36).slice(2)] = clone(v); } });
   const db = { doc: docRef, collection: col };
-  const admin = { initializeApp() {}, firestore: Object.assign(() => db, { FieldValue: { increment: n => n }, FieldPath: function () {} }), auth: () => ({}), messaging: () => ({ sendEach: async () => ({ responses: [] }) }) };
+  const admin = { initializeApp() {}, firestore: Object.assign(() => db, { FieldValue: { increment: n => n }, FieldPath: function () {} }), auth: () => ({}), messaging: () => ({ sendEach: async (b) => { pushed.push(...b); return { responses: b.map(() => ({ success: true })) }; } }) };
   const reg = () => (o, h) => typeof o === 'function' ? o : h;
+
   const stub = { onRequest: reg(), onSchedule: reg(), onDocumentWritten: reg(), onDocumentCreated: reg(), setGlobalOptions() {} };
   const logger = { info() {}, warn() {}, error: (...a) => console.log('server error log', ...a) };
   const orig = Module._load;
@@ -151,6 +159,14 @@ check('placing: names cleaned, no repeats, at most 8', JSON.stringify(L.placingL
   await X._rivalsRun();
   check('rivals: a price change is caught that day, with before and after', rlogs().length === 2 && rv().list[0].changedAt > 0 && rv().list[0].before[0] === '$149/user' && rv().list[0].prices[0] === '$139/user' && /Was \$149\/user/.test(store[rlogs()[0]].d), rlogs().map(k => store[k]));
   global.fetch = f0;
+  // the golden hour goes out to each rep, once
+  now = ET('2026-12-07T10:00:00');
+  store['pushTokens/t1'] = { uid: 'r1', token: 'tok1' }; store['pushTokens/t2'] = { uid: 'r2', token: 'tok2' };
+  store['agents/plan/items/today'] = { at: now - 36e5, base: 21.4, calls: 412, uids: ['r1', 'r2'], windows: [{ id: String(now + 60000), at: now + 60000, end: now + 36e5, zone: 'Central', lh: 10, rate: 34.2, n: 58 }, { id: 'later', at: now + 3 * 36e5, zone: 'Pacific', lh: 10, rate: 30, n: 20 }] };
+  pushed.length = 0; await X.goldenAlerts();
+  check('golden: a window starting now notifies every rep', pushed.length === 2 && pushed.every(m => /Golden hour: call Central leads now/.test(JSON.stringify(m))), pushed.map(m => JSON.stringify(m).slice(0, 120)));
+  pushed.length = 0; await X.goldenAlerts();
+  check('golden: only once', pushed.length === 0 && store['agents/plan/items/today'].sent[String(now + 60000)] === now);
   Date.now = realNow;
   console.log('agents_markets: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

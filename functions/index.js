@@ -791,6 +791,21 @@ async function rivalsRun() {
   await db.doc("agents/intel/items/rivals").set(d);
   return d;
 }
+// The golden hour: every 15 minutes in calling hours, any golden window the owner's call plan (agents/plan/items/today)
+// says is starting now goes to each rep as a "dial now" notification, once.
+exports.goldenAlerts = onSchedule({ schedule: "*/15 8-20 * * *", timeZone: "America/New_York", retryCount: 0, timeoutSeconds: 60 }, async function () {
+  const ref = db.doc("agents/plan/items/today"), snap = await ref.get().catch(function () { return null; });
+  if (!snap || !snap.exists) return;
+  const plan = snap.data() || {}, now = Date.now(), due = L.goldenDue(plan, now);
+  if (!due.length) return;
+  const sent = Object.assign({}, plan.sent || {});
+  for (const w of due) {
+    sent[w.id] = now;
+    const uids = (plan.uids || []).slice(0, 60);
+    await Promise.all(uids.map(function (u) { return sendTo(u, [L.goldenMessage(w, plan.base, plan.calls)], 3600).catch(function () { return null; }); }));
+  }
+  await ref.set({ sent: sent }, { merge: true });
+});
 exports._rivalsRun = rivalsRun;   // for tests
 exports.intelMorning = onSchedule({ schedule: "15 6 * * *", timeZone: "America/New_York", retryCount: 1, timeoutSeconds: 240 }, async function () {
   const d = await intelRun("morning");
