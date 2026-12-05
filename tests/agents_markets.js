@@ -63,6 +63,15 @@ check('audit: a stale strategy review is flagged', c('strategy').st === 'warn');
 check('audit: overall broken', bad.st === 'bad' && bad.bad === 3, [bad.bad, bad.warn]);
 check('audit: GitHub not answering is said, not a failure', L.auditChecks({ runsErr: 'GitHub\'s rate limit; next hour' }, NOW).checks.filter(x => x.k === 'ci')[0].st === 'info');
 
+
+// ---- deep links, Competitor Watch, Pre-IPO Row ----
+check('a notification opens the agent it came from', /#command\/mkt$/.test(L.agentMessage({ agent: 'mkt', t: 'x' }, 'a').link) && /#command\/ops$/.test(L.agentMessage({ agent: 'audit', t: 'x' }, 'a').link) && /#command\/$/.test(L.agentMessage({ agent: 'nobody' }, 'a').link));
+check('the brief opens the Daily Brief', /#command\/brief$/.test(L.briefMessage({ brief: [], date: '2026-12-04' }).link));
+const RP = L.rivalPrices(L.pageText(fs.readFileSync(F + 'rival_pricing.html', 'utf8')));
+check('rival pricing: the dollar amounts on the page, not the ones in its code', RP.join() === '$149/user,$169/mo,$199/user,$3.99', RP);
+check('rival pricing: a page with no prices gives none', L.rivalPrices(L.pageText('<p>Contact sales</p>')).length === 0);
+check('placing: names cleaned, no repeats, at most 8', JSON.stringify(L.placingList({ placing: ['SambaNova', 'SambaNova', '<b>x</b>', 'A'].concat(Array(10).fill(0).map((_, i) => 'Co ' + i)) })) === JSON.stringify(['SambaNova', 'Co 0', 'Co 1', 'Co 2', 'Co 3', 'Co 4', 'Co 5', 'Co 6']) && L.placingList({}).length === 0, L.placingList({ placing: ['SambaNova', 'SambaNova', '<b>x</b>', 'A'] }));
+
 // ---- the real scheduled functions ----
 (async () => {
   const store = {};
@@ -128,6 +137,20 @@ check('audit: GitHub not answering is said, not a failure', L.auditChecks({ runs
   check('…logs again when it all checks out', logs().length === 2 && store['agents/audit/items/latest'].st === 'ok', store['agents/audit/items/latest'].checks.filter(x => x.st !== 'ok'));
   gh = 'limit'; await X.auditHourly();
   check('GitHub\'s rate limit is said plainly and isn\'t a failure', store['agents/audit/items/latest'].checks.some(x => x.k === 'ci' && x.st === 'info') && store['agents/audit/items/latest'].st === 'ok');
+  // Competitor Watch, through the morning run's own function
+  let rivalHtml = fs.readFileSync(F + 'rival_pricing.html', 'utf8');
+  const f0 = global.fetch; global.fetch = async (url) => { if (/phoneburner|mojosells|batchdialer/.test(url)) { if (/batchdialer/.test(url)) return { ok: false, status: 403, text: async () => '' }; return { ok: true, status: 200, text: async () => rivalHtml }; } if (url.includes('news.google.com')) return { ok: true, status: 200, text: async () => fs.readFileSync(F + 'news_ai.xml', 'utf8') }; return f0(url); };
+  const rv = () => store['agents/intel/items/rivals'], rlogs = () => Object.keys(store).filter(k => k.startsWith('agents/log/items/') && /changed its prices/.test(store[k].t));
+  await X._rivalsRun();
+  check('rivals: each pricing page read, prices and a fingerprint saved', rv().list.length === 3 && rv().list[0].prices.join() === '$149/user,$169/mo,$199/user,$3.99' && rv().list[0].hash.length === 64 && rv().news.length === 8, rv());
+  check('rivals: a page that refuses is named, not guessed', rv().list[2].err === 'HTTP 403' && rv().list[2].prices.length === 0);
+  check('rivals: nothing logged the first time', rlogs().length === 0);
+  await X._rivalsRun();
+  check('rivals: the same prices again: no change', rlogs().length === 0 && !rv().list[0].changedAt);
+  rivalHtml = rivalHtml.replace('$149', '$139');
+  await X._rivalsRun();
+  check('rivals: a price change is caught that day, with before and after', rlogs().length === 2 && rv().list[0].changedAt > 0 && rv().list[0].before[0] === '$149/user' && rv().list[0].prices[0] === '$139/user' && /Was \$149\/user/.test(store[rlogs()[0]].d), rlogs().map(k => store[k]));
+  global.fetch = f0;
   Date.now = realNow;
   console.log('agents_markets: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

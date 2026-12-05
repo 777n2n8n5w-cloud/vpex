@@ -747,6 +747,17 @@ async function intelRun(why) {
     markets: markets.filter(Boolean), yields: yields.filter(Boolean), effr: effrJ ? L.parseEffr(effrJ) : null,
     filings: L.secNew(filingsAll, now, 7).slice(0, 30), amended: L.secAmended(filingsAll, now, 7), news: {} };
   Object.keys(L.INTEL_NEWS).forEach(function (k, i) { d.news[k] = news[i] ? L.parseNews(news[i], 8) : []; });
+  // Pre-IPO Row: the news on each company you're placing (agents/cfg/items/plan → placing), one search at a time
+  try {
+    const planD = await db.doc("agents/cfg/items/plan").get();
+    const cos = L.placingList(planD && planD.exists ? planD.data() : {});
+    d.placing = [];
+    for (const co of cos) {
+      const x = await take("News: " + co, intelGet(L.newsUrl("\"" + co + "\""), "xml", 6000));
+      d.placing.push({ name: co, news: x ? L.parseNews(x, 6) : [] });
+      await pause(400);
+    }
+  } catch (e) { logger.warn("placing news failed", { err: String(e).slice(0, 120) }); }
   d.brief = L.intelBrief(d, now);
   d.errs = errs;
   await db.doc("agents/intel/items/latest").set(d);
@@ -755,8 +766,35 @@ async function intelRun(why) {
   logger.info("intel", { why: why || "schedule", points: d.brief.length, errs: errs.length });
   return d;
 }
-exports.intelMorning = onSchedule({ schedule: "15 6 * * *", timeZone: "America/New_York", retryCount: 1, timeoutSeconds: 120 }, async function () {
+// Competitor Watch: agents/intel/items/rivals. A rival whose prices changed since yesterday is logged (and pushed) once.
+async function rivalsRun() {
+  const now = Date.now(), prevD = await db.doc("agents/intel/items/rivals").get().catch(function () { return null; });
+  const prev = {}; ((prevD && prevD.exists && prevD.data().list) || []).forEach(function (r) { prev[r.name] = r; });
+  const list = [];
+  for (const rv of L.RIVALS) {
+    const p = prev[rv[0]] || {}, r = { name: rv[0], u: rv[1], at: now, prices: p.prices || [], hash: p.hash || "", seenAt: p.seenAt || 0, changedAt: p.changedAt || 0 };
+    try {
+      const prices = L.rivalPrices(L.pageText(await intelGet(rv[1], "text", 9000)));
+      if (!prices.length) throw new Error("no prices on the page");
+      const h = L.sha256hex(prices.slice().sort().join("|"));
+      if (r.hash && r.hash !== h) {
+        r.changedAt = now; r.before = r.prices;
+        await db.collection("agents/log/items").add({ agent: "in_v", n: 1, at: now, t: rv[0] + " changed its prices", d: "Was " + (r.prices.join(", ") || "unknown") + "; now " + prices.join(", ") + ". " + rv[1] });
+      }
+      r.prices = prices; r.hash = h; r.seenAt = now; delete r.err;
+    } catch (e) { r.err = String(e && e.message || e).slice(0, 80); }
+    list.push(r);
+  }
+  let news = [];
+  try { news = L.parseNews(await intelGet(L.newsUrl(L.RIVAL_NEWS), "xml", 6000), 8); } catch (e) { /* none today */ }
+  const d = { at: now, list: list, news: news };
+  await db.doc("agents/intel/items/rivals").set(d);
+  return d;
+}
+exports._rivalsRun = rivalsRun;   // for tests
+exports.intelMorning = onSchedule({ schedule: "15 6 * * *", timeZone: "America/New_York", retryCount: 1, timeoutSeconds: 240 }, async function () {
   const d = await intelRun("morning");
+  try { await rivalsRun(); } catch (e) { logger.warn("rivals failed", { err: String(e).slice(0, 200) }); }
   // the first talking point on the owner's lock screen, the rest one tap away
   try { const uid = await owner(); if (uid && d.brief.length) await sendTo(uid, [L.briefMessage(d)], 4 * 3600); } catch (e) { logger.warn("brief alert failed", { err: String(e).slice(0, 200) }); }
 });

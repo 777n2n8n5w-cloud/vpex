@@ -113,7 +113,7 @@ check('saved as a new prospect with its journey started and its source', rec.st 
   store['pushTokens/t1'] = { uid: 'ownerUid1', token: 'tok-desktop', ua: 'Mac' }; store['pushTokens/t2'] = { uid: 'ownerUid1', token: 'tok-phone', ua: 'iPhone' };
   db.collection = (orig => c => Object.assign(orig(c), { where: (f, op, v) => ({ limit: () => ({ get: async () => { const docs = Object.keys(store).filter(k => k.startsWith(c + '/') && store[k][f] === v).map(k => Object.assign(snap(k), { ref: docRef(k) })); return { empty: !docs.length, size: docs.length, docs }; } }) }) }))(db.collection);
   await X.agentLogAlert({ params: { id: 'L1' }, data: { data: () => ({ agent: 'fu_v', n: 1, t: 'Harbor Insurance replied by email', d: 'Its follow-ups stopped.' }) } });
-  check('a reply reaches every device with notifications on (phone and computer), opening Command', sent.length === 2 && sent.map(m => m.token).sort().join() === 'tok-desktop,tok-phone' && /VPEX Follow-Up: Harbor Insurance replied/.test(sent[0].webpush.notification.title) && /#command$/.test(sent[0].webpush.fcmOptions.link), sent[0]);
+  check('a reply reaches every device with notifications on (phone and computer), opening Command', sent.length === 2 && sent.map(m => m.token).sort().join() === 'tok-desktop,tok-phone' && /VPEX Follow-Up: Harbor Insurance replied/.test(sent[0].webpush.notification.title) && /#command\/fu_v$/.test(sent[0].webpush.fcmOptions.link), sent[0]);
   sent.length = 0;
   await X.agentLogAlert({ params: { id: 'L2' }, data: { data: () => ({ agent: 'msg_v', n: 0, t: 'An email bounced' }) } });
   check('routine log lines don\'t notify', sent.length === 0);
