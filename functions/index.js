@@ -30,7 +30,11 @@ admin.initializeApp();
 const db = admin.firestore();
 
 // The deploy writes FN_REGION (the region next to the database) into functions/.env.
-setGlobalOptions({ region: process.env.FN_REGION || "us-central1", memory: "256MiB", timeoutSeconds: 120, maxInstances: 10 });
+// cpu "gcf_gen1" gives each instance a slice of a CPU sized to its memory (1/6 of one at 256 MiB) instead of a whole one,
+// one request at a time. These functions mostly wait on the network, so they run just as well, and the project stays far
+// under Cloud Run's regional CPU quota (on Dec 5 the deploy of 25 functions at a full CPU each went over it, and the
+// notification test couldn't start).
+setGlobalOptions({ region: process.env.FN_REGION || "us-central1", memory: "256MiB", cpu: "gcf_gen1", concurrency: 1, timeoutSeconds: 120, maxInstances: 5 });
 
 function memberRef(office, uid) { return office ? db.doc("offices/" + office + "/members/" + uid) : db.doc("members/" + uid); }
 
@@ -409,7 +413,7 @@ async function hitKeysToday(day) {
   }
   return hitSeen;
 }
-exports.hit = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstances: 3, timeoutSeconds: 10 }, async function (req, res) {
+exports.hit = onRequest({ invoker: "public", cors: L.HIT_ORIGINS, maxInstances: 10, timeoutSeconds: 10 }, async function (req, res) {
   const now = Date.now();
   if (req.method !== "POST") { res.status(405).end(); return; }
   const origin = req.get("origin") || "";
