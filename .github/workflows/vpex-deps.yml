@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Server packages (functions/)
@@ -31,7 +31,7 @@ jobs:
           echo "Installed versions:"; npm ls --depth=0 || true
           if npm audit --omit=dev --audit-level=high; then echo "::notice title=Server packages::No high or critical known vulnerabilities."
           else echo "::error title=Server packages::npm audit found high or critical vulnerabilities (details above)."; exit 1; fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Posting bot packages (instagram-bot/)
