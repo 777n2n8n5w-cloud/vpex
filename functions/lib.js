@@ -794,7 +794,7 @@ function parseVisit(body) {
 function hiringMessage(id, a, inf) {
   var who = a.firstName + (a.lastName ? " " + a.lastName.charAt(0) + "." : "");
   var src = a.refCode ? (inf && inf.name ? "via " + inf.name : "code " + a.refCode) : (a.campaign ? "campaign " + a.campaign : "direct");
-  return { kind: "hiring", title: "New applicant: " + who, body: src + " · " + a.workSetting + " · " + a.experience,
+  return { kind: "hiring", title: "New applicant: " + who, body: [src, a.workSetting, a.officeLocation, a.experience].filter(function (x) { return x; }).join(" · "),
     link: APP_URL + "#command", tag: "vpex-hiring-" + String(id).slice(0, 40), leadId: "", office: "" };
 }
 

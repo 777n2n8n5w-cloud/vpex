@@ -14,9 +14,7 @@ SRC, OUT = ROOT / "_careers" / "index.html", ROOT / "_careers" / "interview" / "
 SITE = "https://dovetail-f863c.web.app/"
 TITLE = "Pick a time for your intro call"
 DESC = "Choose the day and time that works for you. It takes a few seconds."
-HEAD = f'''<base href="../">
-<title>{TITLE}</title>
-<meta name="description" content="{DESC}">
+HEAD = f'''<meta name="description" content="{DESC}">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1f4b">
 <!-- Built by tools/careers_interview.py from ../index.html. The card a text message shows for an interview link. -->
@@ -41,12 +39,17 @@ HEAD = f'''<base href="../">
 
 
 def build():
+    """<base> goes first in <head> (so the page's fonts and relative links resolve from the site root even when its styles
+    come before the title), the title is swapped, and the block from the description to the apple-touch-icon is replaced."""
     src = SRC.read_text(encoding="utf-8")
-    pat = re.compile(r"<title>.*?<link rel=\"apple-touch-icon\" href=\"icon-180\.png\">", re.S)
-    if len(pat.findall(src)) != 1:
-        sys.exit("careers_interview: couldn't find the head block (<title> … apple-touch-icon) in _careers/index.html")
-    return pat.sub(lambda m: HEAD, src, count=1)
-
+    head = re.compile(r"<head>", re.I)
+    title = re.compile(r"<title>.*?</title>", re.S)
+    meta = re.compile(r"<meta name=\"description\".*?<link rel=\"apple-touch-icon\" href=\"[^\"]*icon-180\.png\">", re.S)
+    if len(head.findall(src)) != 1 or len(title.findall(src)) != 1 or len(meta.findall(src)) != 1:
+        sys.exit("careers_interview: couldn't find <head>, the <title> or the head block (description … apple-touch-icon) in _careers/index.html")
+    out = head.sub(lambda m: m.group(0) + '<base href="../">', src, count=1)
+    out = title.sub(lambda m: "<title>" + TITLE + "</title>", out, count=1)
+    return meta.sub(lambda m: HEAD, out, count=1)
 
 if __name__ == "__main__":
     out = build()
