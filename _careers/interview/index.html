@@ -603,7 +603,7 @@ function renderForm(doneName, office) {
       <label class="s-consent"><input type="checkbox" name="consent" required><span>I agree to be contacted about this position by phone, text and email.</span></label>
       <div class="s-err hide" role="alert"></div>
       <button type="submit" class="s-btn">Submit application</button>
-      ${attr.ref ? `<div class="s-ref">Referral code: ${esc(attr.ref)}</div>` : ""}
+      ${attr.ref && codeOf(Q.get("ref")) === attr.ref ? `<div class="s-ref">Referral code: ${esc(attr.ref)}</div>` : ""}
     </form>`;
   wireForm(office);
 }

@@ -35,6 +35,9 @@ const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAI
     check('landing: the role, Staten Island in-office, no experience needed, full training' + tag, /Sales Representative/i.test(body) && /In-office in Staten Island, NY/.test(body) && /No experience needed/.test(body) && /Full training provided/.test(body));
     check('landing: no "pre-IPO" wording anywhere' + tag, !/pre-?IPO/i.test(await page.content()));
     check('landing: referral shown' + tag, /Referral code: MAYA/.test(body));
+    await page.goto(PAGE); await page.waitForTimeout(400);
+    check('the plain link doesn\'t show a code from an earlier referral link on this phone (it is still credited)' + tag, !/Referral code/.test(await page.evaluate(() => document.body.innerText)) && await page.evaluate(() => JSON.parse(localStorage.getItem('dv_attr') || '{}').ref === 'MAYA'));
+    await page.goto(PAGE + '?ref=maya&c=winter-push&utm_source=instagram'); await page.waitForTimeout(400);
     check('no license questions or mentions anywhere' + tag, !/licens/i.test(body));
     check('fonts and logo are served from this site (nothing loads from other sites)' + tag, outside.length === 0, outside);
     check('fonts loaded' + tag, await page.evaluate(() => document.fonts.check('600 40px "Source Serif 4"') && document.fonts.check('500 16px Inter')));
