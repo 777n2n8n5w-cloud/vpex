@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-08">
+<meta name="vpex-build" content="2027-04-09">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -9481,6 +9481,36 @@ window.VPEX_SIG = [
   .ag-st.st-watch { background: color-mix(in srgb, var(--x-warn) 18%, transparent); color: var(--x-warn); }
   .ag-st.st-alert { background: color-mix(in srgb, var(--x-bad) 18%, transparent); color: var(--x-bad); }
   .ag-st.st-idle, .ag-st.st-setup { background: color-mix(in srgb, var(--x-text) 8%, transparent); color: var(--x-dim); }
+  /* round 6: whose message it is, the two outboxes, Today, the alert center */
+  .ag-biz { display: inline-block; margin: 0 6px 4px 0; padding: 1px 8px; border-radius: 99px; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; background: var(--x-line); color: var(--x-faint); }
+  .ag-biz.b-v { background: #2f7de1; color: #fff; } .ag-biz.b-d { background: #d6aa46; color: #1d1404; } .ag-biz.b-team { background: color-mix(in srgb, var(--x-sig) 30%, transparent); color: var(--x-sig); }
+  .ag-q.b-v { border-left: 3px solid #2f7de1; } .ag-q.b-d { border-left: 3px solid #d6aa46; }
+  .ag-box { margin: 0 0 14px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--x-line); background: color-mix(in srgb, var(--x-panel2) 55%, transparent); }
+  .ag-box.b-v { border-color: color-mix(in srgb, #2f7de1 55%, var(--x-line)); } .ag-box.b-d { border-color: color-mix(in srgb, #d6aa46 55%, var(--x-line)); }
+  .ag-box h4 { margin-top: 0; } .ag-box h4 em { font-style: normal; margin-left: 4px; padding: 0 7px; border-radius: 99px; background: var(--x-line); font-size: 12px; } .ag-box.b-v h4 em { background: #2f7de1; color: #fff; } .ag-box.b-d h4 em { background: #d6aa46; color: #1d1404; }
+  .ag-box h4 small { display: block; margin-top: 2px; font-weight: 500; }
+  .cxc-chip.today em { font-style: normal; margin-left: 4px; opacity: .8; font-variant-numeric: tabular-nums; }
+  .today-h { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; } .today-h b { font-size: 17px; } .today-h span { font-size: 13px; color: var(--x-faint); }
+  .today-h i { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--x-line); overflow: hidden; } .today-h u { display: block; height: 100%; background: var(--x-good); border-radius: inherit; transition: width .4s; }
+  .today-s { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px; border-radius: 12px; background: var(--x-panel2); border: 1px solid var(--x-line); }
+  .today-s > div { flex: 1; min-width: 0; } .today-s b { display: block; font-size: 14px; line-height: 1.35; } .today-s b em { font-style: normal; margin-left: 4px; padding: 0 7px; border-radius: 99px; background: var(--x-warn); color: #1a1204; font-size: 12px; }
+  .today-s span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--x-faint); line-height: 1.4; overflow-wrap: anywhere; }
+  .today-s.done { opacity: .55; } .today-s.done b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--x-faint) 60%, transparent); }
+  .today-c { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--x-faint); background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .today-c[disabled] { cursor: default; border-style: dashed; } .today-s.done .today-c { background: var(--x-good); border: 2px solid var(--x-good); } .today-s.done .today-c::after { content: ""; width: 10px; height: 6px; border-left: 2px solid #04130c; border-bottom: 2px solid #04130c; transform: rotate(-45deg) translate(1px, -1px); }
+  .cxc-bell { position: absolute; z-index: 3; top: calc(var(--cxc-top, 60px) + 58px); right: 12px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(6,10,20,.56); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #e8eef9; display: grid; place-items: center; cursor: pointer; }
+  .cxc-bell b { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #ff5a6e; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .cxc-bell.hot { box-shadow: 0 0 0 2px #ff5a6e; animation: cxcBell 2s ease-in-out infinite; } @keyframes cxcBell { 50% { box-shadow: 0 0 0 6px rgba(255,90,110,.25); } } @media (prefers-reduced-motion: reduce) { .cxc-bell.hot { animation: none; } }
+  .cxc-alerts { position: absolute; z-index: 8; top: calc(var(--cxc-top, 60px) + 104px); right: 12px; width: min(400px, calc(100% - 24px)); max-height: min(70vh, 640px); overflow: auto; padding: 10px; border-radius: 16px; background: rgba(10,14,26,.94); color: #f2f5fb; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 48px rgba(0,0,0,.45); }
+  .cxc-alerts .al-h { display: flex; align-items: center; gap: 6px; margin: 0 2px 8px; } .cxc-alerts .al-h b { flex: 1; font-size: 15px; } .cxc-alerts .cx-b.ghost { color: #f2f5fb; border-color: rgba(255,255,255,.25); }
+  .cxc-alerts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .cxc-alerts li button { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: inherit; cursor: pointer; }
+  .cxc-alerts li.l2 button { border-color: rgba(255,90,110,.55); } .cxc-alerts li.read button { opacity: .55; } .cxc-alerts li b { display: block; font-size: 13.5px; line-height: 1.35; } .cxc-alerts li span { display: block; font-size: 12.5px; opacity: .78; margin-top: 2px; } .cxc-alerts li small { display: block; font-size: 11px; opacity: .55; margin-top: 3px; }
+  .cxc-alerts .al-set { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 6px; font-size: 12.5px; } .cxc-alerts .al-set label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+  .cxc-toasts { position: absolute; z-index: 9; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: min(360px, calc(100% - 24px)); display: grid; gap: 8px; pointer-events: none; }
+  .cxc-toast { pointer-events: auto; padding: 11px 12px; border-radius: 14px; background: rgba(10,14,26,.94); color: #f2f5fb; border: 1px solid rgba(255,255,255,.14); border-left: 4px solid var(--x-sig); box-shadow: 0 12px 36px rgba(0,0,0,.4); animation: cxcToast .28s ease both; transition: opacity .25s, transform .25s; }
+  .cxc-toast.l2 { border-left-color: #ff5a6e; } .cxc-toast.b-v { border-left-color: #2f7de1; } .cxc-toast.b-d { border-left-color: #d6aa46; } .cxc-toast.out { opacity: 0; transform: translateX(16px); }
+  .cxc-toast b { display: block; font-size: 13.5px; line-height: 1.35; } .cxc-toast span { display: block; margin-top: 2px; font-size: 12.5px; opacity: .8; } .cxc-toast div { display: flex; gap: 6px; margin-top: 8px; } .cxc-toast .cx-b.ghost { color: #f2f5fb; border-color: rgba(255,255,255,.25); }
+  @keyframes cxcToast { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .cxc-toast { animation: none; } }
   /* round 5: the call plan, the churn radar, the Academy, future mode, ask the city */
   .plan-now { padding: 12px 14px; border-radius: 12px; background: var(--x-panel2); border: 1px solid var(--x-line); margin-bottom: 10px; }
   .plan-now.gold { background: linear-gradient(135deg, color-mix(in srgb, #ffc452 26%, var(--x-panel2)), var(--x-panel2)); border-color: color-mix(in srgb, #ffc452 60%, var(--x-line)); }
@@ -9713,6 +9743,7 @@ window.VPEX_SIG = [
     .cxc-grab { display: none; }
     .cxc.carded .cxc-dock { right: 484px; justify-content: flex-start; }
     .cxc.carded .cxc-sky { right: 484px; }
+    .cxc.carded .cxc-bell, .cxc.carded .cxc-alerts, .cxc.carded .cxc-toasts { right: 484px; }   /* beside the open card, never under it */
   }
   @media (prefers-reduced-motion: reduce) { .cxc-card, .cxc-dock { transition: none; } .cxc-chip.need.alert, .cxc-tick.in span, .cxc-tick.in i { animation: none; } }
   /* the card is narrow even on a wide screen: its panels use their phone layouts there (container query, not the screen width) */
@@ -27654,6 +27685,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var html = '<button type="button" class="cxc-chip ag' + (AG.view === "roster" || (AG.view === "agent" && AG.open !== "dir") ? ' on' : '') + '" data-ag-roster><i></i>Agents</button><button type="button" class="cxc-chip ag so' + (AG.view === "agent" && AG.open === "dir" ? ' on' : '') + '" data-ag-open="dir"><i></i>Mission</button>' + (agN ? '<button type="button" class="cxc-chip need' + (AG.view === "queue" ? ' on' : '') + '" data-ag-queue><i></i>Approvals<em>' + agN + '</em></button>' : '') +
       (CITY.need ? '<button type="button" class="cxc-chip need' + (CITY.alerts ? ' alert' : '') + '" data-cxc-needs="all"><i></i>Needs you<em>' + CITY.need + '</em></button>' : '') +
       CITY_DOCK.map(function (k) { var D = CITY_D[k], b = per[k]; return '<button type="button" class="cxc-chip' + (CITY.open === k ? ' on' : '') + '" data-cxc-go="' + k + '" style="--c:' + cc(CITY.P[D.c] || CITY.P.sig) + '"><i></i>' + escapeHtml(D.name) + (b ? '<em class="' + (b.alert ? 'alert' : '') + '">' + b.n + '</em>' : '') + '</button>'; }).join("");
+    var tS = 0, tN = 0; try { var TS = agTodaySteps(); tN = TS.length; tS = TS.filter(function (x) { return x.done; }).length; } catch (e) {}
+    html = '<button type="button" class="cxc-chip ag today' + (AG.view === "today" ? ' on' : '') + '" data-ag-today><i></i>Today' + (tN ? ' <em>' + tS + '/' + tN + '</em>' : '') + '</button>' + html;
     html += '<button type="button" class="cxc-chip ag" data-ag-ask><i></i>Ask the city</button><button type="button" class="cxc-chip ag" data-ag-plan><i></i>Call plan</button><button type="button" class="cxc-chip ag' + (AG.view === "future" ? ' on' : '') + '" data-ag-future><i></i>Future</button><button type="button" class="cxc-chip ag" data-ag-tour><i></i>Today’s tour</button><button type="button" class="cxc-chip ag' + (CITY.replay ? ' on' : '') + '" data-ag-replay><i></i>Replay today</button>';
     if (d.getAttribute("data-h") !== html) { var sl = d.scrollLeft; d.innerHTML = html; d.setAttribute("data-h", html); d.scrollLeft = sl;
       var on = d.querySelector(".cxc-chip.on"); if (on) { var dl = d.getBoundingClientRect(), ol = on.getBoundingClientRect(); if (ol.left < dl.left + 12 || ol.right > dl.right - 12) d.scrollBy({ left: ol.left - dl.left - (dl.width - ol.width) / 2, behavior: CITY.rm ? "auto" : "smooth" }); } }
@@ -27668,6 +27701,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function cityMount(root) {
     var box = document.createElement("div"); box.className = "cxc"; box.id = "cxCity";
     box.innerHTML = '<canvas id="cxcCv" role="img" aria-label="Command as a city. Each district is a part of VPEX; use the buttons below to open one."></canvas>' +
+      '<button type="button" class="cxc-bell" id="cxcBell" aria-label="Alerts"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="cxcBellN" hidden></b></button><div class="cxc-alerts" id="cxcAlerts" hidden></div><div class="cxc-toasts" id="cxcToasts" aria-live="polite"></div>' +
       '<button type="button" class="cxc-sky" id="cxcSky"></button><button type="button" class="cxc-tick" id="cxcTick" aria-live="polite"></button>' +
       '<div class="cxc-dock" id="cxcDock" role="group" aria-label="Districts"></div><div class="cxc-tip" id="cxcTip" hidden></div>' +
       '<div class="cxc-legend" aria-hidden="true"><span><i></i>Dialing</span><span><i></i>Paying</span><span><i></i>Needs you</span></div>';
@@ -27808,7 +27842,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function agChanged() {
     AG.cache = null;
     clearTimeout(agChangedT);
-    agChangedT = setTimeout(function () { agRefreshOpen(); cmdSoon(); agAuto(); }, 120);
+    agChangedT = setTimeout(function () { agRefreshOpen(); cmdSoon(); agAuto(); try { if (CITY.on) agAlertScan(); } catch (e) {} }, 120);
   }
 
   /* ----- what each agent knows right now ----- */
@@ -28826,7 +28860,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       (msg ? '<button type="button" class="cx-b ghost" data-ag-edit="' + escapeHtml(x.id) + '">Edit</button>' : '') + '<button type="button" class="cx-b ghost" data-ag-no="' + escapeHtml(x.id) + '">Deny</button></div>' +
       (msg ? '<div class="ag-edit" hidden><textarea rows="6" maxlength="2000" aria-label="Message">' + escapeHtml(x.act.body || "") + '</textarea><button type="button" class="cx-b sm" data-ag-editsave="' + escapeHtml(x.id) + '">Save the draft</button></div>' : '')
       : '<p class="ag-qs st-' + escapeHtml(x.status) + '">' + escapeHtml({ approved: "Approved, working on it…", denied: "Denied", done: "Done", failed: "Didn't work", expired: "Expired" }[x.status] || x.status) + (x.result ? ': ' + escapeHtml(x.result) : '') + ' · ' + cmdAgo(x.decidedAt || x.at) + '</p>';
-    return '<li class="ag-q sev-' + escapeHtml(x.sev || "info") + (msg ? ' msg' : '') + '" style="--c:' + cc(a.col) + '"><span class="ag-qi' + (agLt(a) ? ' lt' : '') + '">' + agIconSvg(a.icon, 16) + '</span><div><b>' + escapeHtml(x.t) + '</b><small>' + escapeHtml(a.name) + ' · ' + cmdAgo(x.at) + '</small>' +
+    var bz = agBizOf(x);
+    return '<li class="ag-q sev-' + escapeHtml(x.sev || "info") + (msg ? ' msg' : '') + ' b-' + bz + '" style="--c:' + cc(a.col) + '"><span class="ag-qi' + (agLt(a) ? ' lt' : '') + '">' + agIconSvg(a.icon, 16) + '</span><div>' + agBizPill(bz) + '<b>' + escapeHtml(x.t) + '</b><small>' + escapeHtml(a.name) + ' · ' + cmdAgo(x.at) + '</small>' +
       (x.d ? '<p>' + escapeHtml(x.d) + '</p>' : '') + agSrcHtml(x.src, "q." + x.id) + st + '</div></li>';
   }
   function agFindHtml(f, key) {
@@ -28871,7 +28906,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       }).join("") + '</div></div>';
     }).join("");
   }
-  function agQueueHtml() {
+  function agQueueHtml() { return agQueueSplitHtml(""); }
+  function agQueueHtmlOld() {
     var pend = AG.q.filter(function (x) { return x.status === "pending"; }), done = AG.q.filter(function (x) { return x.status !== "pending"; }).slice(0, 12), outN = pend.filter(function (x) { return x.kind === "outreach"; }).length;
     if (AG.locked) return '<p class="cx-empty">Agents turn on as soon as the new database rule is live (it publishes with the next deploy).</p>';
     return '<p class="ag-qhint">Nothing an agent proposes happens until you approve it here.</p>' + (outN > 1 ? '<div class="ag-acts top"><button type="button" class="cx-b" data-ag-all="outreach">Approve all ' + outN + ' rep messages</button></div>' : '') +
@@ -28910,7 +28946,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!html) return;
     [target, modal].forEach(function (el) {
       if (!el) return; var ae = document.activeElement; if (ae && el.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
-      var st = el.scrollTop; el.innerHTML = el === modal && AG.view !== "agent" ? '<h3>' + escapeHtml(AG.view === "queue" ? "Approvals" : AG.view === "roster" ? "Agents" : ((CITY_D[Object.keys(CITY_D).filter(function (d) { return CITY_D[d].view === AG.view; })[0]] || {}).name || AG_VIEW_TITLE[AG.view] || "Agents")) + '</h3>' + html : html; el.scrollTop = st;
+      var st = el.scrollTop; el.innerHTML = el === modal && AG.view !== "agent" ? '<h3>' + escapeHtml(AG.view === "queue" ? "Approvals" : AG.view === "roster" ? "Agents" : ((CITY_D[Object.keys(CITY_D).filter(function (d) { return CITY_D[d].view === AG.view; })[0]] || {}).name || (AG.view === "outbox_d" ? soFirm() + " outbox" : AG_VIEW_TITLE[AG.view] || AG_VIEW_TITLE2[AG.view]) || "Agents")) + '</h3>' + html : html; el.scrollTop = st;
     });
     if (CITY.on) cityDock();
   }
@@ -29044,7 +29080,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var ev = agFeed(), F = { all: ev, alert: ev.filter(function (x) { return /alert|error|help/.test(x.k); }), share: ev.filter(function (x) { return x.k === "share"; }), work: ev.filter(function (x) { return /work|approval|decided/.test(x.k); }) };
     h += '<h4>Live feed <small>Updates on its own</small></h4><div class="ops-fl">' + [["all", "All"], ["alert", "Alerts"], ["share", "Shared"], ["work", "Work"]].map(function (x) { return '<button type="button" class="cx-b sm' + (f === x[0] ? ' pri' : ' ghost') + '" data-ops-f="' + x[0] + '">' + x[1] + ' <em>' + F[x[0]].length + '</em></button>'; }).join("") + '</div>';
     var list = F[f] || ev;
-    h += list.length ? '<ul class="ops-feed">' + list.slice(0, 80).map(function (x) { var a = AG_BY[x.a] || { name: x.a === "audit" ? "Audit" : "Agent", col: [120, 190, 200] }; return '<li class="k-' + escapeHtml(x.k) + '"><i style="background:' + cc(a.col) + '"></i><div><small>' + escapeHtml(a.name) + '</small><b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '</div><time>' + (x.at ? escapeHtml(cmdAgo(x.at)) : 'now') + '</time></li>'; }).join("") + '</ul>' : '<p class="cx-empty">Nothing here yet.</p>';
+    h += list.length ? '<ul class="ops-feed">' + list.slice(0, 80).map(function (x) { var a = AG_BY[x.a] || { name: x.a === "audit" ? "Audit" : "Agent", col: [120, 190, 200] }; return '<li class="k-' + escapeHtml(x.k) + '"><i style="background:' + cc(a.col) + '"></i><div><small>' + (a.biz === "v" || a.biz === "d" ? agBizPill(a.biz) + ' ' : '') + escapeHtml(a.name) + '</small><b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '</div><time>' + (x.at ? escapeHtml(cmdAgo(x.at)) : 'now') + '</time></li>'; }).join("") + '</ul>' : '<p class="cx-empty">Nothing here yet.</p>';
     return h + '</div>';
   }
   function agCardsHtml(ids, title) {
@@ -29067,11 +29103,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function agViewHtml(kind) {
     var v2 = agViewHtml2(kind); if (v2 !== null) return v2;
     var v3 = agViewHtml3(kind); if (v3 !== null) return v3;
+    var v4 = agViewHtml4(kind); if (v4 !== null) return v4;
     return kind === "markets" ? agMarketsHtml() : kind === "ops" ? agOpsHtml() : kind === "research" ? agResearchHtml() : kind === "firm" ? agFirmHtml() : kind === "security" ? agPanelHtml("sec", false) : kind === "queue" ? agQueueHtml() : agRosterHtml();
   }
   function agViewSub(kind) {
     var s2 = agViewSub2(kind); if (s2 !== null) return s2;
     var s3 = agViewSub3(kind); if (s3 !== null) return s3;
+    var s4 = agViewSub4(kind); if (s4 !== null) return s4;
     var Q = AG.quotes, A = AG.audit, pend = AG.q.filter(function (x) { return x.status === "pending"; }).length;
     if (kind === "markets") { var sp = Q && (Q.idx || []).filter(function (q) { return q.sym === "^GSPC"; })[0]; return sp ? "S&P 500 " + agLevel(sp.last) + (typeof sp.pct === "number" ? " " + agSign(sp.pct) + "%" : "") : "Markets"; }
     if (kind === "ops") return A ? (A.st === "ok" ? "Everything checks out" : (A.bad ? A.bad + " broken" : "") + (A.bad && A.warn ? " · " : "") + (A.warn ? A.warn + " slipping" : "")) : "Live feed and self-audit";
@@ -29092,7 +29130,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function agOpenView(kind, k) {
     AG.view = kind; AG.open = kind === "security" ? "sec" : "";
     var dk = k || Object.keys(CITY_D).filter(function (d) { return CITY_D[d].view === kind; })[0] || "", D = CITY_D[dk];
-    var html = agViewHtml(kind), title = D ? D.name : (AG_VIEW_TITLE[kind] || "Agents");
+    var html = agViewHtml(kind), title = D ? D.name : kind === "outbox_d" ? soFirm() + " outbox" : (AG_VIEW_TITLE[kind] || AG_VIEW_TITLE2[kind] || "Agents");
     if (CITY.on && document.getElementById("cxcCard")) {
       cityPark(); CITY.open = dk; CITY.sel = null; document.getElementById("cxcBody").innerHTML = (kind === "security" ? "" : "") + html;
       cityShowCard(title, agViewSub(kind), D ? (CITY.P[D.c] || CITY.P.sig) : CITY.P.sig);
@@ -29128,7 +29166,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     ((A && A.checks) || []).slice(0, 10).forEach(function (c, i) { var col = c.st === "ok" ? P.good : c.st === "warn" ? P.warn : c.st === "bad" ? P.bad : P.grey;
       add({ id: "ops:c" + i, dist: "ops", kind: "fill", x: 30.8 + (i % 5) * 2.2, y: i < 5 ? 52.8 : 61.4, w: 1.2, d: 1.2, h: 0.9 + (c.st === "bad" ? 1.3 : c.st === "warn" ? 0.7 : 0.3), col: col, lc: col, lit: c.st === "ok" ? 0.3 : 0.9, base: cmix([22, 30, 40], col, 0.15), roof: c.st === "bad" ? "alarm" : "", name: c.t, sub: c.d || "", act: function () { agOpenView("ops", "ops"); } }); });
     // Agent HQ: approvals: one pod for each thing waiting for you
-    var pend = AG.q.filter(function (x) { return x.status === "pending"; });
+    var pend = AG.q.filter(function (x) { return x.status === "pending" && agBizOf(x) !== "v" && agBizOf(x) !== "d"; });
     add({ id: "ahq:tw", dist: "agentshq", kind: "fill", x: 6.2, y: 70, w: 3, d: 3, h: 3.6 + Math.min(2.6, pend.length * 0.35), col: P.sig, lc: pend.length ? P.warn : P.sig, lit: 0.7, base: [22, 30, 50], roof: "antenna", name: "Approvals", tagline: pend.length ? pend.length + " waiting for you" : "All caught up", sub: "Nothing an agent proposes happens until you approve it", act: function () { agOpenView("queue", "agentshq"); } });
     pend.slice(0, 10).forEach(function (x, i) { var a = AG_BY[x.agent] || { col: P.warn };
       add({ id: "ahq:p" + x.id, dist: "agentshq", kind: "fill", x: 2.8 + (i % 5) * 2.2, y: i < 5 ? 75.2 : 67, w: 1.1, d: 1.1, h: 1.1, col: a.col, lc: P.warn, lit: 0.9, base: [24, 28, 40], name: x.t, sub: "From " + (a.name || "an agent") + ", waiting for your OK", act: function () { agOpenView("queue", "agentshq"); } }); });
@@ -29384,7 +29422,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // the gate at the top of the avenue
     var V = agVisitors();
     [13.4, 15.9].forEach(function (gx, i) { add({ id: "gate:" + i, dist: "security", kind: "fill", x: gx, y: -1.7, w: 0.7, d: 0.7, h: 2.4, col: [210, 200, 186], lc: V.length ? P.warn : P.good, lit: 0.6, base: [60, 56, 52], roof: "light", gate: i === 1, name: "The gate", tagline: V.length ? V.length + " waiting to be let in" : "No one waiting", act: function () { agOpen("sec"); } }); });
-    try { agCityModel3(add, P); } catch (e) { if (window.console) console.warn("Command City model:", e && e.message); }
+    try { agCityModel3(add, P); agCityModel4(add, P); } catch (e) { if (window.console) console.warn("Command City model:", e && e.message); }
     // the holiday trees, when it's the season
     var Hd = agHoliday(); if (Hd && Hd.tree) add({ id: "decor:greattree", dist: "river", kind: "tree", x: 4.9, y: 84.1, w: 0.6, d: 0.6, h: 0.01, lit: 0, greatTree: true });
     add({ id: "decor:church", dist: "dispatch", kind: "tree", x: 34.9, y: 89.3, w: 0.6, d: 0.6, h: 0.01, lit: 0, church: true });
@@ -29512,7 +29550,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     agVisitors().forEach(function (f, i) { var q = cityP(15 + (i % 2 ? 0.5 : -0.5), -0.3 + Math.floor(i / 2) * 0.8, 0); agMate(g, q[0], q[1], 0.9, [255, 196, 82], "st", T, i, true, N, P);
       AG.spots.push({ wx: q[0], wy: q[1] - 8, r: 9, run: function () { agOpen("sec"); }, tip: f.t }); });
     // the morning tour, a moment after the city first opens (not when a link opened something)
-    if (!AG.tourChecked && T - CITY.born > 3) { AG.tourChecked = true; var cd = document.getElementById("cxcCard"); if (!CITY.open && !(cd && cd.classList.contains("open"))) agTour(false); }
+    if (!AG.tourChecked && T - CITY.born > 3) { AG.tourChecked = true; var cd = document.getElementById("cxcCard"); if (!CITY.open && !(cd && cd.classList.contains("open"))) { if (!agTodayAuto()) agTour(false); } setTimeout(agAlertScan, 400); }
     // the day's replay moves its own clock
     if (CITY.replay) agReplayTick(dt);
   }
@@ -29532,6 +29570,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (out.length < 3 && I.brief && I.brief[0]) out.push({ k: "research", t: "Today’s brief", d: I.brief[0].t });
     if (out.length < 3 && AG.quotes) out.push({ k: "wall", t: "Wall Street", d: agViewSub("markets") });
     return out.slice(0, 3);
+  }
+  function agTodayAuto() {
+    if (CITY.w < 900 || (lsGet("vpex_mockbench") === "1" && !lsGet("vpex_today_on"))) return false;
+    var day = nyDayKey(); if (lsGet("vpex_today_auto") === day) return false; lsSet("vpex_today_auto", day); lsSet("vpex_city_tour", day);
+    agOpenView("today", ""); return true;
   }
   function agTour(force) {
     if (!CITY.on || (CITY.rm && !force)) return;
@@ -29555,6 +29598,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (t.closest("[data-ag-tour]")) { agTour(true); return; }
     if (t.closest("[data-ag-replay]")) { agReplayOpen(); return; }
     if (t.closest("[data-ag-ask]")) { agAskOpen(); return; }
+    if (t.closest("[data-ag-today]")) { agOpenView("today", ""); return; }
     if (t.closest("[data-ag-plan]")) { agOpenView("plan", ""); return; }
     if (t.closest("[data-ag-future]")) { CITY.future = CITY.future || 30; agOpenView("future", ""); cityRefresh(); return; }
   });
@@ -29981,6 +30025,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     [/stalled deals?|deals? stuck|biggest deal|deals?/, function () { var D = agDeals(), st = D.filter(function (x) { return x.stalled; }), big = D[0]; return { a: D.length ? D.length + " open deals" + (big ? ", the biggest " + (big.l.name || "") + " at " + cmdMoney(big.amt) + " (" + big.l.stage + ")" : "") + ". " + st.length + " stalled 7+ days" + (st.length ? ": " + st.slice(0, 3).map(function (x) { return x.l.name; }).join(", ") : "") + "." : "No open deals yet.", run: function () { cityFlyTo({ x: cityP(22, 48)[0], y: cityP(22, 48)[1], z: 1.1 }); } }; }],
     [/gone cold|cold investors?|haven.t (talked|called)|relationships?/, function () { var L = agInvestors().filter(function (x) { return x.days > 30; }); return { a: L.length ? L.length + " investor" + (L.length === 1 ? "" : "s") + " not called in 30+ days: " + L.slice(0, 4).map(function (x) { return x.l.name; }).join(", ") + "." : "Every close investor has heard from you in the last 30 days.", k: "investors" }; }],
     [/approv|waiting (for|on) me|need(s)? me/, function () { var p = AG.q.filter(function (x) { return x.status === "pending"; }); return { a: p.length ? p.length + " thing" + (p.length === 1 ? "" : "s") + " waiting for your OK." : "Nothing waiting for your OK.", k: "agentshq" }; }],
+    [/what (should|do) i do|my day|to.?do|today.s (list|plan|guide)|where do i start/, function () { var S = agTodaySteps(), nx = S.filter(function (x) { return !x.done; })[0]; return { a: nx ? "Next: " + nx.t + ". " + nx.d + " (" + S.filter(function (x) { return x.done; }).length + " of " + S.length + " done today.)" : "Everything on today’s list is done.", run: function () { agOpenView("today", ""); } }; }],
+    [/outbox|vpex messages|firm messages|messages to approve/, function () { var v = agPendBy("v").length, d = agPendBy("d").length; return { a: "VPEX outbox: " + v + " to approve. " + soFirm() + " outbox: " + d + " to approve.", run: function () { agOpenView(v || !d ? "outbox_v" : "outbox_d", ""); } }; }],
     [/compet|phoneburner|mojo|batchdialer|rival/, function () { var R = AG.rivals; return { a: R ? R.list.map(function (r) { return r.name + ": " + (r.prices.join(", ") || "not read"); }).join(" · ") : "Competitor pages are read each morning at 6:15.", k: "rivals" }; }],
     [/s&p|nasdaq|dow|market|vix|nvda|nvidia|msft|microsoft|aapl|apple|amzn|amazon|meta|googl|alphabet|amd|tsm|tsmc|pltr|palantir|orcl|oracle|arm|avgo|broadcom/, function (q) { var Q = AG.quotes; if (!Q) return { a: "No market quotes yet." }; var all = (Q.idx || []).concat(Q.watch || []), hit = all.filter(function (x) { return q.indexOf(x.sym.toLowerCase().replace("^", "")) >= 0 || q.indexOf(x.name.toLowerCase()) >= 0; }); if (/market|s&p/.test(q) && !hit.length) hit = all.filter(function (x) { return x.sym === "^GSPC"; }); return { a: hit.length ? hit.slice(0, 3).map(function (x) { return x.name + " " + agLevel(x.last) + (typeof x.pct === "number" ? " (" + agSign(x.pct) + "%)" : ""); }).join(" · ") + ". As of " + agTime(Q.at) + ", Yahoo Finance." : "That symbol isn’t on the watchlist.", k: "wall" }; }]
   ];
@@ -30016,7 +30062,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (A) add({ id: "hiring:acad", dist: "hiring", kind: "fill", x: 2.4, y: 39.2, w: 3, d: 2.4, h: 1.4 + Math.min(5, A.reps.length * 0.5), col: [120, 170, 255], lc: A.reps.some(function (r) { return r.stall; }) ? P.warn : [170, 210, 255], lit: 0.75, base: [24, 30, 48], roof: "garden", name: "The Academy", tagline: A.reps.filter(function (r) { return r.ramped; }).length + " of " + A.reps.length + " reps ramped", sub: A.reps.filter(function (r) { return r.stall; }).length ? A.reps.filter(function (r) { return r.stall; }).length + " stalling" : "No one stalling", act: function () { agOpenView("academy", ""); } });
     // the churn radar's tower among the offices
     var C = []; try { C = agChurn(); } catch (e) { C = []; } AG.churnIds = {}; C.forEach(function (x) { AG.churnIds["off:" + x.o.id] = x.lvl; });
-    add({ id: "off:radar", dist: "offices", kind: "fill", x: 42.4, y: 16.4, w: 1.2, d: 1.2, h: 3.8, col: C.length ? P.warn : [120, 200, 220], lc: C.length ? P.warn : P.teal, lit: 0.8, base: [24, 34, 42], roof: "dish", name: "Churn radar", tagline: C.length ? C.length + " office" + (C.length === 1 ? "" : "s") + " slipping" : "No one slipping", sub: "Calls this week against last week", act: function () { agOpenView("churn", ""); } });
+    add({ id: "off:radar", dist: "offices", kind: "fill", x: 26.4, y: 42.6, w: 1.2, d: 1.2, h: 3.8, col: C.length ? P.warn : [120, 200, 220], lc: C.length ? P.warn : P.teal, lit: 0.8, base: [24, 34, 42], roof: "dish", name: "Churn radar", tagline: C.length ? C.length + " office" + (C.length === 1 ? "" : "s") + " slipping" : "No one slipping", sub: "Calls this week against last week", act: function () { agOpenView("churn", ""); } });
   }
   function agViewHtml3(kind) { return kind === "plan" ? agPlanHtml() : kind === "churn" ? agChurnHtml() : kind === "academy" ? agAcademyHtml() : kind === "future" ? agFutureHtml() : null; }
   function agViewSub3(kind) {
@@ -30041,6 +30087,162 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var c = cityP(b.x + b.w / 2, b.y + b.d / 2, b.hh * 0.6), fg = cityGlow([150, 160, 176]);
     for (var i = 0; i < 2 + lv; i++) { g.globalAlpha = 0.28 + 0.1 * lv; g.save(); g.translate(c[0] + Math.sin(T * 0.4 + i * 2) * 10 + (i - 1) * 14, c[1] + i * 6); g.scale(1.6, 0.8); g.drawImage(fg, -30, -30, 60, 60); g.restore(); }
     g.globalAlpha = 1;
+  }
+
+  /* ===== round 6: VPEX's outbox and the firm's outbox kept apart; the day's guide; the alert center ===== */
+  // Whose message is this? VPEX (prospects and customers of the dialer), the firm (investors and its leads), your team
+  // (messages to your own reps), or a Command request (security, settings). Never mixed in one list.
+  function agBizOf(x) { var b = x && x.act && x.act.biz; if (b === "v" || b === "d") return b; var a = AG_BY[x && x.agent]; if (a && (a.biz === "v" || a.biz === "d")) return a.biz; return x && x.kind === "outreach" ? "team" : "cmd"; }
+  function agBizName(b) { return b === "v" ? "VPEX" : b === "d" ? soFirm() : b === "team" ? "Your team" : "Command"; }
+  function agBizPill(b) { return '<em class="ag-biz b-' + b + '">' + escapeHtml(agBizName(b)) + '</em>'; }
+  function agPendBy(b) { return AG.q.filter(function (x) { return x.status === "pending" && agBizOf(x) === b; }); }
+  var AG_BIZ_HEAD = { v: ["VPEX outbox", "Messages to VPEX prospects and customers"], d: ["", "Messages to investors and the firm’s leads"], team: ["Your team", "Messages to your own reps"], cmd: ["Other requests", "Security, settings and everything else"] };
+  function agQueueSplitHtml(only) {
+    if (AG.locked) return '<p class="cx-empty">Agents turn on as soon as the new database rule is live (it publishes with the next deploy).</p>';
+    var order = only ? [only] : ["v", "d", "team", "cmd"], h = '<p class="ag-qhint">Nothing an agent proposes happens until you approve it here. VPEX and ' + escapeHtml(soFirm()) + ' are kept in separate lists.</p>';
+    order.forEach(function (b) {
+      var L = agPendBy(b), head = AG_BIZ_HEAD[b][0] || soFirm() + " outbox";
+      if (only || L.length || b === "v" || b === "d") h += '<section class="ag-box b-' + b + '"><h4>' + escapeHtml(head) + ' <em>' + L.length + '</em><small>' + escapeHtml(AG_BIZ_HEAD[b][1]) + '</small></h4>' +
+        (b === "team" && L.length > 1 ? '<div class="ag-acts top"><button type="button" class="cx-b" data-ag-all="outreach">Approve all ' + L.length + ' rep messages</button></div>' : '') +
+        (L.length ? '<ul class="ag-ql">' + L.map(agQueueItemHtml).join("") + '</ul>' : '<p class="cx-empty">Nothing waiting.</p>') + '</section>';
+    });
+    var done = AG.q.filter(function (x) { return x.status !== "pending" && (!only || agBizOf(x) === only); }).slice(0, 12);
+    return h + (done.length ? '<h4>Decided</h4><ul class="ag-ql">' + done.map(agQueueItemHtml).join("") + '</ul>' : '');
+  }
+
+  /* ----- today: one list, in the order to do it, that checks itself off ----- */
+  function agTodayKey() { return "vpex_today_" + nyDayKey(); }
+  function agTodayDone() { try { return JSON.parse(lsGet(agTodayKey()) || "{}") || {}; } catch (e) { return {}; } }
+  function agTodayMark(id, v) { var d = agTodayDone(); if (v) d[id] = 1; else delete d[id]; lsSet(agTodayKey(), JSON.stringify(d)); }
+  function agTodaySteps() {
+    var S = [], now = Date.now(), done = agTodayDone(), fri = agNyNow().wd === "Fri", add = function (grp, id, t, d, n, auto, go, btn) { S.push({ grp: grp, id: id, t: t, d: d, n: n, done: auto === true || !!done[id], auto: auto === true, can: auto === null, go: go, btn: btn || "Open" }); };
+    var pv = agPendBy("v").length, pd = agPendBy("d").length, pt = agPendBy("team").length, pc = agPendBy("cmd").length;
+    add("Morning", "brief", "Read today’s brief", "Five talking points from this morning’s markets and news.", 0, null, function () { agTodayMark("brief", 1); agOpen("brief"); }, "Read it");
+    add("Morning", "out_v", "Approve VPEX messages", pv ? pv + " waiting to go to VPEX prospects and customers" : "Nothing waiting", pv, pv === 0, function () { agOpenView("outbox_v", ""); });
+    add("Morning", "out_d", "Approve " + soFirm() + " messages", pd ? pd + " waiting to go to investors and leads" : "Nothing waiting", pd, pd === 0, function () { agOpenView("outbox_d", ""); });
+    if (pt || pc) add("Morning", "out_o", "Approve team and other requests", (pt ? pt + " to your reps" : "") + (pt && pc ? ", " : "") + (pc ? pc + " other" : ""), pt + pc, false, function () { agOpenView("queue", "agentshq"); });
+    var P = null; try { P = agPlan(0); } catch (e) { P = null; }
+    if (P) P.blocks.forEach(function (b) {
+      if (!b.z && !b.cbs.length) return;
+      var past = b.t1 <= now, when = agHourLbl(b.h0) + "–" + agHourLbl(b.h1), z = b.z;
+      add("Calling", "blk" + b.h0, (b.cbs.length ? b.cbs.length + " callback" + (b.cbs.length === 1 ? "" : "s") + ", then " : "") + (z ? "call " + (AG_ZN[z.g] || z.g) + " leads" + (z.golden ? " (golden hour)" : "") : "callbacks"),
+        when + (z ? " · it’s " + agHourLbl(z.lh) + " there · " + Math.round(z.rate * 100) + "% pick up · " + z.n.toLocaleString() + " to call" : "") + (b.cbs.length ? " · " + b.cbs.map(function (x) { return (x.leadName || "a lead") + " " + new Date(x.dueAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }).join(", ") : ""),
+        0, past ? true : null, function () { agOpenView("plan", ""); }, "See the plan");
+    });
+    var C = []; try { C = agChurn(); } catch (e) { C = []; }
+    if (C.length) add("Midday", "churn", "Text the VPEX offices that slowed down", C.length + " office" + (C.length === 1 ? "" : "s") + ": " + C.slice(0, 3).map(function (x) { return x.o.d.name || "an office"; }).join(", "), C.length, null, function () { agOpenView("churn", ""); }, "Check in");
+    var W = []; try { W = agInvestors().filter(function (x) { return x.days >= 7 && x.days < 999; }); } catch (e) { W = []; }
+    if (W.length) add("Midday", "warm", "Call investors you haven’t talked to in a week", W.slice(0, 4).map(function (x) { return x.l.name; }).join(", ") + (W.length > 4 ? " and " + (W.length - 4) + " more" : ""), W.length, null, function () { agOpenView("investors", "investors"); }, "See them");
+    var A = null; try { A = agAcademy(); } catch (e) { A = null; } var st = A ? A.reps.filter(function (r) { return r.stall; }) : [];
+    if (st.length) add("Midday", "coach", "Check on new reps who are stuck", st.map(function (r) { return (r.m.name || "Rep") + " (day " + r.age + ", " + r.n + " dials)"; }).join(", "), st.length, null, function () { agOpenView("academy", ""); }, "See them");
+    var Au = AG.audit, bad = Au ? Au.bad + Au.warn : 0;
+    add("End of day", "ops", bad ? "Fix what the audit found" : "Everything is running", bad ? agViewSub("ops") : "The hourly audit found nothing wrong", bad, !bad, function () { agOpenView("ops", "ops"); });
+    if (fri) { var ku = AG.q.filter(function (x) { return x.status === "pending" && /^upd_/.test(x.id); }).length;
+      add("End of day", "kit", "Send the weekly investor updates", ku ? ku + " drafted, waiting in " + soFirm() + "’s outbox" : "Draft them now from the Firm Floor", ku, null, function () { if (!ku) agUpdateKit(true); agOpenView("outbox_d", ""); });
+      add("End of day", "report", "Look at this week’s report card", "Saved after 4 PM", 0, null, function () { agTodayMark("report", 1); agOpenView("firm", "firm"); }); }
+    return S;
+  }
+  function agTodayHtml() {
+    var S = agTodaySteps(), n = S.filter(function (x) { return x.done; }).length, grp = "";
+    var h = '<div class="today"><div class="today-h"><b>' + escapeHtml(new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })) + '</b><span>' + n + ' of ' + S.length + ' done</span><i><u style="width:' + Math.round(100 * n / Math.max(1, S.length)) + '%"></u></i></div>';
+    S.forEach(function (s, i) {
+      if (s.grp !== grp) { grp = s.grp; h += '<h4>' + escapeHtml(grp) + '</h4>'; }
+      var k = agReg("today." + s.id, function () { s.go(); });
+      h += '<div class="today-s' + (s.done ? ' done' : '') + '"><button type="button" class="today-c" ' + (s.auto ? 'disabled aria-disabled="true" title="Checks itself off"' : 'data-today-tick="' + escapeHtml(s.id) + '"') + ' aria-label="' + (s.done ? 'Done' : 'Mark done') + ': ' + escapeHtml(s.t) + '" aria-pressed="' + (s.done ? 'true' : 'false') + '"></button><div><b>' + escapeHtml(s.t) + (s.n ? ' <em>' + s.n + '</em>' : '') + '</b><span>' + escapeHtml(s.d) + '</span></div>' + (s.done ? '' : '<button type="button" class="cx-b sm" data-ag-run="' + k + '">' + escapeHtml(s.btn) + '</button>') + '</div>';
+    });
+    return h + '<p class="ag-qhint">Steps with a number check themselves off when the work is done. Tick the others yourself. Tomorrow starts a fresh list.</p></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-today-tick]") : null; if (!t) return;
+    var id = t.getAttribute("data-today-tick"); agTodayMark(id, !agTodayDone()[id]); agRefreshOpen(); agAlertScan();
+  });
+
+  /* ----- the alert center: a bell with a count, a pop-up for each new alert, the count in the tab's title, and
+     (if you turn them on) your computer's own notifications and a soft chime ----- */
+  var AG_AL = { seen: null, list: [], first: true, base: "" };
+  function agAlSeen() { if (!AG_AL.seen) { try { AG_AL.seen = JSON.parse(lsGet("vpex_alerts_seen") || "{}") || {}; } catch (e) { AG_AL.seen = {}; } } return AG_AL.seen; }
+  function agAlSave() { var s = agAlSeen(), cut = Date.now() - 4 * 864e5; Object.keys(s).forEach(function (k) { if (s[k].at < cut) delete s[k]; }); lsSet("vpex_alerts_seen", JSON.stringify(s)); }
+  function agAlertsNow() {
+    var out = [], now = Date.now(), day = nyDayKey(), add = function (id, lvl, biz, t, d, go) { out.push({ id: id, lvl: lvl, biz: biz, t: t, d: d, go: go }); };
+    ["v", "d", "team", "cmd"].forEach(function (b) { agPendBy(b).forEach(function (x) { add("q:" + x.id, x.sev === "alert" ? 2 : 1, b, (b === "v" || b === "d" ? agBizName(b) + " message to approve" : "Approve: " + x.t), x.kind === "message" ? x.t : (x.d || "").slice(0, 120), function () { agOpenView(b === "v" ? "outbox_v" : b === "d" ? "outbox_d" : "queue", b === "v" || b === "d" ? "" : "agentshq"); }); }); });
+    var N = null; try { N = agPlanNow(); } catch (e) { N = null; }
+    if (N && N.cur && N.cur.z && N.cur.z.golden && now < N.cur.t1) add("gold:" + N.cur.t0, 2, "", "Golden hour: call " + (AG_ZN[N.cur.z.g] || "") + " leads now", agBlockLine(N.cur), function () { agOpenView("plan", ""); });
+    (state.tasks || []).forEach(function (x) { if (!x.done && x.dueAt && x.dueAt > now - 5 * 60000 && x.dueAt < now + 15 * 60000) add("cb:" + x.id, 2, "", "Callback at " + new Date(x.dueAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ": " + (x.leadName || "a lead"), "You promised this call.", function () { agOpenView("plan", ""); }); });
+    ((AG.audit && AG.audit.checks) || []).forEach(function (c) { if (c.st === "bad") add("au:" + c.k + ":" + day, 2, "", c.t, c.d || "", function () { agOpenView("ops", "ops"); }); });
+    var C = []; try { C = agChurn(); } catch (e) { C = []; } C.forEach(function (x) { add("ch:" + x.o.id + ":" + agWeekKey(), x.lvl >= 3 ? 2 : 1, "v", "VPEX office slowing down: " + (x.o.d.name || "an office"), x.o.calls + " calls this week, " + x.o.prev + " last week", function () { agOpenView("churn", ""); }); });
+    AG.log.forEach(function (x) { if (x.n && x.at > now - 864e5 && x.agent !== "audit") { var a = AG_BY[x.agent] || {}; add("lg:" + (x.id || x.at), 1, a.biz || "", (a.name ? a.name + ": " : "") + x.t, x.d || "", function () { if (AG_BY[x.agent]) agOpen(x.agent); }); } });
+    var A = null; try { A = agAcademy(); } catch (e) { A = null; } (A ? A.reps : []).forEach(function (r) { if (r.stall) add("st:" + r.m.uid + ":" + day, 1, "", (r.m.name || "A new rep") + " is stuck", "Day " + r.age + ", " + r.n + " dials", function () { agOpenView("academy", ""); }); });
+    return out.sort(function (a, b) { return b.lvl - a.lvl; });
+  }
+  function agAlertScan() {
+    if (!CMD.on) return; var L = agAlertsNow(), seen = agAlSeen(), now = Date.now(), fresh = [];
+    L.forEach(function (x) { if (!seen[x.id]) { seen[x.id] = { at: now, read: 0 }; fresh.push(x); } x.read = !!seen[x.id].read; x.at = seen[x.id].at; });
+    AG_AL.list = L; agAlSave();
+    var unread = L.filter(function (x) { return !x.read; }).length;
+    var bn = document.getElementById("cxcBellN"); if (bn) { bn.hidden = !unread; bn.textContent = unread > 99 ? "99+" : String(unread); }
+    var bell = document.getElementById("cxcBell"); if (bell) { bell.classList.toggle("hot", L.some(function (x) { return !x.read && x.lvl >= 2; })); bell.setAttribute("aria-label", unread ? unread + " new alert" + (unread === 1 ? "" : "s") : "Alerts"); }
+    if (!AG_AL.base) AG_AL.base = document.title.replace(/^\(\d+\+?\)\s*/, "");
+    document.title = (unread ? "(" + (unread > 99 ? "99+" : unread) + ") " : "") + AG_AL.base;
+    if (AG_AL.first) { AG_AL.first = false; if (fresh.length > 2) { agToast({ id: "sum", lvl: 1, biz: "", t: fresh.length + " new alerts since you were last here", d: "Tap the bell to see them.", go: agAlertsOpen }); return; } }
+    if (fresh.length > 3) agToast({ id: "many", lvl: Math.max.apply(null, fresh.map(function (x) { return x.lvl; })), biz: "", t: fresh.length + " new alerts", d: fresh.slice(0, 2).map(function (x) { return x.t; }).join(" · "), go: agAlertsOpen });
+    else fresh.forEach(agToast);
+    if (fresh.length) agAlertPing(fresh);
+    var p = document.getElementById("cxcAlerts"); if (p && !p.hidden) agAlertsRender();
+  }
+  function agToast(x) {   // pop-ups are for computers; on a phone the bell's count (and the phone's own notifications) do the job
+    var box = document.getElementById("cxcToasts"), pl = document.getElementById("cxcAlerts"); if (!box || CITY.w < 600 || (pl && !pl.hidden)) return;   // the open list already shows it
+    var el = document.createElement("div"); el.className = "cxc-toast l" + x.lvl + (x.biz ? " b-" + x.biz : ""); el.setAttribute("role", x.lvl >= 2 ? "alert" : "status");
+    el.innerHTML = (x.biz === "v" || x.biz === "d" ? agBizPill(x.biz) : '') + '<b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '<div><button type="button" class="cx-b sm pri">Open</button><button type="button" class="cx-b sm ghost">Dismiss</button></div>';
+    var close = function () { el.classList.add("out"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250); };
+    el.querySelector(".pri").onclick = function () { agAlertRead(x.id); close(); if (x.go) x.go(); };
+    el.querySelector(".ghost").onclick = function () { agAlertRead(x.id); close(); };
+    box.appendChild(el); while (box.children.length > 4) box.removeChild(box.firstChild);
+    setTimeout(close, x.lvl >= 2 ? 15000 : 9000);
+  }
+  function agAlertRead(id) { var s = agAlSeen(); if (s[id]) { s[id].read = 1; agAlSave(); } agAlertScan(); }
+  // your computer's own notification (when VPEX is behind other windows) and a soft two-note chime, both if you turned them on
+  function agAlertPing(fresh) {
+    var top = fresh.slice().sort(function (a, b) { return b.lvl - a.lvl; })[0];
+    if (lsGet("vpex_alert_sound") === "1") { try { var A = window.AudioContext || window.webkitAudioContext, ac = AG_AL.ac || (AG_AL.ac = new A()); [[880, 0], [1320, 0.13]].forEach(function (f) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f[0]; o.type = "sine"; g.gain.setValueAtTime(0.0001, ac.currentTime + f[1]); g.gain.exponentialRampToValueAtTime(0.08, ac.currentTime + f[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + f[1] + 0.35); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + f[1]); o.stop(ac.currentTime + f[1] + 0.4); }); } catch (e) {} }
+    if (document.visibilityState !== "visible" && lsGet("vpex_alert_desk") === "1" && window.Notification && Notification.permission === "granted") {
+      try { var n = new Notification(fresh.length > 1 ? fresh.length + " new VPEX alerts" : top.t, { body: fresh.length > 1 ? top.t : (top.d || ""), tag: "vpex-city", renotify: true, icon: "vpex-icon-192.png" }); n.onclick = function () { window.focus(); agAlertRead(top.id); if (top.go) top.go(); n.close(); }; } catch (e) {}
+    }
+  }
+  function agAlertsOpen() { var p = document.getElementById("cxcAlerts"); if (!p) return; p.hidden = !p.hidden; if (!p.hidden) agAlertsRender(); }
+  function agAlertsRender() {
+    var p = document.getElementById("cxcAlerts"); if (!p) return;
+    var L = AG_AL.list, can = !!window.Notification, perm = can ? Notification.permission : "denied", desk = lsGet("vpex_alert_desk") === "1" && perm === "granted", snd = lsGet("vpex_alert_sound") === "1";
+    p.innerHTML = '<div class="al-h"><b>Alerts</b>' + (L.some(function (x) { return !x.read; }) ? '<button type="button" class="cx-b sm ghost" data-al-all>Mark all read</button>' : '') + '<button type="button" class="cx-b sm ghost" data-al-x aria-label="Close">Close</button></div>' +
+      (L.length ? '<ul>' + L.map(function (x) { return '<li class="l' + x.lvl + (x.read ? ' read' : '') + '"><button type="button" data-al-go="' + escapeHtml(x.id) + '">' + (x.biz === "v" || x.biz === "d" ? agBizPill(x.biz) : '') + '<b>' + escapeHtml(x.t) + '</b>' + (x.d ? '<span>' + escapeHtml(x.d) + '</span>' : '') + '<small>' + escapeHtml(cmdAgo(x.at)) + '</small></button></li>'; }).join("") + '</ul>' : '<p class="cx-empty">No alerts. You’re all caught up.</p>') +
+      '<div class="al-set"><label><input type="checkbox" data-al-desk' + (desk ? ' checked' : '') + (can && perm !== "denied" ? '' : ' disabled') + '> Computer notifications when VPEX is in the background' + (perm === "denied" ? ' (blocked in this browser’s settings)' : '') + '</label><label><input type="checkbox" data-al-snd' + (snd ? ' checked' : '') + '> A soft chime for new alerts</label></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest("#cxcBell")) { agAlertsOpen(); return; }
+    if (t.closest("[data-al-x]")) { document.getElementById("cxcAlerts").hidden = true; return; }
+    if (t.closest("[data-al-all]")) { var s = agAlSeen(); AG_AL.list.forEach(function (x) { if (s[x.id]) s[x.id].read = 1; }); agAlSave(); agAlertScan(); agAlertsRender(); return; }
+    var g = t.closest("[data-al-go]"); if (g) { var id = g.getAttribute("data-al-go"), x = AG_AL.list.filter(function (y) { return y.id === id; })[0]; document.getElementById("cxcAlerts").hidden = true; agAlertRead(id); if (x && x.go) x.go(); return; }
+  });
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.matches) return;
+    if (t.matches("[data-al-snd]")) { lsSet("vpex_alert_sound", t.checked ? "1" : "0"); if (t.checked) agAlertPing([{ id: "test", lvl: 1, t: "Chime on" }]); }
+    if (t.matches("[data-al-desk]")) { if (!t.checked) { lsSet("vpex_alert_desk", "0"); return; }
+      Notification.requestPermission().then(function (r) { lsSet("vpex_alert_desk", r === "granted" ? "1" : "0"); agAlertsRender(); if (r === "granted") try { new Notification("VPEX alerts are on", { body: "You’ll get these when VPEX is behind other windows.", icon: "vpex-icon-192.png" }); } catch (e2) {} }); }
+  });
+  setInterval(function () { if (CMD.on && document.getElementById("cxcBell")) agAlertScan(); }, 20000);
+
+  /* ----- the two outboxes in the city: VPEX's post office on VPEX's side, the firm's on the Exchange side ----- */
+  function agCityModel4(add, P) {
+    var pv = agPendBy("v"), pd = agPendBy("d"), VC = [60, 140, 255], DC = [214, 170, 70];
+    add({ id: "outbox:v", dist: "content", kind: "fill", x: 42.4, y: 3.2, w: 1.3, d: 2.4, h: 2.4 + Math.min(3, pv.length * 0.4), col: VC, lc: pv.length ? P.warn : VC, lit: 0.85, base: [20, 30, 54], roof: pv.length ? "light" : "antenna", name: "VPEX outbox", tagline: pv.length ? pv.length + " message" + (pv.length === 1 ? "" : "s") + " to approve" : "Nothing waiting", sub: "Only VPEX prospects and customers", act: function () { agOpenView("outbox_v", ""); } });
+    add({ id: "outbox:d", dist: "agentshq", kind: "fill", x: 10.4, y: 69.8, w: 2.4, d: 2.4, h: 2.4 + Math.min(3, pd.length * 0.4), col: DC, lc: pd.length ? P.warn : DC, lit: 0.85, base: [40, 32, 20], roof: pd.length ? "light" : "antenna", name: soFirm() + " outbox", tagline: pd.length ? pd.length + " message" + (pd.length === 1 ? "" : "s") + " to approve" : "Nothing waiting", sub: "Only investors and the firm’s leads", act: function () { agOpenView("outbox_d", ""); } });
+  }
+  var AG_VIEW_TITLE2 = { today: "Today", outbox_v: "VPEX outbox", outbox_d: "" };
+  function agViewHtml4(kind) { return kind === "today" ? agTodayHtml() : kind === "outbox_v" ? agQueueSplitHtml("v") : kind === "outbox_d" ? agQueueSplitHtml("d") : null; }
+  function agViewSub4(kind) {
+    if (kind === "today") { var S = agTodaySteps(); return S.filter(function (x) { return x.done; }).length + " of " + S.length + " done"; }
+    if (kind === "outbox_v" || kind === "outbox_d") { var n = agPendBy(kind === "outbox_v" ? "v" : "d").length; return n ? n + " to approve" : "Nothing waiting"; }
+    return null;
   }
 
   /* ----- the agents on the streets ----- */
@@ -30129,7 +30331,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return best ? { agent: best } : null;
   }
   // for the browser tests (only on the in-page test backend): read the city's state and work its controls
-  try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen, refresh: cityRefresh }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, view: agOpenView, col: agCol, leads: function () { return state.leads; }, tasks: function () { return state.tasks; }, members: function () { return TEAM.members; }, offices: function () { CMD.ocBusy = false; cmdLoadOffices(true); }, pushCalls: function (list) { list.forEach(function (c) { state.callLog.push(c); }); state.callLog.sort(function (a, b) { return Date.parse(a.timestamp) - Date.parse(b.timestamp); }); answerCache.key = ""; AG.cache = null; }, ask: agAnswer, plan: agPlan, golden: agGolden, academy: agAcademy, churn: agChurn, future: agFuture, kit: agUpdateKit, planSync: agPlanSync, tour: agTour, replay: agReplayOpen, replayClose: agReplayClose, spots: function () { return AG.spots; }, hol: function (off) { AG.holOff = !!off; AG_HOL.at = -1e9; }, report: agReportSave, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
+  try { if (lsGet("vpex_mockbench") === "1") { window.__city = { s: CITY, p: cityP, scr: cityToScreen, set: citySet, close: cityCloseCard, open: cityOpen, refresh: cityRefresh }; window.__ag = { AG: AG, all: function () { AG.cache = null; return agAll(); }, open: agOpen, list: agOpenList, view: agOpenView, col: agCol, today: agTodaySteps, alerts: agAlertsNow, alertScan: agAlertScan, bizOf: agBizOf, leads: function () { return state.leads; }, tasks: function () { return state.tasks; }, members: function () { return TEAM.members; }, offices: function () { CMD.ocBusy = false; cmdLoadOffices(true); }, pushCalls: function (list) { list.forEach(function (c) { state.callLog.push(c); }); state.callLog.sort(function (a, b) { return Date.parse(a.timestamp) - Date.parse(b.timestamp); }); answerCache.key = ""; AG.cache = null; }, ask: agAnswer, plan: agPlan, golden: agGolden, academy: agAcademy, churn: agChurn, future: agFuture, kit: agUpdateKit, planSync: agPlanSync, tour: agTour, replay: agReplayOpen, replayClose: agReplayClose, spots: function () { return AG.spots; }, hol: function (off) { AG.holOff = !!off; AG_HOL.at = -1e9; }, report: agReportSave, decide: agDecide, auto: function () { AG.autoAt = 0; agAuto(); }, scan: function () { AG.scanAt = 0; agScan(); },
     so: { SO: SO, plan: soPlan, targets: function () { SO.run = null; return soTargets(); }, actuals: soActuals, dir: function () { AG.cache = null; agAll(); return soDirector(); }, parse: soParse, imp: soImport, draft: soDraftFor, draftLead: soDraftLead, next: soNextStep, risk: SO_RISK, firm: soFirm, save: soSavePlan, auto: soAuto, leads: function () { return state.leads; }, texts: function () { return state.texts || []; }, work: function () { SO.workAt = 0; return soWork(); }, undo: agUndo, tasks: function () { return state.tasks; }, calls: function () { return state.callLog; }, offices: function () { return OC.list.map(function (o) { return [o.id, o.d.name, o.st.kind, (o.owner || {}).phone || '']; }); } } }; } } catch (e) {}
   /** ---------- Admin controls ---------- **/
   function closeAdminHub() { document.getElementById("adminModal").classList.remove("show"); }

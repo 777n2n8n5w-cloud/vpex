@@ -40,9 +40,9 @@ async function openCity(br, c, opts) {
   await page.route(/api\.github\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(X.A.M.GH) }));
   await page.goto(BASE + '#mockbench'); await page.waitForTimeout(500);
   const db = seed(now), deals = db.__deals; delete db.__deals;
-  await page.evaluate(([db, tour]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db)); if (tour) localStorage.setItem('vpex_tour_on', '1');
+  await page.evaluate(([db, tour, ls]) => { localStorage.clear(); localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db)); if (tour) localStorage.setItem('vpex_tour_on', '1'); Object.keys(ls || {}).forEach(k => localStorage.setItem(k, ls[k]));
     localStorage.setItem('__mockauth', JSON.stringify({ 'vincent@dovetail-f863c.firebaseapp.com': { uid: 'vOwn', pw: 'testpass1' } }));
-    sessionStorage.setItem('__mocksess', JSON.stringify({ uid: 'vOwn', email: 'vincent@dovetail-f863c.firebaseapp.com' })); }, [db, !!opts.tour]);
+    sessionStorage.setItem('__mocksess', JSON.stringify({ uid: 'vOwn', email: 'vincent@dovetail-f863c.firebaseapp.com' })); }, [db, !!opts.tour, opts.ls || {}]);
   await page.goto(BASE + '?go=1' + (opts.hash || '')); await page.waitForTimeout(3200);
   const ev = (f, a) => page.evaluate(f, a);
   // the deals: stages and amounts on a few of the office's leads (what a rep sets on a lead's profile)

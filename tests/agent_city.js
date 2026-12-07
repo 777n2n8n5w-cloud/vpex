@@ -71,7 +71,7 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     const pos2 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     check('they walk' + tag, Object.keys(pos1b).filter(k => pos2[k] && Math.hypot(pos1b[k].x - pos2[k].x, pos1b[k].y - pos2[k].y) > 2).length >= 8);
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
-    check('the dock has Agents and Approvals with how many are waiting' + tag, /^Agents Mission Approvals \d+ /.test(dock), dock);
+    check('the dock has Agents and Approvals with how many are waiting' + tag, /^Today \d+\/\d+ Agents Mission Approvals \d+ /.test(dock), dock);
     let S = await ev(() => { const a = window.__ag.all(); return Object.fromEntries(Object.keys(a).map(k => [k, { st: a[k].status, line: a[k].line, f: a[k].finds.length, w: a[k].wait.length }])); });
     check('every agent has a status and a line' + tag, Object.keys(S).length === 18 && Object.values(S).every(x => x.st && x.line), S);
 
