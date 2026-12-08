@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-10">
+<meta name="vpex-build" content="2027-04-11">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6162,6 +6162,20 @@ window.VPEX_SIG = [
   #queueControls .qc-seg > .qc-s:last-child:nth-child(odd) { grid-column: 1 / -1; }
   body.desk #queueControls .qc-s { padding: 8px 11px; font-size: 14px; gap: 6px; }
   #queueControls .qc-s.active .chip-n { opacity: 1; }
+  #queueControls .qc-gold { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; min-height: 54px; padding: 9px 14px; border-radius: 14px; cursor: pointer; text-align: left; font: inherit;
+    border: 1px solid color-mix(in srgb, #d9a520 45%, var(--border)); background: color-mix(in srgb, #f2c14e 12%, var(--surface)); color: var(--text); }
+  #queueControls .qc-gold.is-gold { border-color: #d9a520; background: linear-gradient(135deg, color-mix(in srgb, #f2c14e 26%, var(--surface)), color-mix(in srgb, #f2c14e 8%, var(--surface))); }
+  #queueControls .qc-gold.on { box-shadow: inset 0 0 0 2px #d9a520; }
+  #queueControls .qc-gold-i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f2c14e; color: #3a2a00; font-size: 16px; }
+  #queueControls .qc-gold-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  #queueControls .qc-gold-t b { font-size: 15px; font-weight: 750; }
+  #queueControls .qc-gold-t span { font-size: 12.5px; color: var(--text-dim); }
+  #queueControls .qc-gold .chip-n { font-size: 14px; font-variant-numeric: tabular-nums; }
+  #queueControls .qc-gold:focus-visible { outline: 2px solid #d9a520; outline-offset: 2px; }
+  #queueControls .qc-zones { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+  #queueControls .qc-zones::-webkit-scrollbar { display: none; }
+  body.desk #queueControls .qc-zones { flex-wrap: wrap; overflow: visible; }
+  #queueControls .qc-z { min-height: 38px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
   #queueControls .qc-narrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   #queueControls .qc-x { min-height: 36px; border-radius: 999px; font-weight: 650; }
   #queueControls .qc-xx { font-size: 11px; opacity: .85; margin-left: 2px; }
@@ -19250,6 +19264,29 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     render();
   }
 
+  // The golden hour button: the time zone whose leads pick up best at this hour (from your own calls once there are
+  // enough; until then, sales-call research), the same pick as Command's call plan. Worked out once a minute.
+  var QCG = { at: 0, v: null };
+  function qcGolden() {
+    var now = Date.now();
+    if (QCG.at && now - QCG.at < 60000 && QCG.len === state.leads.length && QCG.calls === (state.callLog || []).length) return QCG.v;
+    var v = null;
+    try {
+      var G = agGolden(), m = answerModel(), pools = agPools(now), zs = {};
+      Object.keys(pools).forEach(function (k) { var P = pools[k], L = agLegalAt(P.st, P.iana, now); if (!L.ok) return; var z = zs[P.g] || (zs[P.g] = { g: P.g, lh: L.h, n: 0 }); z.n += P.fresh + P.retry; });
+      Object.keys(zs).forEach(function (g) { var z = zs[g]; if (!z.n) return; z.rate = m.rate[z.lh] || 0; z.golden = G.gold.indexOf(z.lh) >= 0;
+        if (!v || z.golden > v.golden || (z.golden === v.golden && (z.rate > v.rate + 0.005 || (Math.abs(z.rate - v.rate) <= 0.005 && z.n > v.n)))) v = z; });
+    } catch (e) { v = null; }
+    QCG = { at: now, v: v, len: state.leads.length, calls: (state.callLog || []).length };
+    return v;
+  }
+  function qcGoldenGo() {
+    var g = qcGolden(); if (!g) return;
+    if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; }
+    state.queueFilter = g.g; state.queueList = state.queueList || "all";
+    applyQueueOrder("smart");
+    showToast((g.golden ? "Golden hour: " : "Best right now: ") + (AG_ZN[g.g] || g.g) + " leads, " + agHourLbl(g.lh) + " there, best time to answer first", { kind: "ok" });
+  }
   function renderQueueControls() {
     var box = document.getElementById("queueControls");
     if (!box) return;
@@ -19276,17 +19313,28 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var on = f === c[0];
       return '<button type="button" class="filter-chip qc-s' + (on ? ' active' : '') + '" data-qfilter="' + c[0] + '" aria-pressed="' + on + '"><span class="qc-l">' + c[2] + c[1] + '</span><span class="chip-n">' + nf(counts[c[0]]) + '</span></button>';
     }).join("") + '</div>';
-    var ZN = { E: "Eastern", C: "Central", M: "Mountain", P: "Pacific", X: "Alaska / Hawaii", U: "No time zone", hol: "Before the holiday" };
+    // time zones: one tap narrows to a zone, tapping it again shows everyone
+    var zones = [["E", "Eastern"], ["C", "Central"], ["M", "Mountain"], ["P", "Pacific"], ["X", "AK / HI"], ["U", "Unknown"]].filter(function (z) { return counts[z[0]] > 0 || f === z[0]; });
+    var zoneHtml = zones.length > 1 || (zones.length && f === zones[0][0]) ? '<div class="qc-zones" role="group" aria-label="Time zone">' + zones.map(function (z) {
+      var on = f === z[0];
+      return '<button type="button" class="filter-chip qc-z' + (on ? ' active' : '') + '" data-qfilter="' + z[0] + '"' + (on ? ' data-qclear="who"' : '') + ' aria-pressed="' + on + '">' + z[1] + ' <span class="chip-n">' + nf(counts[z[0]]) + '</span>' + (on ? '<span class="qc-xx" aria-hidden="true">\u2715</span>' : '') + '</button>';
+    }).join("") + '</div>' : '';
+    var ZN = { hol: "Before the holiday" };
     var narrow = (ZN[f] ? '<button type="button" class="filter-chip active qc-x" data-qfilter="' + f + '" data-qclear="who" aria-label="Show everyone again">' + escapeHtml(ZN[f] + (f === "hol" ? "" : " only")) + (f === "hol" ? ' <span class="chip-n">' + nf(pendingLeads().length) + '</span>' : '') + '<span class="qc-xx" aria-hidden="true">\u2715</span></button>' : '') +
       (ql !== "all" ? '<button type="button" class="filter-chip active qc-x" data-qclear="list" aria-label="All lists again">' + escapeHtml(ql) + '<span class="qc-xx" aria-hidden="true">\u2715</span></button>' : '');
     var n = pendingLeads().length;
     var ordTxt = run ? "most urgent first" : { smart: "best time to answer first", imported: "as imported", east: "east to west", west: "west to east", state: "by state" }[o] || "as imported";
-    box.innerHTML = segHtml + (narrow ? '<div class="qc-narrow">' + narrow + '</div>' : '') +
+    var gz = run ? null : qcGolden(); if (gz && !counts[gz.g]) gz = null;   // its count is the leads waiting in that zone, like the chips below
+    var gOn = gz && f === gz.g && o === "smart";
+    var goldHtml = gz ? '<button type="button" class="qc-gold' + (gz.golden ? ' is-gold' : '') + (gOn ? ' on' : '') + '" id="qcGold" aria-pressed="' + !!gOn + '"><span class="qc-gold-i" aria-hidden="true">\u2605</span><span class="qc-gold-t"><b>' + (gz.golden ? 'Golden hour' : 'Best right now') + '</b><span>' +
+      escapeHtml((AG_ZN[gz.g] || gz.g) + ' leads \u00b7 ' + agHourLbl(gz.lh) + ' there' + (gz.rate ? ' \u00b7 ' + Math.round(gz.rate * 100) + '% pick up' : '')) + '</span></span><span class="chip-n">' + nf(counts[gz.g]) + '</span></button>' : '';
+    box.innerHTML = goldHtml + segHtml + zoneHtml + (narrow ? '<div class="qc-narrow">' + narrow + '</div>' : '') +
       '<button type="button" class="qc-sum" id="qcSortBtn" aria-label="Sort & filter: order, time zone and list"><span class="qc-sum-t"><b>' + nf(n) + ' to call</b><span>' + escapeHtml(ordTxt) + '</span></span><span class="qc-sum-c">\u21c5 Sort & filter</span></button>';
     document.getElementById("qcSortBtn").addEventListener("click", function () {
       if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; }
       openSortSheet();
     });
+    var gb = document.getElementById("qcGold"); if (gb) gb.addEventListener("click", function () { if (gOn) { state.queueFilter = "all"; saveState(); render(); } else qcGoldenGo(); });
     box.querySelectorAll("[data-qclear]").forEach(function (b) {
       b.addEventListener("click", function (e) {
         e.stopImmediatePropagation();
