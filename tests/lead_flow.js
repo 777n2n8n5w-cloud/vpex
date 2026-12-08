@@ -39,7 +39,7 @@ const closeSheets = page => ev(page, () => { document.querySelectorAll('.modal-o
     check(t + 'time zones are compact chips', s0.zones >= 1, s0.zones);
     check(t + 'summary reads back what you are calling', /^\d+ leads? to call Everyone to call · as imported/.test(await sum(page)), await sum(page));
     await click(page, '[data-qs-order="smart"]'); await page.waitForTimeout(200);
-    check(t + 'order applies at once and reads back', /best time to answer/.test(await sum(page)) && /Best time/.test(await ev(page, () => document.getElementById('qcSortBtn').innerText)), await sum(page));
+    check(t + 'order applies at once and reads back', /best time to answer/.test(await sum(page)) && /best time to answer first/i.test(await ev(page, () => document.getElementById('qcSortBtn').innerText)), await sum(page));
     await click(page, '[data-qs-who="now"]'); await page.waitForTimeout(200);
     const nowS = await sum(page), nowChip = await ev(page, () => { const c = document.querySelector('#queueControls [data-qfilter="now"]'); return c ? c.classList.contains('active') : null; });
     check(t + 'Callable now applies to the Dial chips too', /Callable now/.test(nowS) && nowChip === true, [nowS, nowChip]);

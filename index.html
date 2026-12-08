@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-09">
+<meta name="vpex-build" content="2027-04-10">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6151,6 +6151,27 @@ window.VPEX_SIG = [
     border-color: var(--accent);
     color: var(--accent-text);
   }
+  /* Your list: four big choices, one read-back line */
+  #queueControls .qc-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 560px) { body:not(.desk) #queueControls .qc-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  #queueControls .qc-s { justify-content: space-between; min-height: 46px; padding: 8px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 650; color: var(--text); min-width: 0; }
+  #queueControls .qc-s .qc-l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
+  #queueControls .qc-s .chip-n { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .75; }
+  #queueControls .qc-s .qc-l > span { flex: none; }
+  #queueControls .qc-s.active { color: var(--accent-text); }
+  #queueControls .qc-seg > .qc-s:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  body.desk #queueControls .qc-s { padding: 8px 11px; font-size: 14px; gap: 6px; }
+  #queueControls .qc-s.active .chip-n { opacity: 1; }
+  #queueControls .qc-narrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #queueControls .qc-x { min-height: 36px; border-radius: 999px; font-weight: 650; }
+  #queueControls .qc-xx { font-size: 11px; opacity: .85; margin-left: 2px; }
+  #queueControls .qc-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 8px; min-height: 44px; padding: 8px 14px; border-radius: 14px;
+    border: 1px dashed var(--border); background: transparent; color: var(--text-dim); font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; }
+  #queueControls .qc-sum-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+  #queueControls .qc-sum-t b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #queueControls .qc-sum-c { flex: none; font-weight: 650; color: var(--text); white-space: nowrap; }
+  #queueControls .qc-sum:hover { border-color: var(--text-faint); }
+  #queueControls .qc-sum:focus-visible, #queueControls .qc-s:focus-visible, #queueControls .qc-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chip-n {
     font-size: 11px;
     opacity: 1;
@@ -19243,31 +19264,39 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (z.iana && leadClock(l).ok) counts.now++;
       if (callScore(l) >= 0.9) counts.prime = (counts.prime || 0) + 1;
     });
-    var f = state.queueFilter || "all";
-    var chips = [["all", "All"], ["now", "Callable now"], ["E", "Eastern"], ["C", "Central"], ["M", "Mountain"], ["P", "Pacific"], ["X", "AK / HI"], ["U", "Unknown"]];
-    chips.splice(1, 0, ["hot", "Hot"], ["int", "Interested"]);
-    if (f === "hol") { chips.splice(1, 0, ["hol", "Before the holiday"]); counts.hol = pendingLeads().length; }
+    // Dead simple: four big choices (who to call) and one line that reads back the list, order and any narrowing.
+    // Time zones, the order and the lists live behind that line (the Sort sheet); a narrowing shows as one chip to clear.
+    var f = state.queueFilter || "all", ql = state.queueList || "all", o = state.queueOrder || "imported", run = isRun(f);
     counts.int = f === "int" ? runLeads("int").length : intPool.length;
     counts.hot = f === "hot" ? runLeads("hot").length : hPool.length;
-    var chipHtml = chips.filter(function (c) {
-      return c[0] === "all" || c[0] === "now" || counts[c[0]] > 0 || c[0] === f;
-    }).map(function (c) {
-      return '<button class="filter-chip' + (f === c[0] ? " active" : "") + '" data-qfilter="' + c[0] + '">' +
-        (c[0] === "now" ? '<span class="now-dot"></span>' : c[0] === "int" ? '<span class="int-dot"></span>' : c[0] === "hot" ? '<span class="hot-star">\u2605</span>' : '') + c[1] +
-        ' <span class="chip-n">' + (counts[c[0]] || 0) + '</span></button>';
-    }).join("");
-    var o = state.queueOrder || "imported";
-    var orders = [["smart", "\u2605 Best time to answer"], ["imported", "As imported"], ["east", "East \u2192 West"], ["west", "West \u2192 East"], ["state", "State A \u2192 Z"]];
-    var ORDER_SHORT = { smart: "\u2605 Best time", imported: "Sort", east: "East \u2192 West", west: "West \u2192 East", state: "By state" };
-    var sortOn = o !== "imported" || (state.queueList || "all") !== "all";
-    box.innerHTML = '<div class="filter-row qc-chips"><button class="filter-chip sort-chip' + (sortOn ? ' active' : '') + '" id="qcSortBtn" type="button" aria-label="Call order and lists">\u21c5 ' +
-      escapeHtml(o === "imported" ? "Sort & filter" : ORDER_SHORT[o] || "Sort") + ((state.queueList || "all") !== "all" ? ' \u00b7 1 list' : '') + '</button>' + chipHtml + '</div>';
+    var nf = function (n) { return (n || 0).toLocaleString(); };
+    var segs = [["all", "All", ""], ["now", "Call now", '<span class="now-dot"></span>'], ["hot", "Hot", '<span class="hot-star">\u2605</span>'], ["int", "Interested", '<span class="int-dot"></span>']]
+      .filter(function (c) { return c[0] === "all" || c[0] === "now" || counts[c[0]] > 0 || c[0] === f; });
+    var segHtml = '<div class="qc-seg" role="group" aria-label="Who to call">' + segs.map(function (c) {
+      var on = f === c[0];
+      return '<button type="button" class="filter-chip qc-s' + (on ? ' active' : '') + '" data-qfilter="' + c[0] + '" aria-pressed="' + on + '"><span class="qc-l">' + c[2] + c[1] + '</span><span class="chip-n">' + nf(counts[c[0]]) + '</span></button>';
+    }).join("") + '</div>';
+    var ZN = { E: "Eastern", C: "Central", M: "Mountain", P: "Pacific", X: "Alaska / Hawaii", U: "No time zone", hol: "Before the holiday" };
+    var narrow = (ZN[f] ? '<button type="button" class="filter-chip active qc-x" data-qfilter="' + f + '" data-qclear="who" aria-label="Show everyone again">' + escapeHtml(ZN[f] + (f === "hol" ? "" : " only")) + (f === "hol" ? ' <span class="chip-n">' + nf(pendingLeads().length) + '</span>' : '') + '<span class="qc-xx" aria-hidden="true">\u2715</span></button>' : '') +
+      (ql !== "all" ? '<button type="button" class="filter-chip active qc-x" data-qclear="list" aria-label="All lists again">' + escapeHtml(ql) + '<span class="qc-xx" aria-hidden="true">\u2715</span></button>' : '');
+    var n = pendingLeads().length;
+    var ordTxt = run ? "most urgent first" : { smart: "best time to answer first", imported: "as imported", east: "east to west", west: "west to east", state: "by state" }[o] || "as imported";
+    box.innerHTML = segHtml + (narrow ? '<div class="qc-narrow">' + narrow + '</div>' : '') +
+      '<button type="button" class="qc-sum" id="qcSortBtn" aria-label="Sort & filter: order, time zone and list"><span class="qc-sum-t"><b>' + nf(n) + ' to call</b><span>' + escapeHtml(ordTxt) + '</span></span><span class="qc-sum-c">\u21c5 Sort & filter</span></button>';
     document.getElementById("qcSortBtn").addEventListener("click", function () {
       if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; }
       openSortSheet();
     });
+    box.querySelectorAll("[data-qclear]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopImmediatePropagation();
+        if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; }
+        if (b.getAttribute("data-qclear") === "list") state.queueList = "all"; else state.queueFilter = "all";
+        saveState(); render();
+      });
+    });
 
-    box.querySelectorAll("[data-qfilter]").forEach(function (b) {
+    box.querySelectorAll("[data-qfilter]:not([data-qclear])").forEach(function (b) {
       b.addEventListener("click", function () {
         if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; }
         var qf = b.getAttribute("data-qfilter");

@@ -30,7 +30,8 @@ const st = page => page.evaluate(() => {
     // All leads: whoever can be called now comes first (build 2027-03-05), so the card isn't blocked and needs no jump
     check(tag + ' 10:30 PM ET, All: the lead on screen is callable, no jump needed', s.late === false && !s.btn, s);
     // A list where nobody is callable now (the East Coast at 10:30 PM ET): the jump to Callable now is offered
-    await page.evaluate(() => { const b = document.querySelector('[data-qfilter="E"]'); if (b) b.click(); }); await page.waitForTimeout(500);
+    await page.evaluate(() => { document.getElementById('qcSortBtn').click(); }); await page.waitForTimeout(300);   // time zones live in Sort & filter
+    await page.evaluate(() => { const b = document.querySelector('[data-qs-who="E"]'); if (b) b.click(); const d = document.getElementById('sortDone'); if (d) d.click(); }); await page.waitForTimeout(500);
     s = await st(page);
     if (s.late) {
       check(tag + ' late lead: button offered', !!s.btn && s.chip > 0, s);
