@@ -51,7 +51,10 @@ const geo = page => page.evaluate(() => {
       check(tag + ': the lead\'s name stays in view under the header', g.name && g.name.top >= g.head.bottom - 1, { name: g.name && g.name.top, head: g.head.bottom });
       check(tag + ': demo bar at the top, header under it', g.pill && Math.abs(g.pill.top) < 1 && g.head.top >= g.pill.bottom - 1, { pill: g.pill && [g.pill.top, g.pill.bottom], head: g.head.top });
       check(tag + ': Start free trial answers a tap', g.trialHit === true, g.trialHit);
-      check(tag + ': scrolled only what was needed', g.sy > 0 && g.sy < 400, g.sy);
+      // only what was needed: Call ends near the notice (12 px gap), or the scroll stopped to keep the lead's name under
+      // the header. (A fixed cap broke when the list's top grew; this checks what the scroll is meant to do.)
+      const fit = g.call && g.call.bottom >= g.ih - g.vch - 12 - 40, capped = g.name && g.name.top <= g.head.bottom + 8 + 40;   // 40 px slack: a late re-render can shift it a little
+      check(tag + ': scrolled only what was needed', g.sy > 0 && (fit || capped), { sy: g.sy, call: g.call && g.call.bottom, target: g.ih - g.vch - 12, name: g.name && g.name.top, head: g.head.bottom });
       check(tag + ': no sideways scroll', g.sw <= g.vw, [g.sw, g.vw]);
       // further down the page the demo bar stays, and Start free trial still opens the trial form
       await page.evaluate(() => window.scrollBy(0, 700)); await page.waitForTimeout(300);

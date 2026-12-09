@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-11">
+<meta name="vpex-build" content="2027-04-12">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6175,6 +6175,10 @@ window.VPEX_SIG = [
   #queueControls .qc-zones { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
   #queueControls .qc-zones::-webkit-scrollbar { display: none; }
   body.desk #queueControls .qc-zones { flex-wrap: wrap; overflow: visible; }
+  /* phones: when the zone chips run past the edge, the row fades out there so it reads as "more this way" (a spacer lets
+     the last chip scroll clear of the fade) */
+  body:not(.desk) #queueControls .qc-zones { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  body:not(.desk) #queueControls .qc-zones::after { content: ""; flex: 0 0 22px; }
   #queueControls .qc-z { min-height: 38px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
   #queueControls .qc-narrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   #queueControls .qc-x { min-height: 36px; border-radius: 999px; font-weight: 650; }
