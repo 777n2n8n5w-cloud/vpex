@@ -31,8 +31,9 @@ const state = p => p.evaluate(() => {
       if (touch) await p.locator('#callBtn').tap(); else await p.locator('#callBtn').click();
       await p.waitForTimeout(1500);
       // on a phone the page scrolls the card up; make sure the tabs are under the header either way (a spacer gives room to
-      // scroll, so the check doesn't hang on how tall the page happens to be with a given font)
-      if (touch) await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div style="height:1200px"></div>'); const t = document.getElementById('viewTabs'), hd = document.querySelector('header.top'); const d = t.getBoundingClientRect().top - hd.getBoundingClientRect().top - 10; if (d > 0) window.scrollBy(0, d); });
+      // scroll, and it scrolls back up if the call already took the tabs past the header: on GitHub the card sits lower and
+      // the tabs ended up above the header, not under it)
+      if (touch) await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div style="height:1200px"></div>'); const t = document.getElementById('viewTabs'), hd = document.querySelector('header.top'); const d = t.getBoundingClientRect().top - hd.getBoundingClientRect().top - 10; if (d !== 0) window.scrollBy(0, d); });
       await p.waitForTimeout(600);
       const s = await state(p);
       check(tag + ': on a call', s.live, s);
