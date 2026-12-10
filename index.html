@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-12">
+<meta name="vpex-build" content="2027-04-13">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6130,6 +6130,9 @@ window.VPEX_SIG = [
     -webkit-overflow-scrolling: touch;
   }
   .filter-row::-webkit-scrollbar { display: none; }
+  /* a chip row that runs past the edge fades out there until it's swiped to the end, so the cut-off chip reads as
+     "more this way" (class "more" set by rowFadeSync; rows that wrap or fit never get it) */
+  .filter-row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
   .filter-chip {
     flex: none;
     display: flex;
@@ -19144,9 +19147,19 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var els = (root || document).querySelectorAll(".lead-meta");
     for (var i = 0; i < els.length; i++) { var e = els[i]; e.classList.toggle("more", e.scrollWidth - e.clientWidth - e.scrollLeft > 2); }
   }
-  document.addEventListener("scroll", function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains("lead-meta")) leadMetaFade(t.parentNode); }, true);
-  window.addEventListener("resize", function () { leadMetaFade(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { leadMetaFade(); });
+  // Chip rows (History outcomes, Pipeline and Tasks filters, scoreboard) swipe sideways on phones and tablets; while some
+  // chips are out of view the row gets "more" (a fade at the right edge). Checked once a frame after the page changes.
+  function rowFade(e) { var m = e.scrollWidth - e.clientWidth - e.scrollLeft > 2; if (e.classList.contains("more") !== m) e.classList.toggle("more", m); }
+  var rowFadeQ = false;
+  function rowFadeSync() {
+    if (rowFadeQ) return; rowFadeQ = true;
+    requestAnimationFrame(function () { rowFadeQ = false; for (var i = 0; i < rowEls.length; i++) if (rowEls[i].offsetParent) rowFade(rowEls[i]); });
+  }
+  var rowEls = document.getElementsByClassName("filter-row");   // live list: no DOM search when the page changes
+  if (window.MutationObserver) new MutationObserver(function () { if (rowEls.length) rowFadeSync(); }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("scroll", function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains("lead-meta")) leadMetaFade(t.parentNode); else if (t && t.classList && t.classList.contains("filter-row")) rowFade(t); }, true);
+  window.addEventListener("resize", function () { leadMetaFade(); rowFadeSync(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { leadMetaFade(); rowFadeSync(); });
   function leadWhereWhenHtml(l) {
     var z = leadZone(l);
     if (!z.iana) return '<div class="lead-where unknown"><span class="lw-dot"></span>Location unknown \u2014 check their local time</div>';
