@@ -56,19 +56,22 @@ const runLeft = page => ev(page, () => { const t = (document.querySelector('.que
   // ---------- the run keeps every interested lead; History explains the numbers ----------
   {
     const { ctx, page, errs } = await open(br, { w: 390, s: 'dark' });
+    // the demo can already hold a few interested leads of the visitor's own (b); the 3 logged here come on top
+    const s0 = await summary(page), b = (s0 && s0.rows['ready to call']) || 0;
+    check('the demo starts with a handful of ready interested leads at most', b <= 6, s0);
     await view(page, 'dial');
     const first = await log(page, 'interested', true);
     for (let i = 0; i < 2; i++) await log(page, 'interested', true);
     let s = await summary(page);
-    check('3 Interested: the summary counts 3 ready and the button calls 3', s && s.rows['ready to call'] === 3 && /Call 3 interested leads now/.test(s.run), s);
+    check('3 Interested: the summary counts 3 ready and the button calls 3', s && s.rows['ready to call'] === b + 3 && new RegExp('Call ' + (b + 3) + ' interested leads now').test(s.run), { b, s });
     check('people never outnumber calls, and the head matches the chip', s && s.people <= s.calls && s.calls === s.chip, s);
     const sum = s ? Object.values(s.rows).reduce((a, b) => a + b, 0) : -1;
     check('every person is in exactly one row', s && sum === s.people, { s, sum });
     await runChip(page);
-    check('the run lines up all 3', await runLeft(page) === 3, await runLeft(page));
+    check('the run lines up all 3 (and the demo\'s own)', await runLeft(page) === b + 3, { b, left: await runLeft(page) });
     const vm = await log(page, 'voicemail');
     s = await summary(page);
-    check('a follow-up that goes to voicemail keeps the lead interested (still 3 ready)', s && s.rows['ready to call'] === 3, { vm, s });
+    check('a follow-up that goes to voicemail keeps the lead interested (still 3 ready)', s && s.rows['ready to call'] === b + 3, { b, vm, s });
     // park one lead: 3 follow-up calls logged Interested with no stage change, a day apart (after the first Interested in the main queue)
     let calledAgain = 0;
     for (let day = 0; day < 3; day++) {
@@ -83,8 +86,8 @@ const runLeft = page => ev(page, () => { const t = (document.querySelector('.que
     }
     check('the same lead came up again in the run on each of the next 3 days', calledAgain === 3, calledAgain);
     s = await summary(page);
-    check('3 follow-ups with no progress park the lead, and it shows as parked', s && s.rows['parked: follow-ups stalled or they stopped answering'] === 1 && s.rows['ready to call'] === 2, s);
-    check('"parked ones too" offers all 3', s && /Call all 3, parked ones too/.test(s.parked), s);
+    check('3 follow-ups with no progress park the lead, and it shows as parked', s && s.rows['parked: follow-ups stalled or they stopped answering'] === 1 && s.rows['ready to call'] === b + 2, { b, s });
+    check('"parked ones too" offers all 3', s && new RegExp('Call all ' + (b + 3) + ', parked ones too').test(s.parked), { b, s });
     await view(page, 'history');
     await ev(page, () => document.querySelector('#filterRow [data-filter="interested"]').click()); await page.waitForTimeout(300);
     await ev(page, () => { const b = document.getElementById('histIntParked'); if (b) b.click(); }); await page.waitForTimeout(400);

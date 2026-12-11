@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-13">
+<meta name="vpex-build" content="2027-04-14">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12375,6 +12375,16 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       c.leadId = lid; c.name = L.name; c.attempt = q.n;
       L.calledAt = c.timestamp; L.outcome = c.outcomeKey; L.status = "done"; L.owner = { uid: c.by.uid, name: c.by.name };
     });
+    // A lead that said "Not interested" or turned out to be a bad number is closed: the floor doesn't call it again. So a
+    // Not interested / Bad number stays only on a lead's last call; one drawn for an earlier call becomes the no-answer or
+    // voicemail try it would have been (picked from the call's own number, so no extra rnd() calls and every lead's last
+    // outcome, follow-ups and handoffs stay the same).
+    var lastC = {}; allC.forEach(function (c) { lastC[c.leadId] = c; });
+    allC.forEach(function (c) {
+      if ((c.outcomeKey !== "notinterested" && c.outcomeKey !== "badnum") || lastC[c.leadId] === c) return;
+      var k = +c.id.slice(2), vm = k % 3 === 0;
+      c.outcomeKey = vm ? "voicemail" : "noanswer"; c.outcome = vm ? "Voicemail" : "No answer"; c.talk = vm ? 30 + k % 25 : 15 + k % 15;
+    });
     Object.keys(days).forEach(function (k) { db["callDays/" + k] = { calls: days[k] }; });
     var stages = ["Qualified", "Pitched", "Qualified", "Pitched", "Objection", "Pitched", "Committed", "Committed"], due = [-2, 0, 1, 3];
     var fuAt = function (id, k) { return offClosed(inHours(now + due[k % 4] * 86400000 + (k % 3) * 3600000, leads[id].st), leads[id].st); };
@@ -12439,11 +12449,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "8:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "9:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "8:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "9:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
