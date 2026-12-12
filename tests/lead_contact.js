@@ -44,9 +44,9 @@ const CSV = 'Name,Home Phone,Mobile Phone,Work Phone,Email,Email 2,State,Company
     check('the mobile number is the main one', d && d.phoneRaw === '(305) 555-0182', d && d.phoneRaw);
     check('home and work numbers go to Other numbers, with their labels', d && JSON.stringify(d.alts) === JSON.stringify([{ n: '(305) 555-0181', l: 'Home' }, { n: '(786) 555-0183', l: 'Work' }]), d && d.alts);
     check('the email goes to Email (lower case)', d && d.email === 'dana.w@example.com', d && d.email);
-    check('the notes keep the company and the second email, not the numbers or first email', d && /Coastal Marine/.test(d.notes) && /Email 2: dana\.alt@example\.com/.test(d.notes) && !/555-018[123]/.test(d.notes) && !/Dana\.W@/i.test(d.notes) && !/Alt:/.test(d.notes), d && d.notes);
+    check('the company and the second email get their own fields; nothing lands in the notes', d && d.co === 'Coastal Marine' && d.em2 === 'dana.alt@example.com' && d.notes === '' && !d.x, d);
     const r = await lead(page, 'Ray Okafor');
-    check('a cell that isn\'t an email stays in the notes', r && !r.email && /n\/a/.test(r.notes) && !r.alts, r);
+    check('a placeholder like n/a isn\'t saved anywhere', r && !r.email && r.notes === '' && !r.x && !r.alts, r);
     const l = await lead(page, 'Lena Brooks');
     check('the same number twice isn\'t added as another number', l && l.phoneRaw === '(212) 555-0185' && !l.alts && l.email === 'lena@example.com', l);
     // no header row
@@ -60,10 +60,12 @@ const CSV = 'Name,Home Phone,Mobile Phone,Work Phone,Email,Email 2,State,Company
     // pasted
     await click(page, '#addLeadsBtn'); await page.waitForTimeout(300);
     await page.evaluate(() => { const b = [...document.querySelectorAll('.tab-btn')].find(x => /paste/i.test(x.textContent)); if (b) b.click(); }); await page.waitForTimeout(200);
-    await setVal(page, '#pasteArea', 'Sam Lee, (212) 555-0190, sam@example.com, (646) 555-0191, call Friday');
+    await setVal(page, '#pasteArea', 'Sam Lee, (212) 555-0012, sam@example.com, (646) 555-0013, call Friday');
     await click(page, '#submitPaste'); await page.waitForTimeout(500);
+    check('a pasted list is checked first, like a file', /1 lead found/.test(await page.evaluate(() => document.getElementById('uploadPreview').innerText)));
+    await click(page, '#submitUpload'); await page.waitForTimeout(500);
     const s = await lead(page, 'Sam Lee');
-    check('a pasted line: email and other number in their spots', s && s.email === 'sam@example.com' && s.alts && s.alts[0].n === '(646) 555-0191' && s.notes === 'call Friday', s);
+    check('a pasted line: email and other number in their spots', s && s.email === 'sam@example.com' && s.alts && s.alts[0].n === '(646) 555-0013' && s.notes === 'call Friday', s);
     // add one
     await click(page, '#addLeadsBtn'); await page.waitForTimeout(300);
     await page.evaluate(() => { const b = [...document.querySelectorAll('.tab-btn')].find(x => /one|single|add a lead/i.test(x.textContent)); if (b) b.click(); }); await page.waitForTimeout(200);
@@ -117,12 +119,15 @@ const CSV = 'Name,Home Phone,Mobile Phone,Work Phone,Email,Email 2,State,Company
     await click(page, '#ctAddNum'); await page.waitForTimeout(100);
     await setVal(page, '[data-ct-n="2"]', '9175550178'); await setVal(page, '[data-ct-l="2"]', 'Home');
     await setVal(page, '#ctEmail', 'Anthony.R@Example.com'); await setVal(page, '#ctState', 'NJ'); await setVal(page, '#ctName', 'Anthony J. Ross');
+    await click(page, '#ctSave'); await page.waitForTimeout(300);
+    const warn = await page.evaluate(() => (document.getElementById('ctErr') || {}).textContent || '');
+    check(c.n + ' a number on another lead is pointed out once', /Same number as .+Tap Save lead again/.test(warn), warn);
     await click(page, '#ctSave'); await page.waitForTimeout(500);
     L = await lead(page, id);
     check(c.n + ' saved: new main number', L.phoneRaw === '(646) 555-0144' && L.phone === '+16465550144', [L.phoneRaw, L.phone]);
     check(c.n + ' saved: other numbers with labels', JSON.stringify(L.alts) === JSON.stringify([{ n: '(212) 555-0150', l: 'Mobile' }, { n: '(212) 555-0105', l: 'Other' }, { n: '9175550178', l: 'Home' }]), L.alts);
     check(c.n + ' saved: email, state and name', L.email === 'anthony.r@example.com' && L.st === 'NJ' && L.name === 'Anthony J. Ross', [L.email, L.st, L.name]);
-    check(c.n + ' saved: says so', /Contact saved/.test(await toast(page)), await toast(page));
+    check(c.n + ' saved: says so', /Lead saved/.test(await toast(page)), await toast(page));
     const after = await page.evaluate(() => ({ card: document.getElementById('lpContact').innerText.replace(/\s+/g, ' '), tl: (document.querySelector('.lp-tl') || {}).innerText || '', where: document.getElementById('leadModalBody').innerText }));
     check(c.n + ' profile shows the new details', /\(646\) 555-0144/.test(after.card) && /anthony\.r@example\.com/.test(after.card) && /Home \(917\) 555-0178/.test(after.card), after.card);
     check(c.n + ' timeline records the change', /Contact details updated/.test(after.tl), after.tl.slice(0, 200));
