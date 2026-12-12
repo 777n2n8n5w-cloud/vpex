@@ -87,6 +87,10 @@ jobs:
           BP=$(curl -s -L "https://vpexdialer.com/book/" | grep -c "Pick a time for your call" || true)
           BI=$(curl -s -o /dev/null -w '%{http_code}' "https://vpexdialer.com/book/book-card.jpg")
           echo "Booking: made-up link $BK (404 = right), browser access for $BC, page found $BP, picture $BI." | note "Booking links"
+          # Photo, scan and PDF import: the readers hosted with the app load (Add leads › Take a photo, PDFs, .xls)
+          LB=""; for f in lib/ocr/tesseract.min.js lib/ocr/worker.min.js lib/ocr/core/tesseract-core-lstm.wasm.js lib/ocr/core/tesseract-core-simd-lstm.wasm.js lib/ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js lib/ocr/lang/eng.traineddata.gz lib/pdf/pdf.min.js lib/pdf/pdf.worker.min.js lib/xlsx/xlsx.core.min.js; do c=$(curl -s -o /dev/null -w '%{http_code}' "https://vpexdialer.com/$f"); [ "$c" = "200" ] || LB="$LB $f=$c"; done
+          echo "Import readers: ${LB:-all 9 load}." | note "Photo and PDF import"
+          [ -z "$LB" ] || fail "Photo and PDF import" "These files didn't load from vpexdialer.com:$LB. Photos, scans, PDFs or .xls files can't be read until they do."
           # Freeing a removed person's username: refused without a signed-in admin
           FL=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Content-Type: application/json" -d '{"office":"ci-check","username":"nobody"}' "https://$R-$PROJECT.cloudfunctions.net/freeLogin")
           echo "Free a username: answered HTTP $FL with no sign-in (401 = right)." | note "Free a username"
