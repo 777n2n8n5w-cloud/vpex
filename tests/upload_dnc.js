@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const BASE = (process.env.BASE || 'http://127.0.0.1:8765/index.html');
 let pass = 0, fail = 0;
 const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAIL', n, info === undefined ? '' : JSON.stringify(info)); } };
-const CSV = 'Name,Phone,State\nTest Lead One,(305) 555-0191,FL\nTest Lead Two,(512) 555-0192,TX\nTest Lead Three,(212) 555-0193,NY\n';
+const CSV = 'Name,Phone,State\nTest Lead One,(305) 555-0021,FL\nTest Lead Two,(512) 555-0022,TX\nTest Lead Three,(212) 555-0023,NY\n';
 const lumJs = `const lum = c => { const k = /^color\\(/.test(c) ? 1 : 255; const v = c.replace(/^color\\(srgb/, '').match(/[\\d.]+/g).slice(0, 3).map(Number).map(x => { x /= k; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const bgOf = el => { while (el) { const c = getComputedStyle(el).backgroundColor, a = c.match(/[\\d.]+/g); if (a && (a[3] === undefined || +a[3] > .9)) return c; el = el.parentElement; } return 'rgb(255,255,255)'; };
   const con = el => { const L1 = lum(getComputedStyle(el).color), L2 = lum(bgOf(el)); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };`;
@@ -22,9 +22,9 @@ const lumJs = `const lum = c => { const k = /^color\\(/.test(c) ? 1 : 255; const
     await page.waitForSelector('.up-dnc', { timeout: 5000 }).catch(() => {});
     const s = await page.evaluate(new Function(lumJs + `
       const p = document.querySelector('.up-dnc'); if (!p) return null; const a = p.querySelector('a');
-      return { text: p.innerText, href: a && a.href, target: a && a.target, rel: a && a.rel, conP: con(p), conA: con(a), sum: (document.querySelector('.up-summary b') || {}).textContent, sw: document.documentElement.scrollWidth, vw: innerWidth };`));
+      return { text: p.innerText, href: a && a.href, target: a && a.target, rel: a && a.rel, conP: con(p), conA: con(a), sum: (document.querySelector('.imp-sum > b') || {}).textContent, add: (document.querySelector('.imp-chip.ok') || {}).textContent, sw: document.documentElement.scrollWidth, vw: innerWidth };`));
     check(tag + ' preview shows the registry note', !!s && /doesn.t check the National Do Not Call Registry/.test(s.text) && /Not legal advice\.$/.test(s.text), s);
-    check(tag + ' 3 new leads previewed', s && s.sum === '3 new leads', s && s.sum);
+    check(tag + ' 3 new leads previewed', s && s.sum === '3 leads found' && s.add === '3 to add', s && [s.sum, s.add]);
     check(tag + ' registry link opens in a new tab', s && s.href === 'https://telemarketing.donotcall.gov/' && s.target === '_blank' && /noopener/.test(s.rel), s);
     check(tag + ' note and link contrast >= 4.5', s && s.conP >= 4.5 && s.conA >= 4.5, s && { p: s.conP, a: s.conA });
     check(tag + ' no overflow', s && s.sw <= s.vw, s);
