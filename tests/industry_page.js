@@ -22,7 +22,7 @@ const PAGES = [
   { k: 'mca', dir: 'power-dialer-for-business-funding', h1: /power dialer for business funding floors/i,
     q: ['Business', 'Industry', 'Monthly revenue', 'Time in business', 'Credit', 'Open advances', 'Amount needed'],
     words: ['App sent', 'Negotiating', 'Submitted', 'Approved', 'Offer accepted', 'Contract signed', 'Funded'],
-    reb: ['I don\'t need money right now.', 'The rates are too high.', 'I already have an advance.'], notes: [/if \(!name\) name = at\(row, map\.company\) \|\| qf\.business/], text: ['funding for your business', 'your funding call'] },
+    reb: ['I don\'t need money right now.', 'The rates are too high.', 'I already have an advance.'], notes: [/if \(!lead\.name && lead\.co\) lead\.name = lead\.co; else if \(!lead\.name && lead\.qf && lead\.qf\.business\) lead\.name = lead\.qf\.business/], text: ['funding for your business', 'your funding call'] },
   { k: 'auto', dir: 'power-dialer-for-auto-sales', h1: /power dialer for auto sales teams/i,
     q: ['Vehicle wanted', 'New or used', 'Trade-in', 'Payment budget', 'Credit', 'Buying', 'Lease or loan ends'],
     words: ['Appointment set', 'Test drive', 'Negotiating', 'Sold', 'Delivered', 'Credit app in', 'Approved', 'Deal signed'],
