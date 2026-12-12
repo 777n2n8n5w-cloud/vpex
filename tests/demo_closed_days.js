@@ -1,5 +1,5 @@
 // VPEX regression check (demo_closed_days): the demo offices don't put calls, follow-ups or appointments on Thanksgiving,
-//   Christmas or New Year's Day. Automatic follow-ups skip those days and the Calendar frames them as closed, so the demo's
+//   Christmas Eve, Christmas, New Year's Eve or New Year's Day. Automatic follow-ups skip those days and the Calendar frames them as closed, so the demo's
 //   seeded history shows no calls on them, and a seeded follow-up or closer appointment that would land on one moves off it
 //   (earlier if overdue, later if upcoming), still inside the lead's calling hours. Other days keep their calls.
 //   python3 -m http.server 8765 (repo root), then NODE_PATH=<playwright> node tests/demo_closed_days.js
@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/index.html';
 let pass = 0, fail = 0;
 const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAIL', n, info === undefined ? '' : JSON.stringify(info)); } };
-const CLOSED = ['2026-11-26', '2026-12-25', '2027-01-01'];
+const CLOSED = ['2026-11-26', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'];   // Christmas Eve and New Year's Eve too (Vincent, Dec 2026)
 const ZN = { NY: 'America/New_York', NJ: 'America/New_York', FL: 'America/New_York', MA: 'America/New_York', GA: 'America/New_York', TX: 'America/Chicago', IL: 'America/Chicago', CA: 'America/Los_Angeles', AZ: 'America/Phoenix', CO: 'America/Denver' };
 const ymdIn = (ts, z) => new Intl.DateTimeFormat('en-CA', { timeZone: z, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
 const partsIn = (ts, z) => { const o = {}; new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', hour: '2-digit', weekday: 'short' }).formatToParts(new Date(ts)).forEach(q => { o[q.type] = q.value; }); return { h: Number(o.hour) % 24, wd: o.weekday }; };
@@ -38,7 +38,7 @@ const CLOCKS = [
     const onClosed = Object.keys(perDay).filter(d => CLOSED.includes(d) && perDay[d]);
     check(tag + ' no seeded calls on a closed day', !onClosed.length, onClosed.map(d => d + ':' + perDay[d]));
     const busy = Object.keys(perDay).filter(d => perDay[d] > 20).length;
-    check(tag + ' other weekdays keep their calls (8+ busy days)', busy >= 8, perDay);
+    check(tag + ' other weekdays keep their calls (7+ busy days; Christmas week loses Dec 24 and 25)', busy >= 7, perDay);
     // follow-ups and appointments
     const leads = []; Object.keys(fs).filter(x => /^leadChunks\/c\d+$/.test(x)).forEach(x => Object.values(fs[x].leads).forEach(l => leads.push(l)));
     const items = [];

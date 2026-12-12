@@ -60,7 +60,8 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     // December
     await ev(p, () => document.querySelector('[data-cal-nav="1"]').click()); await p.waitForTimeout(300);
     x = await cell('2026-12-25'); check(tag + ' Christmas marked and framed', x && x.hol && x.ring && x.closed && /Christmas Day/.test(x.label), x);
-    x = await cell('2026-12-24'); check(tag + ' Christmas Eve not marked', x && !x.hol && !x.ring, x);
+    x = await cell('2026-12-24'); check(tag + ' Christmas Eve marked and framed as a closed day', x && x.hol && x.ring && x.closed && /Christmas Eve/.test(x.label), x);
+    x = await cell('2026-12-31'); check(tag + ' New Year’s Eve marked and framed as a closed day', x && x.hol && x.ring && x.closed && /New Year’s Eve/.test(x.label), x);
     await ev(p, () => document.querySelector('[data-cal-day="2026-12-25"]').click()); await p.waitForTimeout(400);
     const d = await ev(p, () => {
       const v = document.querySelector('.cal-day-view'), n = v.querySelector('.cal-hol-note');
@@ -81,10 +82,10 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     check(tag + ' no sideways scroll, note fits', !d.sw && d.noteRight, d);
     if (c.w === 390) await ev(p, () => document.querySelector('.cal-day-view').scrollIntoView());
     if (c.w === 390) await p.screenshot({ path: (process.env.OUT || '/tmp') + '/calendar_holidays_' + c.s + '.png', fullPage: false }).catch(() => {});
-    // Christmas Eve: PA lead's follow-up is fine
+    // Christmas Eve: a closed day (floors skip it) but no state bans sales calls, so the PA lead's follow-up isn't flagged
     await ev(p, () => document.querySelector('[data-cal-day="2026-12-24"]').click()); await p.waitForTimeout(300);
-    const e = await ev(p, () => ({ note: !!document.querySelector('.cal-hol-note'), rows: [...document.querySelectorAll('.cal-day-view .cal-item')].map(r => ({ name: (r.querySelector('.cal-name') || {}).textContent, warn: !!r.querySelector('.cal-warn') })) }));
-    check(tag + ' Christmas Eve: no note, PA lead not flagged', !e.note && e.rows.some(r => r.name === 'Paul Penn' && !r.warn), e);
+    const e = await ev(p, () => ({ note: (document.querySelector('.cal-hol-note') || {}).innerText || '', rows: [...document.querySelectorAll('.cal-day-view .cal-item')].map(r => ({ name: (r.querySelector('.cal-name') || {}).textContent, warn: !!r.querySelector('.cal-warn') })) }));
+    check(tag + ' Christmas Eve: note says floors are closed, no state line, PA lead not flagged', /^Christmas Eve\. Most floors are closed; automatic follow-ups skip this day\.$/.test(e.note.trim()) && !/No sales calls/.test(e.note) && e.rows.some(r => r.name === 'Paul Penn' && !r.warn), e);
     // Veterans Day: states line without the closed-day line
     await ev(p, () => document.querySelector('[data-cal-nav="-1"]').click()); await p.waitForTimeout(300);
     await ev(p, () => document.querySelector('[data-cal-day="2026-11-11"]').click()); await p.waitForTimeout(300);

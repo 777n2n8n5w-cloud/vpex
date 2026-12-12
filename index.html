@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-16">
+<meta name="vpex-build" content="2027-04-17">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12529,9 +12529,9 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     // Thanksgiving, Christmas and New Year's Day (and their observed weekdays): most floors are closed, and automatic follow-ups
     // skip them, so the demo shows no calls those days and moves a seeded follow-up or appointment off them (later if upcoming,
     // earlier if overdue), keeping it inside calling hours. Same days as closedDayName() (in the app's script, not loaded yet here).
-    var closedYmd = function (ymd) {   // Thanksgiving; Dec 25 / Jan 1, and the Friday before or Monday after when they fall on a weekend
+    var closedYmd = function (ymd) {   // Thanksgiving; Dec 24, 25 and 31, Jan 1, and the Monday after when Christmas or New Year's falls on a Sunday
       var m = Number(ymd.slice(5, 7)), d = Number(ymd.slice(8, 10)), wd = new Date(Date.UTC(Number(ymd.slice(0, 4)), m - 1, d)).getUTCDay();
-      return (m === 11 && wd === 4 && d >= 22 && d <= 28) || (m === 12 && (d === 25 || (d === 24 && wd === 5) || (d === 26 && wd === 1) || (d === 31 && wd === 5))) ||
+      return (m === 11 && wd === 4 && d >= 22 && d <= 28) || (m === 12 && (d === 24 || d === 25 || d === 31 || (d === 26 && wd === 1))) ||
         (m === 1 && (d === 1 || (d === 2 && wd === 1)));
     };
     var zoneYmd = function (ts, st) {
@@ -12674,11 +12674,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "10:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "11:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "10:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "11:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
@@ -13910,7 +13910,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // called (a holiday, a Sunday ban) or a time already taken, the next open time inside their calling hours.
     var later = [30, 60, 90].map(function (n) {
       var s = new Date(FU.sug), ts = new Date(s.getFullYear(), s.getMonth(), s.getDate() + n, s.getHours(), s.getMinutes()).getTime();
-      for (var g = 0; g < 3 && closedDayName(localDateStr(new Date(ts))); g++) { var nx = new Date(ts); nx.setDate(nx.getDate() + 1); ts = nx.getTime(); }   // not on Thanksgiving, Christmas or New Year's Day
+      for (var g = 0; g < 3 && closedDayName(localDateStr(new Date(ts))); g++) { var nx = new Date(ts); nx.setDate(nx.getDate() + 1); ts = nx.getTime(); }   // not on a closed day (closedDayName)
       if (!fuSlotOk(lead, ts) || slotTaken(ts, lead.id, FU.taskId)) ts = fuFreeFrom(lead, ts, FU.taskId);
       return ts ? { ts: ts, label: "In " + n + " days", sub: new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" }) } : null;
     }).filter(Boolean);
@@ -15057,7 +15057,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       [nth(10, 1, 2), "Columbus Day"], [nth(11, 4, 4), "Thanksgiving"]].forEach(function (x) { s[key(x[0])] = x[1]; });
     return s;
   }
-  // Thanksgiving, Christmas and New Year's Day (and the weekday they're observed on): most floors are closed and most people
+  // Thanksgiving, Christmas Eve, Christmas, New Year's Eve and New Year's Day (and the weekday a holiday is observed on): most floors are closed and most people
   // are with family, so automatic follow-ups and the suggested times skip them. A rep can still pick one by hand.
   var CLOSED_DAYS = {};
   function closedDayName(ymd) {
@@ -15066,6 +15066,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!c) {
       c = CLOSED_DAYS[y] = {}; var h = holidayNames(y);
       Object.keys(h).forEach(function (k) { var m = /^(Thanksgiving|Christmas Day|New Year\u2019s Day)/.exec(h[k]); if (m) c[k] = m[1].replace(/ Day$/, ""); });
+      [["12-24", "Christmas Eve"], ["12-31", "New Year\u2019s Eve"]].forEach(function (e) { var k = y + "-" + e[0]; if (!c[k]) c[k] = e[1]; });   // Vincent, Dec 2026: floors skip the eves too
     }
     return c[ymd] || "";
   }
@@ -15401,8 +15402,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var day = addBusinessDays(p.y, p.m, p.d, bizDays);
     var ts = zonedToUtc(day.y, day.m, day.d, hour, 0, iana);
     if (ts < Date.now()) { day = addBusinessDays(day.y, day.m, day.d, 1); ts = zonedToUtc(day.y, day.m, day.d, hour, 0, iana); }
-    // Never on a day the lead's state bans sales calls (AL, LA, PA, RI legal holidays), and never on Thanksgiving, Christmas
-    // or New Year's Day (closedDayName): the next business day instead.
+    // Never on a day the lead's state bans sales calls (AL, LA, PA, RI legal holidays), and never on a closed day
+    // (closedDayName: Thanksgiving, Christmas Eve and Day, New Year's Eve and Day): the next business day instead.
     var st = leadZone(lead).st;
     for (var g = 0; g < 5; g++) {
       var dp = zonedParts(ts, iana), ymd = dp.y + "-" + pad2(dp.m + 1) + "-" + pad2(dp.d);
@@ -17857,10 +17858,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<div class="cal-acts">' + (lead && !t.done ? callLinkHtml(lead, "tasks", t.id, "cal-call", callIconSvg()) + '<button type="button" class="cal-ic" data-move-task="' + t.id + '" aria-label="Move ' + escapeHtml(lead.name) + '’s follow-up" title="Move">' + clockIconSvgSafe() + '</button>' : '') +
         '<button type="button" class="cal-ic" data-edit-task="' + t.id + '" aria-label="Edit or delete" title="Edit or delete">' + editIconSvg() + '</button></div></div>';
   }
-  // Holidays on the calendar: every federal holiday is marked; Thanksgiving, Christmas and New Year's Day (closed days,
+  // Holidays on the calendar: every federal holiday is marked; closed days (Thanksgiving, Christmas Eve and Day, New Year's Eve and Day,
   // which automatic follow-ups skip) get a dashed frame. The day's agenda says which states ban sales calls on it
   // (from STATE_HOURS) and flags each follow-up or appointment with a lead there.
-  function calHoliday(k) { var n = usHolidays(Number(k.slice(0, 4)))[k] ? (holidayNames(Number(k.slice(0, 4)))[k] || "Federal holiday") : ""; return n; }
+  function calHoliday(k) { var n = usHolidays(Number(k.slice(0, 4)))[k] ? (holidayNames(Number(k.slice(0, 4)))[k] || "Federal holiday") : ""; if (!n) { var c = closedDayName(k); if (/Eve$/.test(c)) n = c; } return n; }   // Christmas Eve and New Year's Eve: not federal holidays, but closed days
   function calBanStates(k) { return Object.keys(STATE_HOURS).filter(function (st) { var r = stateRule(st, k); return !!(r && r.hol); }).sort(); }
   function calHolBan(lead, ts, k) {   // the lead's state code when its rules ban sales calls on that (lead-local) day, else ""
     var z = lead ? leadZone(lead) : null; if (!z || !z.st) return "";
@@ -17872,7 +17873,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function calWarnHtml(st) { return st ? '<span class="cal-warn">Holiday: no sales calls in ' + escapeHtml(st) + ' that day</span>' : ""; }
   function calHolNote(k, open) {
     var name = calHoliday(k); if (!name) return "";
-    var closed = closedDayName(k), sts = calBanStates(k), hit = 0;
+    var closed = closedDayName(k), sts = usHolidays(Number(k.slice(0, 4)))[k] ? calBanStates(k) : [], hit = 0;   // state bans are for legal holidays only, not Christmas Eve / New Year's Eve
     (open || []).forEach(function (it) { if (it.lead && calHolBan(it.lead, it.at, it.kind === "task" ? calTaskKey(it.t) : "")) hit++; });
     var txt = '<b>' + escapeHtml(name) + '.</b> ' + (closed ? 'Most floors are closed; automatic follow-ups skip this day. ' : '') +
       (sts.length ? 'No sales calls in ' + escapeHtml(stList(sts)) + ' on this holiday.' : '') +
@@ -25821,7 +25822,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (state.awaitingOutcome && !onCall && needOutcome()) return;
     if (profileLeadId) closeLeadProfile(true);
     var q = lead.qf || {}, F = qFields(lead).filter(function (f) { return q[f.k]; });
-    // The next working day at 10 AM (your time): not a weekend, not Thanksgiving, Christmas or New Year's Day, and not a day the
+    // The next working day at 10 AM (your time): not a weekend, not a closed day (closedDayName), and not a day the
     // lead's state bans sales calls. Labeled with its day when that isn't tomorrow ("Fri 10 AM" the day before Thanksgiving).
     var d0 = new Date(), lz = leadZone(lead);
     for (var g = 0; g < 10; g++) {
