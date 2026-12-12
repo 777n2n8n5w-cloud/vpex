@@ -29,7 +29,7 @@ const FICTION = /^\(\d{3}\) 555-01\d\d$/;
         check(tag + ': dial numbers match what shows', d.leads.every(l => l.ph === '+1' + l.p.replace(/\D/g, '')) && d.vault.every(v => v.ph === '+1' + v.p.replace(/\D/g, '')));
         check(tag + ': no number used twice', new Set(nums).size === nums.length, nums.length - new Set(nums).size);
         check(tag + ': no name used twice', new Set(d.leads.map(l => l.n)).size === d.leads.length, d.leads.length - new Set(d.leads.map(l => l.n)).size);
-        check(tag + ': demo data version 9', d.v === '9:' + o, d.v);
+        check(tag + ': demo data version 10', d.v === '10:' + o, d.v);
       }
       // What a visitor sees: the dial card and Up next (computer) show different endings
       const seen = await p.evaluate(() => { const up = [...((document.getElementById('queueHeading') || document.body).parentElement.parentElement.querySelectorAll('*'))].map(e => e.childElementCount === 0 ? e.textContent.trim() : '').filter(t => /^\(\d{3}\) 555-\d{4}$/.test(t));
@@ -48,7 +48,7 @@ const FICTION = /^\(\d{3}\) 555-01\d\d$/;
   await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).forEach(k => { if (/leadChunks\/c\d+$/.test(k)) Object.values(fs[k].leads).forEach(l => { l.phoneRaw = '(212) 555-0115'; }); }); localStorage.setItem('__mockfs', JSON.stringify(fs)); localStorage.setItem('dovetail_demo_v', '4:auto'); });
   await p.reload(); await p.waitForTimeout(2000);
   const again = await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const ps = []; Object.keys(fs).forEach(k => { if (/leadChunks\/c\d+$/.test(k)) Object.values(fs[k].leads).forEach(l => ps.push(l.phoneRaw)); }); return { n: new Set(ps).size, v: localStorage.getItem('dovetail_demo_v') }; });
-  check('returning visitor with old demo data: fresh data, version 9', again.n === 240 && again.v === '9:auto', again);
+  check('returning visitor with old demo data: fresh data, version 10', again.n === 240 && again.v === '10:auto', again);
   await ctx.close();
   await br.close();
   console.log('demo_numbers: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

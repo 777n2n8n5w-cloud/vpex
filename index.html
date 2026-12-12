@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-14">
+<meta name="vpex-build" content="2027-04-15">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -11828,19 +11828,19 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     mca: { target: 500000, name: "MCA / business funding", one: "Merchant", many: "Merchants", deal: "Advance", deals: "Advances", example: "$75K advance", fund: "funded", money: "funded", amount: "Advance amount", wants: "e.g. renewal at 50% paid, equipment", dateLabel: "Add a renewal date",
       words: { Pitched: "App sent", Objection: "Negotiating", Committed: "Submitted", Closed: "Paid off" },
       steps: [["approved", "Approved", 2], ["accepted", "Offer accepted", 3], ["contract", "Contract signed", 4], ["funded", "Funded", 6]],
-      demo: { lists: ["UCC leads", "Aged leads"], note: function (n, st) { return ["Restaurant", "Trucking", "Auto repair", "Dental office", "Retail"][n % 5] + " | $" + (20 + n % 180) + "K/mo revenue | " + st; }, deals: ["$75K advance", "$120K advance", "$40K advance", "$250K advance", "$60K renewal"], amt: 10000, company: "Summit Business Funding", interest: "Renewal when 50% paid" } },
+      demo: { lists: ["UCC leads", "Aged leads"], note: function (n, st) { return ["Restaurant", "Trucking", "Auto repair", "Dental office", "Retail"][n % 5] + " | $" + (20 + n % 180) + "K/mo revenue | " + st; }, deals: ["$100K advance", "$200K advance", "$60K advance", "$40K advance", "$140K renewal"], amt: 10000, company: "Summit Business Funding", interest: "Renewal when 50% paid" } },
     auto: { target: 150000, name: "Auto sales", one: "Customer", many: "Customers", deal: "Sale", deals: "Sales", example: "2024 Camry LE", fund: "delivered", money: "in sales", amount: "Vehicle price", wants: "e.g. SUV under $40K, trade-in 2016 Accord", dateLabel: "Add a lease-end or service date",
       words: { Qualified: "Appointment set", Pitched: "Test drive", Objection: "Negotiating", Committed: "Sold", Funded: "Delivered", Closed: "Completed" },
       steps: [["credit", "Credit app in", 1], ["approved", "Approved", 2], ["signed", "Deal signed", 3], ["delivered", "Delivered", 5]],
-      demo: { lists: ["Website leads", "Service drive"], note: function (n, st) { return "Wants: " + ["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"][n % 5] + " | trade-in: " + (2012 + n % 10) + " | " + st; }, deals: ["2024 Camry LE", "2023 RAV4 XLE", "2024 F-150 XLT", "2022 Accord EX", "2024 Tahoe LT"], amt: 2000, company: "Route 9 Motors", interest: "Lease ends next spring" } },
+      demo: { lists: ["Website leads", "Service drive"], note: function (n, st) { return "Wants: " + ["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"][n % 5] + " | trade-in: " + (2012 + n % 10) + " | " + st; }, deals: ["2021 Camry LE", "2024 RAV4 Limited", "2016 Civic LX", "2013 Corolla S", "2022 Accord EX"], amt: 2000, company: "Route 9 Motors", interest: "Lease ends next spring" } },
     insurance: { target: 50000, name: "Insurance", one: "Client", many: "Clients", deal: "Policy", deals: "Policies", example: "Term life $500K", fund: "issued", money: "in premium", amount: "Annual premium", wants: "e.g. term life review, add umbrella", dateLabel: "Add a renewal or review date",
       words: { Pitched: "Quoted", Objection: "Considering", Committed: "Applied", Funded: "Issued", Closed: "In force" },
       steps: [["app", "Application signed", 1], ["uw", "Underwriting done", 14], ["issued", "Policy issued", 21], ["paid", "First premium paid", 30]],
-      demo: { lists: ["Aged leads", "Turning 65"], note: function (n, st) { return ["Term life", "Final expense", "Medicare supplement", "Home + auto", "IUL"][n % 5] + " | age " + (30 + n % 45) + " | " + st; }, deals: ["Term life $500K", "Final expense $15K", "Medicare supplement", "Home + auto bundle", "IUL $250K"], amt: 1000, company: "Harbor Insurance Group", interest: "Annual review in March" } },
+      demo: { lists: ["Aged leads", "Turning 65"], note: function (n, st) { return ["Term life", "Final expense", "Medicare supplement", "Home + auto", "IUL"][n % 5] + " | age " + (30 + n % 45) + " | " + st; }, deals: ["IUL $500K", "IUL $1M", "Home + auto bundle", "Term life $1M", "Whole life $500K"], amt: 1000, company: "Harbor Insurance Group", interest: "Annual review in March" } },
     solar: { target: 250000, name: "Solar / home improvement", one: "Homeowner", many: "Homeowners", deal: "Project", deals: "Projects", example: "8.2 kW system", fund: "install", money: "in contracts", amount: "Contract value", wants: "e.g. battery add-on, EV charger", dateLabel: "Add an install anniversary or date",
       words: { Pitched: "Proposal sent", Objection: "Financing", Committed: "Signed", Funded: "Installed", Closed: "Activated" },
       steps: [["cancel", "Cancel period over", 3], ["site", "Site survey", 7], ["permit", "Permit approved", 30], ["install", "Installed", 60], ["pto", "Permission to operate", 90]],
-      demo: { lists: ["Door knock leads", "Web leads"], note: function (n, st) { return "Electric bill $" + (120 + n % 280) + "/mo | " + (n % 3 ? "owns home" : "south-facing roof") + " | " + st; }, deals: ["8.2 kW system", "6.4 kW system", "10.5 kW + battery", "Roof + 7 kW", "12 kW system"], amt: 5000, company: "Bright Sun Solar", interest: "Battery add-on next year" } }
+      demo: { lists: ["Door knock leads", "Web leads"], note: function (n, st) { return "Electric bill $" + (120 + n % 280) + "/mo | " + (n % 3 ? "owns home" : "south-facing roof") + " | " + st; }, deals: ["12 kW + battery", "Business roof 30 kW", "10 kW system", "6.4 kW system", "Roof + 14 kW + battery"], amt: 5000, company: "Bright Sun Solar", interest: "Battery add-on next year" } }
   };
   // A ready-made script for each industry, so an admin starts from something and makes it theirs.
   // [Brackets] are for the rep to fill in on the call.
@@ -12449,11 +12449,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "9:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "10:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "9:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "10:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
@@ -17039,7 +17039,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var lost = stage === "Closed Lost", fresh = stage === "New Lead";
       html += '<section class="stage-section" data-stage="' + escapeHtml(stage) + '"><div class="stage-head"><div class="stage-head-left ' + STAGE_CLASS[stage] + '"><span class="stage-dot"></span>' +
         '<span class="stage-name">' + escapeHtml(stage) + '</span></div><span class="stage-count">' + stLeads.length + (fresh ? '' : ' · ' + fmtMoney(sum(stLeads))) + '</span></div>';
-      if (fresh) { html += '<div class="pipe-empty pipe-new">' + (stLeads.length ? stLeads.length.toLocaleString() + ' not worked yet. They move up on their own when they say they’re interested.' : 'Every lead has been worked.') + '</div></section>'; return; }
+      // New Lead holds leads not called yet and leads called with no yes yet (no answer, voicemail, not interested): say which is which, so it agrees with "150/240 worked"
+      if (fresh) { var nNew = stLeads.filter(function (l) { return l.status !== "done"; }).length, nTried = stLeads.length - nNew;
+        html += '<div class="pipe-empty pipe-new">' + (stLeads.length ? (nNew ? nNew.toLocaleString() + ' not called yet' : '') + (nNew && nTried ? ' · ' : '') + (nTried ? nTried.toLocaleString() + ' called, no yes yet' : '') + '. They move up on their own when they say they’re interested.' : 'Every lead has been worked.') + '</div></section>'; return; }
       if (STAGE_HELP[stage]) html += '<p class="stage-help">' + STAGE_HELP[stage] + '</p>';
       if (!stLeads.length) { html += '<div class="pipe-empty">None right now</div></section>'; return; }
       if (lost && !PIPE.lost) { html += '<button type="button" class="tk-more pipe-lost-open" data-pipe-lost="1">Show ' + stLeads.length + '</button></section>'; return; }
