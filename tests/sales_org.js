@@ -64,8 +64,8 @@ const SHEET = [
 
     // ---- the plan's math (defaults: $10M by the end of 2029, half from VPEX at $49 a rep, 8 reps an office) ----
     const T = await ev(() => { const t = window.__ag.so.targets(); return { vT: t.v.target, seats: t.v.seats, offices: t.v.offices, perDeal: t.d.perDeal, deals: t.d.perMonth.deals, appts: t.d.perMonth.appts, cDay: t.v.perDay.contacts, months: t.months, price: t.price, run: t.run, set: t.P.set }; });
-    check('VPEX\'s half is $5M a year: 8,504 seats, 1,063 offices at $49 a rep' + tag, T.vT === 5e6 && T.price === 49 && T.seats === 8504 && T.offices === 1063, T);
-    check('the firm\'s half: $3,500 a deal (placeholder $50K × 7%), about 119 deals and 794 appointments a month' + tag, Math.round(T.perDeal) === 3500 && Math.round(T.deals) === 119 && Math.round(T.appts) === 794, T);
+    check('VPEX\'s 30% is $3M a year: 5,103 seats, 638 offices at $49 a rep' + tag, T.vT === 3e6 && T.price === 49 && T.seats === 5103 && T.offices === 638, T);
+    check('the firm\'s 70%: $3,500 a deal (placeholder $50K × 7%), about 167 deals and 1,111 appointments a month' + tag, Math.round(T.perDeal) === 3500 && Math.round(T.deals) === 167 && Math.round(T.appts) === 1111, T);
     check('targets come from today\'s numbers (MRR $343, so $4,116 ARR) and the months left' + tag, T.run >= 4116 && T.months > 30 && T.months < 40 && T.cDay > 100, T);
     check('it says the firm\'s numbers are placeholders until you set them' + tag, !T.set && await ev(() => window.__ag.all().dir.finds.some(f => /Set the plan's real numbers/.test(f.t))));
 
@@ -229,7 +229,7 @@ const SHEET = [
     const T2 = await ev(() => { const t = window.__ag.so.targets(); return { vT: t.v.target, dT: t.d.target, perDeal: t.d.perDeal, set: t.P.set }; });
     check('plan: every target moves (VPEX $500K, firm $1.5M, $5,000 a deal)' + tag, T2.vT === 5e5 && T2.dT === 1.5e6 && Math.round(T2.perDeal) === 5000 && T2.set, T2);
     check('plan: the firm\'s agents carry its name' + tag, await ev(() => { window.__ag.all(); window.__ag.open('cl_d'); return document.getElementById('cxcTitle').textContent === 'Northwind Capital Closing'; }), await ev(() => document.getElementById('cxcTitle').textContent));
-    check('plan: nonsense falls back to the defaults' + tag, await ev(() => { const S = window.__ag.so.SO, keep = S.plan; S.plan = { target: 'abc', vShare: 7, by: 'soon', d: { fee: -1 } }; const p = window.__ag.so.plan(); S.plan = keep; return p.target === 1e7 && p.vShare === 0.5 && p.by === '2029-12-31' && p.d.fee === 0.07; }));
+    check('plan: nonsense falls back to the defaults' + tag, await ev(() => { const S = window.__ag.so.SO, keep = S.plan; S.plan = { target: 'abc', vShare: 7, by: 'soon', d: { fee: -1 } }; const p = window.__ag.so.plan(); S.plan = keep; return p.target === 1e7 && p.vShare === 0.3 && p.by === '2029-12-31' && p.d.fee === 0.07; }));
 
     // ---- the panels view ----
     await ev(() => window.__city.set(false)); await page.waitForTimeout(400);

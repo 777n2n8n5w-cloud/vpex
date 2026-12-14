@@ -22,8 +22,8 @@ const msg = (id, agent, biz, t, ch) => ({ id, agent, kind: 'message', sev: 'info
     await page.clock.runFor(1500); await page.waitForTimeout(250);
     // ---- Today, by itself, on a computer ----
     const title0 = await ev(() => document.getElementById('cxcCard').classList.contains('open') ? document.getElementById('cxcTitle').textContent : '');
-    if (c.n === 'desktop') check('Today opens by itself the first time today on a computer' + tag, title0 === 'Today', title0);
-    else check('…not on a phone (the short tour is there instead)' + tag, title0 !== 'Today', title0);
+    if (c.n === 'desktop') check('the Executive Brief (which links to Today) opens by itself the first time today on a computer' + tag, title0 === 'Executive Brief', title0);
+    else check('…not on a phone (the short tour is there instead)' + tag, title0 !== 'Executive Brief', title0);
     // ---- the messages, two of each (on top of the one firm message the office already has waiting) ----
     const d0 = await ev(() => window.__ag.AG.q.filter(x => x.status === 'pending' && window.__ag.bizOf(x) === 'd').length);
     await ev(([a, b, c2, d]) => { const Q = window.__ag.col('queue'); [a, b, c2, d].forEach(x => Q.doc(x.id).set(x)); }, [msg('mv1', 'msg_v', 'v', 'Opener to Peak Solar'), msg('mv2', 'lg_v', 'v', 'Follow-up to Acme Insurance', 'email'), msg('md1', 'msg_d', 'd', 'Weekly update to Gus Holdings'), msg('md2', 'cl_d', 'd', 'Note to Fran Family Office')]);
