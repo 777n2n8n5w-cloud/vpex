@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-18">
+<meta name="vpex-build" content="2027-04-19">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12538,9 +12538,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       try { return new Intl.DateTimeFormat("en-CA", { timeZone: ZN[st], year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ts)); }
       catch (e) { var t = new Date(ts); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
     };
+    // Weekends too: automatic follow-ups count business days (addBusinessDays), so a seeded one never sits on a Saturday or Sunday.
+    var offDay = function (ymd) { return closedYmd(ymd) || new Date(Date.UTC(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, Number(ymd.slice(8, 10)))).getUTCDay() % 6 === 0; };
     var offClosed = function (ts, st) {
       var dir = ts < now ? -1 : 1;
-      for (var g = 0; g < 3 && closedYmd(zoneYmd(ts, st)); g++) ts = inHours(ts + dir * 86400000, st);
+      for (var g = 0; g < 6 && offDay(zoneYmd(ts, st)); g++) ts = inHours(ts + dir * 86400000, st);
       return ts;
     };
     var s = 42, rnd = function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }, pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
@@ -12674,11 +12676,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "11:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "12:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "11:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "12:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
