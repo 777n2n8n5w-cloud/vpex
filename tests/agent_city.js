@@ -65,15 +65,15 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
     const cam0 = await wide();
     const pos1 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     await unwide(cam0); await page.clock.runFor(200); await page.waitForTimeout(150);
-    check('eighteen agents on the streets (the Sales Director and ten sales agents among them)' + tag, Object.keys(pos1).length === 18 && ['dir', 'lg_v', 'lg_d', 'cl_v', 'cl_d'].every(k => pos1[k]), Object.keys(pos1));
+    check('twenty-two agents on the streets (the Sales Director and ten sales agents among them)' + tag, Object.keys(pos1).length === 22 && ['dir', 'lg_v', 'lg_d', 'cl_v', 'cl_d'].every(k => pos1[k]), Object.keys(pos1));
     const pos1b = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     await page.clock.runFor(1500); await page.waitForTimeout(150);
     const pos2 = await ev(() => JSON.parse(JSON.stringify(window.__ag.AG.pos)));
     check('they walk' + tag, Object.keys(pos1b).filter(k => pos2[k] && Math.hypot(pos1b[k].x - pos2[k].x, pos1b[k].y - pos2[k].y) > 2).length >= 8);
     const dock = await ev(() => document.getElementById('cxcDock').innerText.replace(/\s+/g, ' ').trim());
-    check('the dock has Agents and Approvals with how many are waiting' + tag, /^Today \d+\/\d+ Agents Mission Approvals \d+ /.test(dock), dock);
+    check('the dock has the Brief, Follow-ups and Approvals with how many are waiting' + tag, /^Brief Follow-ups( \d+)? Approvals \d+ /.test(dock), dock);
     let S = await ev(() => { const a = window.__ag.all(); return Object.fromEntries(Object.keys(a).map(k => [k, { st: a[k].status, line: a[k].line, f: a[k].finds.length, w: a[k].wait.length }])); });
-    check('every agent has a status and a line' + tag, Object.keys(S).length === 18 && Object.values(S).every(x => x.st && x.line), S);
+    check('every agent has a status and a line' + tag, Object.keys(S).length === 22 && Object.values(S).every(x => x.st && x.line), S);
 
     // ---- Security Chief ----
     let Q = await ev(() => window.__ag.AG.q.map(x => ({ id: x.id, agent: x.agent, kind: x.kind, t: x.t, st: x.status })));
@@ -177,7 +177,7 @@ const KEY = 's' + 'k_live_' + 'Abc123'.repeat(5);   // built here so this file n
 
     // ---- the panels view ----
     await ev(() => window.__city.set(false)); await page.waitForTimeout(400);
-    check('panels view: an Agents section with all eighteen' + tag, await ev(() => document.querySelectorAll('#cx-agents .ag-card').length === 18 && !document.getElementById('cx-agents').hidden));
+    check('panels view: an Agents section with all twenty-two' + tag, await ev(() => document.querySelectorAll('#cx-agents .ag-card').length === 22 && !document.getElementById('cx-agents').hidden));
     await ev(() => document.querySelector('#cx-agents [data-ag-open="cl_d"]').click()); await page.waitForTimeout(300);
     check('panels view: tapping an agent opens its panel' + tag, await ev(() => document.getElementById('featModal').classList.contains('show') && !!document.querySelector('#featModal .ag-p[data-ag-panel="cl_d"]') && /Closing/.test(document.querySelector('#featModal .ag-hero').innerText)));
     await ev(() => { window.__city.set(true); });

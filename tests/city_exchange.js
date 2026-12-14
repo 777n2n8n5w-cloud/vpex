@@ -79,7 +79,7 @@ function seed() {
     await ev(() => window.__city.open('ops')); await page.clock.runFor(1500); await page.waitForTimeout(200);
     t = await body();
     check('Ops Center: the self-audit, with the failed workflow linked' + tag, /Self-audit/.test(t) && /Deploy VPEX notifications failed/.test(t) && await ev(() => !!document.querySelector('#cxcBody .ops-au a[href^="https://github.com/"]')), t.slice(0, 300));
-    check('…every department in the table' + tag, await ev(() => document.querySelectorAll('#cxcBody .ops-tb tr').length) === 18);
+    check('…every department in the table' + tag, await ev(() => document.querySelectorAll('#cxcBody .ops-tb tr').length) === 22);
     check('…the live feed, with hand-offs between departments' + tag, /Live feed/.test(t) && /Shared with /.test(t), t.slice(0, 900));
     const before = await ev(() => document.querySelectorAll('#cxcBody .ops-feed li').length);
     await ev(() => window.__ag.col('log').doc('zz1').set({ agent: 'mkt', t: 'Nasdaq crossed its 20-day average', d: 'Verified: Yahoo Finance', at: Date.now() }));
