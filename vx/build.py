@@ -91,16 +91,8 @@ def preview_css(tid):
 
 # Kits (round two): which family shapes each theme's Call button and rows. 'none' = bespoke or deliberately plain.
 KIT = {}
-for _t in ['wallstreet', 'ivory', 'royal', 'oldmoney', 'oxblood', 'nantucket', 'gilded', 'blackcard', 'privatejet', 'monaco', 'bullion', 'chairman', 'kingpin', 'velvet', 'midnight', 'rosegold', 'victorian', 'luxurytype']: KIT[_t] = 'ledger'
-for _t in ['oceandrive', 'neonnoir', 'synthwave', 'afterparty', 'highroller']: KIT[_t] = 'neon'
-for _t in ['terminal', 'tickertape', 'cybergrid', 'chrome', 'missioncontrol', 'cybercore', 'cyberpunk']: KIT[_t] = 'hud'
-for _t in ['forest', 'sunset', 'ocean', 'aurora', 'deepsea', 'sakura', 'desertdusk', 'rainforest', 'sand', 'wabisabi', 'ethereal', 'bohemian']: KIT[_t] = 'botanic'
-for _t in ['flow', 'flowlight']: KIT[_t] = 'house'   # VPEX's own look (index.html, VPEX identity block); rails only
-for _t in ['daylight', 'slate', 'emerald', 'arctic', 'graphite', 'glassmorphism', 'bentogrid', 'y2k', 'claymorphism', 'scrapbook', 'maximalism', 'neumorphism', 'surrealism']: KIT[_t] = 'studio'
-for _t in ['swiss', 'editorial']: KIT[_t] = 'plain'
-for _t in ['contrast', 'minimalism', 'neobrutalism', 'sketch', 'pixelart', 'arcade', 'bossfight', 'starfighter', 'loadout', 'pocketlcd', 'cozyvillage']: KIT[_t] = 'none'
-for _t in IDS:
-    if _t not in KIT: KIT[_t] = {'holiday': 'festive', 'sports': 'arena'}.get(BY[_t]['cat']) or sys.exit('no kit for ' + _t)
+# Design System 3: every theme draws its own controls (ds/system.css and ds/themes/), so no kit shapes them.
+for _t in IDS: KIT[_t] = 'none'
 
 def art_css(tid):
     t = BY[tid]; dark = t['mode'] == 'dark'

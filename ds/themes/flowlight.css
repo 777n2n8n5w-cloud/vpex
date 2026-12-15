@@ -1,0 +1,17 @@
+/* VPEX Light: porcelain and daylight. Soft blue and gold light drifts across the page; navy ink; the gold is a signal. */
+@T #dsEnv { background: linear-gradient(180deg, #F3F4FA 0%, #ECEEF7 100%); }
+@T .dse-day-a { inset: -25%; background: radial-gradient(40% 36% at 20% 18%, rgba(140,160,255,.22), transparent 70%), radial-gradient(36% 32% at 88% 30%, rgba(255,214,140,.26), transparent 70%); }
+@T .dse-day-b { inset: -25%; background: radial-gradient(50% 42% at 50% 110%, rgba(255,206,120,.24), transparent 70%), radial-gradient(30% 28% at 70% 70%, rgba(150,180,255,.14), transparent 70%); }
+@T[data-motion="on"] .dse-day-a { animation: dsMerSky 70s ease-in-out infinite alternate; }
+@T[data-motion="on"] .dse-day-b { animation: dsMerSky 90s ease-in-out infinite alternate-reverse; }
+@T .dse-mer-rings { left: 50%; top: 62%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; opacity: .8;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 92%); mask-image: radial-gradient(closest-side, #000 30%, transparent 92%); }
+@T .dse-mer-rings canvas { width: 100%; height: 100%; display: block; }
+@T[data-motion="on"] .dse-mer-rings { animation: dsSpin 320s linear infinite; }
+@T .dse-flare { inset: 0; background: radial-gradient(60% 45% at 50% 62%, color-mix(in srgb, var(--fc) 26%, transparent), transparent 70%); animation: dsFlare 1.3s ease-out both; }
+@keyframes dsFlare { from { opacity: 1; } to { opacity: 0; } }
+@T { --ds-crown: linear-gradient(90deg, transparent 4%, #D9A93A 30%, #E8C46A 60%, transparent 96%); --ds-key: rgba(255,210,120,.16); --ds-rim: rgba(28,42,134,.06); }
+@T .brand .name { background: linear-gradient(180deg, #24339A, #0C1230); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@T :is(#todayNum, .rh-count strong) { color: #0C1230; }
+@T .lead-phone { color: #8A6410; }
+@T .view-tab.active::after { background: #D9A93A; box-shadow: 0 0 10px rgba(217,169,58,.45); }
