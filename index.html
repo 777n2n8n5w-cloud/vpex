@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-21">
+<meta name="vpex-build" content="2027-04-22">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -15701,7 +15701,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!t) return { t: null, st: stageNeedsNext(lead) && !lead.stalled ? "none" : "idle" };
     var ts = taskDueTs(t), now = Date.now(), d = ts === Infinity ? null : new Date(ts);
     var st = ts === Infinity ? "ok" : ts < now - 15 * 60000 ? "over" : localDateStr(d) === localDateStr(new Date()) ? "today" : "ok";
-    var late = st === "over" ? Math.floor((now - ts) / 86400000) : 0;
+    // Days late counts calendar days, like the date shown beside it: due yesterday 3 PM reads "1 day late" this morning, not "late today".
+    var late = st === "over" ? Math.max(0, Math.round((dayStart(0) - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000)) : 0;
     return { t: t, st: st, what: taskWhat(t), when: taskWhen(t, null), late: late,
       lateTxt: st === "over" ? (late >= 1 ? late + " day" + (late === 1 ? "" : "s") + " late" : "late today") : "" };
   }
@@ -24188,7 +24189,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     (r.investments || []).forEach(function (i) {
       var ns = invNextStep(i); if (!ns) return;
       var d = Math.round((ns.due - dayStart(0)) / 86400000);
-      if (d <= 2) out.push({ days: d, text: ns.label + (d < 0 ? " overdue" : d === 0 ? " due today" : " due in " + d + " day" + (d === 1 ? "" : "s")) + (i.deal ? " \u00b7 " + i.deal : "") });
+      // Step labels name the finished state ("Approved", "Cancel period over"), so the timing leads: "Step overdue: Approved", never "Approved overdue".
+      if (d <= 2) out.push({ days: d, text: (d < 0 ? "Step overdue: " : d === 0 ? "Step due today: " : "Step due in " + d + " day" + (d === 1 ? "" : "s") + ": ") + ns.label + (i.deal ? " \u00b7 " + i.deal : "") });
     });
     return out;
   }
