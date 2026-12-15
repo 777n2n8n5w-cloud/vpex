@@ -9,7 +9,7 @@
 body.tv-open > :is(.shell, .demo-pill, #floorBanner, #textPrompt, #toast, #searchOverlay, .modal-overlay, .auth-screen) { visibility: hidden !important; }
 #floorTv { background: transparent; --tvms: 0ms; }
 /* A wall screen gets no taps: keep its room alive (the app pauses ambient motion after 90 s without input). */
-html.vx-idle body.tv-open > :is(#vxAtmo, #fxLayer)::before, html.vx-idle body.tv-open > :is(#vxAtmo, #fxLayer)::after { animation-play-state: running !important; }
+html.vx-idle body.tv-open > #vxAtmo::before, html.vx-idle body.tv-open > #vxAtmo::after { animation-play-state: running !important; }
 
 /* ---- Material: every panel is one of the theme's cards ---- */
 #floorTv :is(.tv-kpi, .tv-panel, .tv-goal) { position: relative; isolation: isolate; overflow: hidden; border: 1px solid transparent; border-radius: var(--radius-l, 16px);

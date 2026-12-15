@@ -79,6 +79,11 @@ def tokens(t):
         v['--ds-e4'] = '0 50px 120px -34px %s, 0 16px 36px -20px %s' % (rgba(ink, .34), rgba(ink, .14))
     v['--ds-tone'] = mix(ink, 7 if dark else 5) if not flat else mix(ink, 12)
     v['--ds-tone-2'] = mix(ink, 12 if dark else 9) if not flat else mix(ink, 20)
+    # text that sits straight on the environment gets a soft halo of the ground, so a bright sun or a slab behind it
+    # never takes its contrast away; chips get a base of the plate under their tone for the same reason
+    gs = solid(g, '#000000' if dark else '#FFFFFF')
+    v['--ds-halo'] = 'none' if flat else '0 0 1px %s, 0 0 8px %s, 0 0 18px %s' % (rgba(gs, .9), rgba(gs, .8), rgba(gs, .55))
+    v['--ds-chip-base'] = ps if flat else rgba(ps, .84)
     v['--ds-tint'] = mix(a, 17 if dark else 11); v['--ds-tint-ink'] = t.get('tintInk', a); v['--ds-tint-line'] = mix(a, 30)
     v['--ds-glow'] = 'transparent' if flat else mix(t.get('glowC', a), 55 if dark else 32)
     v['--ds-key'] = mix(t.get('keyC', a2 if dark else a), 16 if dark else 9)
@@ -167,12 +172,12 @@ SIGJS = open(os.path.join(HERE, 'sig.js'), encoding='utf-8').read() if os.path.e
 sig_list = [{'id': x['id'], 'name': x['name'], 'mode': x['mode'], 'kind': 'Dark' if x['mode'] == 'dark' else 'Light', 'desc': x['desc'], 'gf': '',
              'bg': x['g'], 'surface': x.get('pSolid', solid(x['p'], x['g'])), 'text': x['ink'], 'dim': x['dim'], 'accent': x['a'], 'a2': x.get('a2', x['a']),
              'callBg': x['call'], 'font': x['disp'], 'weight': x.get('dispWeight', 800), 'env': x['env'], 'mo': x['mo'], 'glass': bool(x.get('glass')), 'r': x['r']} for x in SIG]
-SIG_HEAD = 'window.VPEX_SIG = %s;' % json.dumps(sig_list, ensure_ascii=False, indent=None)
+SIG_HEAD = 'window.VPEX_SIG = %s;' % json.dumps(sig_list, ensure_ascii=False, indent=None) + ' window.VPEX_DS_IDS = %s;' % json.dumps([x['id'] for x in PUBLIC])
 
 new = html
 new = re.sub(r'^  var THEMES = \[.*\];$', lambda m: THEMES_LINE, new, count=1, flags=re.M)
-new = re.sub(r'window\.VPEX_SIG = \[.*?\n\];', lambda m: SIG_HEAD, new, count=1, flags=re.S)
-new = re.sub(r'window\.VPEX_SIG = \[.*?\];(?=\n)', lambda m: SIG_HEAD, new, count=1)
+new = re.sub(r'window\.VPEX_SIG = \[\n.*?\n\];', lambda m: SIG_HEAD, new, count=1, flags=re.S)   # an old multi-line list only
+new = re.sub(r'window\.VPEX_SIG = \[.*?\];(?: window\.VPEX_DS_IDS = \[.*?\];)?(?=\n)', lambda m: SIG_HEAD, new, count=1)
 def put(new, begin, end, content, anchor_fn):
     if begin in new:
         return re.sub(re.escape(begin) + r'.*?' + re.escape(end), lambda m: content, new, count=1, flags=re.S)

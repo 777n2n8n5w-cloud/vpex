@@ -176,7 +176,7 @@ else:
 if '<!-- VX:HTML -->' in new:
     new = re.sub(r'<!-- VX:HTML -->.*?<!-- /VX:HTML -->', lambda m: HTML, new, flags=re.S)
 else:
-    new = new.replace('<div id="fxLayer" aria-hidden="true"></div>', HTML + '\n<div id="fxLayer" aria-hidden="true"></div>', 1)
+    new = new.replace('<!-- DS:HTML -->', HTML + '\n<!-- DS:HTML -->', 1)
 
 # The copy of the database rules the app offers to copy (Investor Vault setup, the owner console) is always the
 # rules that are actually published: firestore-rules.txt. A stale copy pasted into Firebase would undo newer rules.

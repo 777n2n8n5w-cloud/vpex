@@ -61,6 +61,8 @@
   --ds-e4: 0 50px 120px -30px rgba(0,0,0,.85), 0 18px 40px -20px rgba(0,0,0,.6);
   --ds-tone: color-mix(in srgb, #F5F0E6 7%, transparent);
   --ds-tone-2: color-mix(in srgb, #F5F0E6 12%, transparent);
+  --ds-halo: 0 0 1px rgba(5,6,10,0.9), 0 0 8px rgba(5,6,10,0.8), 0 0 18px rgba(5,6,10,0.55);
+  --ds-chip-base: rgba(17,19,27,0.84);
   --ds-tint: color-mix(in srgb, #E6CB91 17%, transparent);
   --ds-tint-ink: #E6CB91;
   --ds-tint-line: color-mix(in srgb, #E6CB91 30%, transparent);
@@ -174,6 +176,8 @@
   --ds-e4: 0 50px 120px -30px rgba(0,0,0,.85), 0 18px 40px -20px rgba(0,0,0,.6);
   --ds-tone: color-mix(in srgb, #EEEAE2 7%, transparent);
   --ds-tone-2: color-mix(in srgb, #EEEAE2 12%, transparent);
+  --ds-halo: 0 0 1px rgba(10,11,12,0.9), 0 0 8px rgba(10,11,12,0.8), 0 0 18px rgba(10,11,12,0.55);
+  --ds-chip-base: rgba(20,22,24,0.84);
   --ds-tint: color-mix(in srgb, #D9B35F 17%, transparent);
   --ds-tint-ink: #D9B35F;
   --ds-tint-line: color-mix(in srgb, #D9B35F 30%, transparent);
@@ -296,6 +300,8 @@
   --ds-e4: 0 50px 120px -30px rgba(0,0,0,.85), 0 18px 40px -20px rgba(0,0,0,.6);
   --ds-tone: color-mix(in srgb, #E8F1FF 7%, transparent);
   --ds-tone-2: color-mix(in srgb, #E8F1FF 12%, transparent);
+  --ds-halo: 0 0 1px rgba(2,3,9,0.9), 0 0 8px rgba(2,3,9,0.8), 0 0 18px rgba(2,3,9,0.55);
+  --ds-chip-base: rgba(10,14,30,0.84);
   --ds-tint: color-mix(in srgb, #62E6FF 17%, transparent);
   --ds-tint-ink: #62E6FF;
   --ds-tint-line: color-mix(in srgb, #62E6FF 30%, transparent);
@@ -409,6 +415,8 @@
   --ds-e4: 0 50px 120px -34px rgba(18,18,18,0.34), 0 16px 36px -20px rgba(18,18,18,0.14);
   --ds-tone: color-mix(in srgb, #121212 5%, transparent);
   --ds-tone-2: color-mix(in srgb, #121212 9%, transparent);
+  --ds-halo: 0 0 1px rgba(215,213,208,0.9), 0 0 8px rgba(215,213,208,0.8), 0 0 18px rgba(215,213,208,0.55);
+  --ds-chip-base: rgba(233,231,226,0.84);
   --ds-tint: color-mix(in srgb, #121212 11%, transparent);
   --ds-tint-ink: #121212;
   --ds-tint-line: color-mix(in srgb, #121212 30%, transparent);
@@ -520,6 +528,8 @@
   --ds-e4: 0 50px 120px -30px rgba(0,0,0,.85), 0 18px 40px -20px rgba(0,0,0,.6);
   --ds-tone: color-mix(in srgb, #F2F3F7 7%, transparent);
   --ds-tone-2: color-mix(in srgb, #F2F3F7 12%, transparent);
+  --ds-halo: 0 0 1px rgba(8,8,10,0.9), 0 0 8px rgba(8,8,10,0.8), 0 0 18px rgba(8,8,10,0.55);
+  --ds-chip-base: rgba(20,20,24,0.84);
   --ds-tint: color-mix(in srgb, #C7D2E6 17%, transparent);
   --ds-tint-ink: #C7D2E6;
   --ds-tint-line: color-mix(in srgb, #C7D2E6 30%, transparent);
@@ -622,6 +632,8 @@
   --ds-e4: 0 50px 120px -34px rgba(28,27,26,0.34), 0 16px 36px -20px rgba(28,27,26,0.14);
   --ds-tone: color-mix(in srgb, #1C1B1A 5%, transparent);
   --ds-tone-2: color-mix(in srgb, #1C1B1A 9%, transparent);
+  --ds-halo: 0 0 1px rgba(228,226,222,0.9), 0 0 8px rgba(228,226,222,0.8), 0 0 18px rgba(228,226,222,0.55);
+  --ds-chip-base: rgba(241,239,235,0.84);
   --ds-tint: color-mix(in srgb, #7A1F2E 11%, transparent);
   --ds-tint-ink: #7A1F2E;
   --ds-tint-line: color-mix(in srgb, #7A1F2E 30%, transparent);
@@ -656,7 +668,7 @@
   repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.32) 35px, rgba(255,255,255,.58) 36px, rgba(255,255,255,.32) 37px, transparent 38px),
   repeating-linear-gradient(45deg, rgba(60,56,52,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px),
   radial-gradient(120% 90% at 30% 20%, #E2DFDA, #CFCBC5); }
-:root[data-ds="sig-atelier"] .dse-at-lining { right: -22vmin; top: -30vmin; width: 62vmin; height: 92vmin; transform: rotate(34deg); overflow: hidden;
+:root[data-ds="sig-atelier"] .dse-at-lining { right: -16vmin; top: -40vmin; width: 34vmin; height: 86vmin; transform: rotate(38deg); overflow: hidden;
   background: linear-gradient(100deg, #4A0F1A 0%, #7A1F2E 30%, #A9384A 46%, #7A1F2E 62%, #571320 100%); box-shadow: -14px 0 30px rgba(40,10,16,.35), inset 10px 0 18px rgba(0,0,0,.3); }
 :root[data-ds="sig-atelier"] .dse-at-lining::after { content: ""; position: absolute; inset: -40% 0; background: linear-gradient(170deg, transparent 40%, rgba(255,220,225,.28) 50%, transparent 60%); }
 :root[data-ds="sig-atelier"][data-motion="on"] .dse-at-lining::after { animation: dsAtSheen 14s ease-in-out infinite alternate; }
@@ -672,7 +684,7 @@
 :root[data-ds="sig-atelier"] .dse-at-chalk path { fill: none; stroke: color-mix(in srgb, var(--fc) 55%, #FFFFFF); stroke-width: 5; stroke-linecap: round; opacity: .85; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len);
   animation: dsAtChalk 3s ease-out forwards; }
 @keyframes dsAtChalk { 0% { stroke-dashoffset: var(--len); opacity: .85; } 25% { stroke-dashoffset: 0; opacity: .85; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@media (max-width: 760px) { :root[data-ds="sig-atelier"] .dse-at-lining { right: -40vmin; top: -44vmin; } }
+@media (max-width: 760px) { :root[data-ds="sig-atelier"] .dse-at-lining { right: -20vmin; top: -48vmin; } }
 
 :root[data-ds="sig-atelier"] { --ds-crown: linear-gradient(90deg, #7A1F2E, #A9384A 50%, #7A1F2E); --ds-key: rgba(255,255,255,.6); --ds-rim: rgba(28,27,26,.06); }
 :root[data-ds="sig-atelier"] #mainArea .card:not(.done-panel) { background: #F4F2EE !important; }
