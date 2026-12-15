@@ -72,7 +72,9 @@ const R = {}; new Function('module', 'require', '__dirname', src.slice(0, src.in
     // ---- Follow-ups ----
     await ev(() => window.__ag.view('follow', '')); await page.clock.runFor(800); await page.waitForTimeout(150);
     t = await ev(() => document.getElementById('cxcBody').innerText.replace(/\s+/g, ' '));
-    check('Follow-ups: five tabs with counts, act now first' + tag, /Act now \d+ High value \d+ Needs attention \d+ Long-term \d+ Dead or low odds \d+/.test(t) && /Ann Signed/.test(t) && /Next:/.test(t), t.slice(0, 600));
+    check('Follow-ups: five tabs with counts, act now first' + tag, /Act now \d+ High value \d+ Attention \d+ Long-term \d+ Dead \d+/.test(t) && /Ann Signed/.test(t) && /Next:/.test(t), t.slice(0, 600));
+    const tabsIn = await ev(() => { const b = document.getElementById('cxcBody').getBoundingClientRect(); return [...document.querySelectorAll('[data-fu-tier]')].every(x => { const r = x.getBoundingClientRect(); return r.width > 40 && r.left >= b.left - 1 && r.right <= b.right + 1 && x.scrollWidth <= x.clientWidth + 1; }); });
+    check('Follow-ups: all five tabs fit on screen, nothing to scroll sideways' + tag, tabsIn);
     await ev(() => document.querySelector('[data-fu-tier="dead"]').click()); await page.clock.runFor(400); await page.waitForTimeout(100);
     t = await ev(() => document.getElementById('cxcBody').innerText.replace(/\s+/g, ' '));
     check('Follow-ups: the dead tab lists the ones to stop dialing' + tag, /Eve Ghost/.test(t) && /Fay No/.test(t) && !/Ann Signed/.test(t), t.slice(0, 600));
