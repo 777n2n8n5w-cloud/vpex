@@ -15,7 +15,6 @@
 @T .dse-mer-rings canvas { width: 100%; height: 100%; display: block; }
 @T[data-motion="on"] .dse-mer-rings { animation: dsSpin 320s linear infinite; }
 @keyframes dsSpin { to { transform: rotate(360deg); } }
-@T.vx-idle #dsEnv * { animation-play-state: paused !important; }
 
 /* the brand: a gold wordmark lit from above */
 @T .brand .name { background: linear-gradient(180deg, #FFF1C9 0%, #ECC15F 55%, #C9952F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }

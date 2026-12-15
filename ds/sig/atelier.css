@@ -1,0 +1,39 @@
+/* Atelier: a tailor's atelier. Dove-grey chalk-stripe flannel, a fold of oxblood silk lining in the corner with a hand
+   stitched seam and a slow sheen, and a tape measure along the bottom that unrolls toward today's goal. Cards are pinned
+   pattern pieces with stitched edges; names in Libre Caslon Display. */
+@T #dsEnv { background: #DAD7D2; }
+@T .dse-at-cloth { inset: 0; background:
+  repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.32) 35px, rgba(255,255,255,.58) 36px, rgba(255,255,255,.32) 37px, transparent 38px),
+  repeating-linear-gradient(45deg, rgba(60,56,52,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px),
+  radial-gradient(120% 90% at 30% 20%, #E2DFDA, #CFCBC5); }
+@T .dse-at-lining { right: -22vmin; top: -30vmin; width: 62vmin; height: 92vmin; transform: rotate(34deg); overflow: hidden;
+  background: linear-gradient(100deg, #4A0F1A 0%, #7A1F2E 30%, #A9384A 46%, #7A1F2E 62%, #571320 100%); box-shadow: -14px 0 30px rgba(40,10,16,.35), inset 10px 0 18px rgba(0,0,0,.3); }
+@T .dse-at-lining::after { content: ""; position: absolute; inset: -40% 0; background: linear-gradient(170deg, transparent 40%, rgba(255,220,225,.28) 50%, transparent 60%); }
+@T[data-motion="on"] .dse-at-lining::after { animation: dsAtSheen 14s ease-in-out infinite alternate; }
+@keyframes dsAtSheen { from { transform: translate3d(0, -18%, 0); } to { transform: translate3d(0, 18%, 0); } }
+@T .dse-at-stitch { position: absolute; left: 14px; top: 0; bottom: 0; border-left: 2px dashed rgba(255,238,228,.62); display: block; }
+@T .dse-at-tape { left: -1vw; bottom: 3vh; width: 104vw; height: 34px; transform: rotate(-1.6deg); transform-origin: 0 100%; }
+@T .dse-at-roll { position: absolute; left: 0; top: 0; bottom: 0; width: calc(18% + 82% * var(--at-g, 0)); overflow: hidden; transition: width 1.6s cubic-bezier(.3,1.1,.4,1);
+  background: repeating-linear-gradient(90deg, rgba(20,18,16,.85) 0 1px, transparent 1px 9.6px) 0 0 / 100% 8px no-repeat, repeating-linear-gradient(90deg, rgba(20,18,16,.9) 0 1.5px, transparent 1.5px 48px) 0 0 / 100% 14px no-repeat,
+    linear-gradient(180deg, #F2D25C, #E4BF3E); box-shadow: 0 6px 14px -6px rgba(40,30,0,.45), inset 0 -1px 0 rgba(120,90,0,.3); }
+@T .dse-at-marks span { position: absolute; top: 13px; margin-left: -12px; width: 24px; text-align: center; font: 700 11px/1 'VPEX Sans', system-ui, sans-serif; color: #1C1B1A; }
+@T .dse-at-tab { position: absolute; top: -3px; bottom: -3px; left: calc(18% + 82% * var(--at-g, 0)); width: 14px; display: block; border-radius: 2px; transition: left 1.6s cubic-bezier(.3,1.1,.4,1);
+  background: linear-gradient(90deg, #8A6A2A, #E0C27A 50%, #8A6A2A); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+@T .dse-at-chalk path { fill: none; stroke: color-mix(in srgb, var(--fc) 55%, #FFFFFF); stroke-width: 5; stroke-linecap: round; opacity: .85; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len);
+  animation: dsAtChalk 3s ease-out forwards; }
+@keyframes dsAtChalk { 0% { stroke-dashoffset: var(--len); opacity: .85; } 25% { stroke-dashoffset: 0; opacity: .85; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@media (max-width: 760px) { @T .dse-at-lining { right: -40vmin; top: -44vmin; } }
+
+@T { --ds-crown: linear-gradient(90deg, #7A1F2E, #A9384A 50%, #7A1F2E); --ds-key: rgba(255,255,255,.6); --ds-rim: rgba(28,27,26,.06); }
+@T #mainArea .card:not(.done-panel) { background: #F4F2EE !important; }
+@T #mainArea .card:not(.done-panel)::after { background: radial-gradient(110% 60% at 30% -10%, var(--ds-key), transparent 60%); outline: 1.5px dashed rgba(122,31,46,.32); outline-offset: -9px; border-radius: inherit; }
+@T .lead-name { font-weight: 400; letter-spacing: -0.01em; font-size: clamp(32px, 9.4vw, 48px); line-height: 1; }
+@T .lead-phone { color: #7A1F2E; font-weight: 600; }
+@T .brand .name { font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; letter-spacing: .06em; font-size: 22px; color: #1C1B1A; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; color: #7A1F2E; }
+@T .view-tab.active::after { left: 24%; right: 24%; height: 2px; border-radius: 0; background: repeating-linear-gradient(90deg, #7A1F2E 0 5px, transparent 5px 8px); box-shadow: none; }
+@T .call-btn { border-radius: 8px !important; letter-spacing: .02em; }
+@T .call-btn::after { content: ""; position: absolute; inset: 5px; border: 1.5px dashed rgba(255,240,232,.55); border-radius: 5px; pointer-events: none; }
+.th-win[data-env="atelier"] .th-env { background: linear-gradient(124deg, transparent 70%, #7A1F2E 70.5% 86%, #A9384A 86% 88%, #571320 88%),
+  linear-gradient(-1.5deg, transparent 80%, #E9C64A 80.5% 92%, transparent 92.5%),
+  repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,255,255,.5) 9px 10px), #D3D0CB; }

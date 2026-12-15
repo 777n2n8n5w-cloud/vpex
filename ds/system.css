@@ -27,6 +27,8 @@ html[data-ds-mo="silk"] { --ds-med: 300ms; --ds-slow: 680ms; }
 html body { background-color: var(--ds-g, var(--bg)); }
 #dsEnv { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
 #dsEnv > * { position: absolute; }
+html.vx-idle #dsEnv *, html.vx-idle #dsEnv *::before, html.vx-idle #dsEnv *::after { animation-play-state: paused !important; }
+@keyframes dsFlare { from { opacity: 1; } to { opacity: 0; } }
 html[data-env] #vxAtmo { display: none; }
 ::selection { background: var(--ds-sel, color-mix(in srgb, var(--accent) 34%, transparent)); color: var(--text); }
 .shell, .modal-overlay { scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent; }
@@ -181,9 +183,9 @@ html[data-motion="on"]:not(.vx-auto) .modal-overlay.show .modal { animation: dsS
 @keyframes dsShimmer { to { background-position: 200% 0; } }
 
 /* ---------- 8. Stillness ---------- */
-html[data-motion="off"] #dsEnv *, html[data-motion="off"] .call-btn::before { animation: none !important; }
+html[data-motion="off"] :is(#dsEnv *, #dsEnv *::before, #dsEnv *::after, .call-btn::before, .call-btn::after, #mainArea .card::before) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  #dsEnv *, .call-btn::before, .view-tab.active::after, .modal-overlay.show .modal, .ds-shimmer::after { animation: none !important; transition: none !important; }
+  #dsEnv *, #dsEnv *::before, #dsEnv *::after, .call-btn::before, .call-btn::after, #mainArea .card::before, .view-tab.active::after, .modal-overlay.show .modal, .ds-shimmer::after { animation: none !important; transition: none !important; }
 }
 
 /* ---------- 9. Components that carried their own colors ---------- */
