@@ -7,4 +7,5 @@
 @T .call-btn { border-radius: 2px !important; text-transform: uppercase; letter-spacing: .18em; font-weight: 700 !important; }
 @T .lead-name { font-size: clamp(30px, 8.8vw, 46px); letter-spacing: .01em; }
 @media (max-width: 520px) { @T .call-btn { letter-spacing: .08em; white-space: nowrap; } }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="luxe"] .th-env { background: linear-gradient(130deg, transparent 30%, rgba(216,180,106,.7) 31%, transparent 32.5%), linear-gradient(60deg, transparent 55%, rgba(185,188,196,.25) 56%, transparent 57%), linear-gradient(160deg, transparent 62%, rgba(216,180,106,.5) 63%, transparent 64%), #0B0B0B; }

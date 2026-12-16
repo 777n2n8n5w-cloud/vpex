@@ -5,5 +5,6 @@
 @T .brand .name { color: #2A1A0C; letter-spacing: -0.02em; }
 @T :is(#todayNum, .rh-count strong) { color: #B4501A; }
 @T .view-tab.active::after { background: #B4501A; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="dune"] .th-env { background: radial-gradient(10% 14% at 76% 22%, #FFFDF4, transparent 70%), radial-gradient(80% 40% at 30% 100%, #D8A868 60%, transparent 61%), radial-gradient(70% 34% at 80% 100%, #C9924E 60%, transparent 61%), #F7EDDD; }
 @T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(243,231,211,.55) 62%, rgba(243,231,211,.5) 100%); }

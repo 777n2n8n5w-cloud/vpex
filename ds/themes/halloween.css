@@ -5,4 +5,5 @@
 @T .brand .name { color: #FF8E33; letter-spacing: .02em; }
 @T :is(#todayNum, .rh-count strong) { color: #FF8E33; text-shadow: 0 0 18px rgba(255,122,26,.4); }
 @T .view-tab.active::after { background: #FF7A1A; box-shadow: 0 0 12px rgba(255,122,26,.6); }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="halloween"] .th-env { background: radial-gradient(14% 20% at 72% 30%, #FFE9B8 60%, transparent 62%), radial-gradient(90% 30% at 30% 110%, #07040B 60%, transparent 61%), radial-gradient(70% 55% at 78% 18%, #3A1E52, #0E0814 75%); }

@@ -8,4 +8,5 @@
 @T .call-btn { border-radius: 6px !important; border: 3px solid #121212 !important; box-shadow: 4px 4px 0 #121212 !important; text-transform: uppercase; }
 @T #mainArea .card:not(.done-panel) { box-shadow: 0 0 0 3px #121212, 6px 6px 0 #121212 !important; }
 @T .lead-name { font-size: clamp(34px, 10.4vw, 54px); line-height: .95; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="pop"] .th-env { background: repeating-conic-gradient(from 0deg at 50% 60%, rgba(255,200,0,.35) 0 10deg, transparent 10deg 20deg), radial-gradient(circle, rgba(216,31,39,.35) 0 2px, transparent 2.5px) 0 0 / 9px 9px, #FFF4D6; }

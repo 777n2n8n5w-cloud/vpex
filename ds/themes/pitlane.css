@@ -6,5 +6,6 @@
 @T .view-tab.active::after { height: 3px; background: #E10600; transform: skewX(-20deg); }
 @T .call-btn { border-radius: 4px !important; text-transform: uppercase; letter-spacing: .08em; font-style: italic; }
 @T .lead-phone { color: #FF6A5E; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="pitlane"] .th-env { background: linear-gradient(90deg, transparent 48%, #FFD400 48% 52%, transparent 52%) 0 100% / 100% 50% no-repeat, repeating-linear-gradient(90deg, #F2F2F2 0 8px, #111 8px 16px) 0 58% / 100% 6px no-repeat, linear-gradient(180deg, #050506 0 50%, #2A2A30 50%); }
 @T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(12,12,14,.55) 62%, rgba(12,12,14,.5) 100%); }

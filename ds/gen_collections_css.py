@@ -16,6 +16,7 @@ def css(id, env_bg, dc='', ident='', tile=None, extra=''):
     if dc: lines.append('@T { %s }' % dc)
     lines.append(ident)
     if extra: lines.append(extra)
+    lines.append('@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }')   # the Call label stays on one line on a phone
     lines.append('.th-tile[data-theme-choice="%s"] .th-env { background: %s; }' % (id, tile or env_bg))
     open(os.path.join(OUT, id + '.css'), 'w').write('\n'.join(x for x in lines if x) + '\n')
 

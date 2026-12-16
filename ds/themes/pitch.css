@@ -6,5 +6,6 @@
 @T .view-tab.active::after { height: 3px; background: #8BE36B; box-shadow: 0 0 12px #8BE36B; transform: skewX(-20deg); }
 @T .call-btn { border-radius: 8px !important; text-transform: uppercase; letter-spacing: .05em; }
 @T .lead-name { font-size: clamp(32px, 9.6vw, 50px); line-height: .98; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="pitch"] .th-env { background: repeating-linear-gradient(180deg, #164F27 0 12px, #1F6B32 12px 24px) 0 55% / 100% 45% no-repeat, linear-gradient(180deg, #05080C, #0D141C); }
 @T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(7,18,11,.55) 62%, rgba(7,18,11,.5) 100%); }

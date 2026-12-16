@@ -5,4 +5,5 @@
 @T .brand .name { color: #F4C95D; }
 @T :is(#todayNum, .rh-count strong) { color: #F4C95D; text-shadow: 0 0 18px rgba(244,201,93,.35); }
 @T .view-tab.active::after { background: #F0464F; box-shadow: 0 0 10px rgba(240,70,79,.6); }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="christmas"] .th-env { background: radial-gradient(circle at 15% 14px, #FF4D4D 0 4px, transparent 5px), radial-gradient(circle at 40% 20px, #FFD24D 0 4px, transparent 5px), radial-gradient(circle at 65% 14px, #4DFF88 0 4px, transparent 5px), radial-gradient(circle at 88% 20px, #FF4D4D 0 4px, transparent 5px), radial-gradient(2px 2px at 30% 60%, #fff, transparent), radial-gradient(2px 2px at 70% 70%, #fff, transparent), #0B1410; }

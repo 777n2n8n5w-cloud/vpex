@@ -7,4 +7,5 @@
 @T .call-btn { border-radius: 2px !important; }
 @T #mainArea .card:not(.done-panel) { box-shadow: 0 1px 0 rgba(27,26,23,.08), 0 18px 30px -24px rgba(27,26,23,.35) !important; }
 @T .lead-name { font-size: clamp(32px, 9.4vw, 48px); line-height: 1; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="paper"] .th-env { background: repeating-linear-gradient(180deg, transparent 0 15px, rgba(27,26,23,.08) 15px 16px), radial-gradient(14% 16% at 70% 60%, rgba(179,38,30,.25), transparent 70%), #F5F1E8; }

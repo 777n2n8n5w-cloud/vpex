@@ -7,4 +7,5 @@
 @T .call-btn { border-radius: 2px !important; }
 @T #mainArea .card:not(.done-panel) { filter: none; }
 @T .lead-phone { font-family: 'Newsreader', Georgia, serif; font-style: italic; letter-spacing: 0; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="noir"] .th-env { background: repeating-linear-gradient(172deg, transparent 0 9px, rgba(255,246,225,.22) 9px 15px), radial-gradient(70% 60% at 70% 30%, #2A2A2A, #0B0B0B); }

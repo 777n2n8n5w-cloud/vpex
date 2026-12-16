@@ -5,4 +5,5 @@
 @T :is(#todayNum, .rh-count strong) { color: #2DE2E6; text-shadow: 0 0 14px rgba(45,226,230,.6); }
 @T .view-tab.active::after { background: #FF3DAA; box-shadow: 0 0 14px #FF3DAA; }
 @T .call-btn { box-shadow: 0 0 22px rgba(255,79,179,.55) !important; }
+@media (max-width: 520px) { @T .call-btn { white-space: nowrap; letter-spacing: .02em; } }
 .th-tile[data-theme-choice="neonnoir"] .th-env { background: radial-gradient(12% 14% at 25% 35%, rgba(255,61,170,.7), transparent), radial-gradient(10% 12% at 70% 45%, rgba(45,226,230,.6), transparent), repeating-linear-gradient(100deg, transparent 0 9px, rgba(200,220,255,.12) 9px 10px), #0A0612; }
