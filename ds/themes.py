@@ -208,7 +208,7 @@ t(id='fairway', col='sports', name='Fairway', mode='light',
 t(id='pitlane', col='sports', name='Pit Lane', mode='dark',
   desc='Race night: asphalt, a checkered line and lane markings rushing toward you, faster as you pick up the pace.',
   g='#0C0C0E', p='#151518', l='#1E1E23', ink='#F5F5F7', dim='#B9B9C2', faint='#95959F',
-  a='#E10600', a2='#FFD400', on='#FFFFFF', call='linear-gradient(180deg, #E2140A 0%, #B80400 100%)', callInk='#FFFFFF',
+  a='#FF3B30', a2='#FFD400', on='#1A0000', call='linear-gradient(180deg, #E2140A 0%, #B80400 100%)', callInk='#FFFFFF',
   disp=SA, num=SA, env='field', mo='snap', r=6, dispStretch='62%', dispWeight=900, upper=True, fonts=['Saira'], tintInk='#FF6A5E',
   eo=dict(kind='track', night=True, surface=['#232328', '#3A3A41'], horizon=0.4))
 
