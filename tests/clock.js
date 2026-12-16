@@ -51,7 +51,7 @@ const txt = (page, id) => ev(page, i => { const e = document.getElementById(i); 
   {
     const { ctx, page, errs } = await open(br, 320);
     const ids = Object.keys(JSON.parse(require('fs').readFileSync(__dirname + '/../index.html', 'utf8').match(/var VX_KIT = (\{[^}]*\})/)[1]));
-    check('theme list available', ids.length > 50, ids.length);
+    check('theme list available (Design System 3: eleven public themes)', ids.length === 11, ids.length);
     const bad = [];
     for (const id of ids) {
       const r = await ev(page, t => {

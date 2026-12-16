@@ -41,7 +41,7 @@ const server = page => page.evaluate(() => JSON.parse(localStorage.getItem('__mo
 const view = page => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('dovetail_dialer_theme_v1'),
   goal: (document.getElementById('todayGoalLbl') || {}).textContent || '', sw: document.documentElement.scrollWidth, vw: innerWidth }));
 async function pickTheme(page, id) { await page.evaluate(() => document.getElementById('openThemesBtn').click()); await page.waitForTimeout(400);
-  await page.evaluate(() => { const a = document.querySelector('[data-themecat="all"]'); if (a) a.click(); }); await page.waitForTimeout(200);
+  await page.evaluate(() => { const a = document.querySelector('[data-themecat="essentials"]'); if (a) a.click(); }); await page.waitForTimeout(200);
   await page.evaluate(id => document.querySelector('[data-theme-choice="' + id + '"]').click(), id); await page.waitForTimeout(300); }
 async function setGoal(page, n) { await page.evaluate(() => { const m = document.querySelector('.modal.show .modal-close, .modal.show [data-close]'); document.querySelectorAll('.modal.show').forEach(x => x.classList.remove('show')); });
   await page.evaluate(() => document.getElementById('todayGoalLbl').click()); await page.waitForTimeout(150);
@@ -59,11 +59,11 @@ async function setGoal(page, n) { await page.evaluate(() => { const m = document
     await A.page.waitForTimeout(13500); srv = await server(A.page);
     check(T + 'first open: this phone\'s settings go to the account about 15 s later', srv['leadChunks/r_r1sam'] && srv['leadChunks/r_r1sam'].prefs && srv['leadChunks/r_r1sam'].prefs.at > 0, srv['leadChunks/r_r1sam']);
     check(T + 'rep\'s own leads untouched', srv['leadChunks/r_r1sam'] && srv['leadChunks/r_r1sam'].leads && srv['leadChunks/r_r1sam'].leads.l2 && srv['leadChunks/r_r1sam'].leads.l2.name === 'Blake Rowe');
-    await pickTheme(A.page, 'midnight'); await setGoal(A.page, 140);
+    await pickTheme(A.page, 'flowlight'); await setGoal(A.page, 140);
     await A.page.waitForTimeout(3200);
     srv = await server(A.page);
     const p = (srv['leadChunks/r_r1sam'] || {}).prefs || {};
-    check(T + 'theme and goal saved to the account', p.theme === 'midnight' && p.dailyGoal === 140, p);
+    check(T + 'theme and goal saved to the account', p.theme === 'flowlight' && p.dailyGoal === 140, p);
     check(T + 'text name saved too', p.textSettings && p.textSettings.myName === 'Sam', p.textSettings && p.textSettings.myName);
     check(T + 'only settings travel (no current lead, open call or leads)', !('activeLeadId' in p) && !('awaitingOutcome' in p) && !('leads' in p) && !('callLog' in p), Object.keys(p));
     check(T + 'leads still untouched after saving settings', srv['leadChunks/r_r1sam'].leads.l2 && Object.keys(srv['leadChunks/r_r1sam'].leads).length === 1);
@@ -72,7 +72,7 @@ async function setGoal(page, n) { await page.evaluate(() => { const m = document
     // a brand-new phone (or the Home Screen app): nothing on it yet
     let B = await phone(br, c, srv, { uid: 'r1sam', email: 'sam@' + LEG }, null, BASE + '?legacy=1');
     let v = await view(B.page);
-    check(T + 'new phone gets the theme', v.theme === 'midnight' && v.saved === 'midnight', v);
+    check(T + 'new phone gets the theme', v.theme === 'flowlight' && v.saved === 'flowlight', v);
     check(T + 'new phone gets the daily goal', /140/.test(v.goal), v.goal);
     check(T + 'new phone: no sideways scroll, no page errors', v.sw <= v.vw && !B.errs.length, B.errs);
     // change on B, then A (still holding the old copy) opens again and gets B's newer one
@@ -83,16 +83,16 @@ async function setGoal(page, n) { await page.evaluate(() => { const m = document
     // ---- an office rep with no record of their own yet; and sign-in links ----
     db = seed();
     let C = await phone(br, c, db, { uid: 'r2', email: 'lee@acme.vpex.app' }, 'acme');
-    await pickTheme(C.page, 'midnight'); await C.page.waitForTimeout(1500);
+    await pickTheme(C.page, 'flowlight'); await C.page.waitForTimeout(1500);
     srv = await server(C.page);
-    check(T + 'office rep: record made with settings and no leads', srv['offices/acme/leadChunks/r_r2'] && srv['offices/acme/leadChunks/r_r2'].prefs.theme === 'midnight' && Object.keys(srv['offices/acme/leadChunks/r_r2'].leads || {}).length === 0, srv['offices/acme/leadChunks/r_r2']);
+    check(T + 'office rep: record made with settings and no leads', srv['offices/acme/leadChunks/r_r2'] && srv['offices/acme/leadChunks/r_r2'].prefs.theme === 'flowlight' && Object.keys(srv['offices/acme/leadChunks/r_r2'].leads || {}).length === 0, srv['offices/acme/leadChunks/r_r2']);
     check(T + 'office rep: other offices and the original team untouched', !srv['leadChunks/r_r2'] && !srv['offices/acme/leadChunks/r_r1sam']);
     await C.ctx.close();
     // the server holds a newer copy than this phone: the phone takes it and sends nothing back first
-    const db2 = seed(); db2['offices/acme/leadChunks/r_r2'] = { leads: {}, prefs: { at: Date.now() + 1000, theme: 'midnight', dailyGoal: 77 } };
+    const db2 = seed(); db2['offices/acme/leadChunks/r_r2'] = { leads: {}, prefs: { at: Date.now() + 1000, theme: 'flowlight', dailyGoal: 77 } };
     let D = await phone(br, c, db2, { uid: 'r2', email: 'lee@acme.vpex.app' }, 'acme');
     v = await view(D.page); srv = await server(D.page);
-    check(T + 'newer account copy wins on open (theme, goal)', v.theme === 'midnight' && /77/.test(v.goal), v);
+    check(T + 'newer account copy wins on open (theme, goal)', v.theme === 'flowlight' && /77/.test(v.goal), v);
     check(T + 'phone didn\'t overwrite the account copy', srv['offices/acme/leadChunks/r_r2'].prefs.dailyGoal === 77);
     await D.ctx.close();
     // Create login (office admin): link with ?o= and the office code; original team: ?legacy=1
@@ -139,7 +139,7 @@ async function setGoal(page, n) { await page.evaluate(() => { const m = document
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx.newPage();
     await page.route(/gstatic\.com\/firebasejs|fonts\.googleapis|cloudfunctions/, r => r.abort());
     await page.goto(BASE + '#demo-insurance'); await page.waitForTimeout(2500);
-    await pickTheme(page, 'midnight'); await page.waitForTimeout(3000);
+    await pickTheme(page, 'flowlight'); await page.waitForTimeout(3000);
     const fs = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('__mockfs') || '{}')).filter(k => /\/r_|^leadChunks\/r_/.test(k) && /prefs/.test(localStorage.getItem('__mockfs'))));
     check('demo: no settings record written', fs.length === 0, fs);
     await ctx.close();

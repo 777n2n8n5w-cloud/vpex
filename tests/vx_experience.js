@@ -160,7 +160,7 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
 
   // 5. Desktop: the card light follows the cursor; the layout is untouched.
   {
-    const { ctx, page, errs } = await boot(browser, { w: 1280, h: 860, theme: 'midnight', force: true });
+    const { ctx, page, errs } = await boot(browser, { w: 1280, h: 860, theme: 'voltage', force: true });
     const box = await page.locator('#mainArea .card').first().boundingBox();
     await page.mouse.move(box.x + box.width * 0.8, box.y + 40); await page.waitForTimeout(120);
     const lx = await page.evaluate(() => document.querySelector('#mainArea .card').style.getPropertyValue('--vx-lx'));
