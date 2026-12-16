@@ -160,4 +160,10 @@ css('vapor', 'linear-gradient(180deg, #F3E9FF 0%, #FBE3F3 55%, #E2F4FF 100%)',
     ident('linear-gradient(90deg, #FF71CE, #01B8E8, #B967FF)', 'background: linear-gradient(90deg, #7B2FF7, #FF4FB8); ' + GRAD_TEXT, 'color: #7B2FF7;', 'background: linear-gradient(90deg, #FF71CE, #01B8E8);'),
     'radial-gradient(20% 26% at 50% 50%, #FF71CE 60%, transparent 61%), linear-gradient(90deg, rgba(185,103,255,.4) 1px, transparent 1px) 0 100% / 14px 40% repeat-x, linear-gradient(180deg, #F3E9FF, #E2F4FF)',
     '@T .dse-dc-sun { -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 20px); mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 20px); opacity: .7; }\n@T .dse-dc-grid { opacity: .6; }')
+# a dusk veil over the lower screen for scenes with bright ground (fields, sand, hills), so lists and the Floor TV read cleanly
+VEIL = {'pitch': '7,18,11', 'hardwood': '18,12,7', 'gridiron': '10,15,10', 'pitlane': '12,12,14', 'clay': '246,234,223', 'fairway': '238,245,234', 'dune': '243,231,211', 'bloom': '241,247,236'}
+for id, rgb in VEIL.items():
+    path = os.path.join(OUT, id + '.css'); c = open(path).read()
+    c += '@T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%%, rgba(%s,.55) 62%%, rgba(%s,.5) 100%%); }\n' % (rgb, rgb)
+    open(path, 'w').write(c)
 print('ok')

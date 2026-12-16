@@ -6,3 +6,4 @@
 @T :is(#todayNum, .rh-count strong) { color: #1E6B2A; }
 @T .view-tab.active::after { background: #1E6B2A; }
 .th-tile[data-theme-choice="fairway"] .th-env { background: radial-gradient(12% 8% at 65% 52%, rgba(160,230,140,.8), transparent 70%), linear-gradient(90deg, transparent 64.5%, #F4F1E6 64.5% 65.5%, transparent 65.5%) 0 0 / 100% 50% no-repeat, repeating-linear-gradient(180deg, #7CC468 0 10px, #6DB85A 10px 20px) 0 100% / 100% 50% no-repeat, #CFE5F5; }
+@T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(238,245,234,.55) 62%, rgba(238,245,234,.5) 100%); }

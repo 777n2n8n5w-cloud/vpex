@@ -95,7 +95,7 @@ const overflow = page => page.evaluate(() => Math.max(document.documentElement.s
     const ov = await ev(page, () => { const b = document.getElementById('themeCats'); return b.scrollWidth > b.clientWidth ? 'scrolls' : 'fits'; });
     check('the six collection tabs fit or scroll inside their bar (never the page)', (await overflow(page)) <= 1, ov);
     check('no Signature tiles', await ev(page, () => document.querySelectorAll('[data-theme-choice^="sig-"]').length === 0));
-    await click(page, '[data-theme-choice="ember"]', 900);
+    await click(page, '[data-themecat="floor"]', 350); await click(page, '[data-theme-choice="ember"]', 900);
     const s = await ev(page, () => ({ t: document.documentElement.getAttribute('data-theme'), ds: document.documentElement.getAttribute('data-ds'), saved: localStorage.getItem('dovetail_dialer_theme_v1'), env: DSENV.state.name }));
     check('picking a theme applies, saves and mounts its scene', s.t === 'ember' && s.ds === 'ember' && s.saved === 'ember' && s.env === 'embers', s);
     check('picker: no page errors', !errs.length, errs.slice(0, 2));
@@ -124,7 +124,7 @@ const overflow = page => page.evaluate(() => Math.max(document.documentElement.s
     }
   }
   // 3. Retired themes move to their nearest new one
-  for (const [old, now] of [['synthwave', 'afterglow'], ['royal', 'flow'], ['halloween', 'ember'], ['ivory', 'gallery'], ['gameday', 'arena']]) {
+  for (const [old, now] of [['royal', 'flow'], ['ivory', 'gallery'], ['gameday', 'gridiron'], ['cybergrid', 'synthwave'], ['hd_easter', 'bloom']]) {
     const { ctx, page } = await boot(br, { w: 390, theme: old });
     const s = await ev(page, () => ({ t: document.documentElement.getAttribute('data-theme'), ds: document.documentElement.getAttribute('data-ds'), saved: localStorage.getItem('dovetail_dialer_theme_v1') }));
     check('stored ' + old + ' becomes ' + now, s.t === now && s.ds === now && s.saved === now, s);

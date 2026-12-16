@@ -6,3 +6,4 @@
 @T .view-tab.active::after { background: #B5431C; }
 @T .call-btn { border-radius: 999px !important; }
 .th-tile[data-theme-choice="clay"] .th-env { background: linear-gradient(180deg, transparent 40%, rgba(255,255,255,.9) 40% 42%, transparent 42%), linear-gradient(90deg, transparent 20%, rgba(255,255,255,.8) 20% 21%, transparent 21% 79%, rgba(255,255,255,.8) 79% 80%, transparent 80%), linear-gradient(180deg, #CFE6F5 0 30%, #C8693A 30%); }
+@T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(246,234,223,.55) 62%, rgba(246,234,223,.5) 100%); }

@@ -7,3 +7,4 @@
 @T .call-btn { border-radius: 8px !important; text-transform: uppercase; letter-spacing: .05em; }
 @T .lead-name { font-size: clamp(32px, 9.6vw, 50px); line-height: .98; }
 .th-tile[data-theme-choice="hardwood"] .th-env { background: repeating-linear-gradient(90deg, #8A5A2B 0 9px, #9C6631 9px 18px) 0 100% / 100% 50% no-repeat, linear-gradient(180deg, #080503, #1A1009); }
+@T #dsEnv::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, rgba(18,12,7,.55) 62%, rgba(18,12,7,.5) 100%); }

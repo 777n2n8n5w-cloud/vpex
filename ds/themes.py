@@ -144,29 +144,29 @@ t(id='monsoon', col='places', name='Monsoon', mode='dark',
 t(id='dune', col='places', name='Dune', mode='light',
   desc='Desert at midday: warm sand ridges, a white sun and grains of sand carried across on the wind.',
   g='#F3E7D3', p='#FFF9EF', l='#FBF1E2', ink='#2A1A0C', dim='#5E4731', faint='#6E5640',
-  a='#B4501A', a2='#E8A54B', on='#FFFFFF', call='linear-gradient(180deg, #C25A1F 0%, #9E4413 100%)', callInk='#FFFFFF',
+  a='#B4501A', a2='#E8A54B', on='#FFFFFF', call='linear-gradient(180deg, #B3511A 0%, #9E4413 100%)', callInk='#FFFFFF',
   disp=BR, num=BR, env='drift', mo='glide', r=16, dispStretch='88%', dispWeight=760, fonts=['Bricolage Grotesque'],
-  eo=dict(shape='dot', colors=['#C99A5B', '#B88746', '#E0B77A'], dir='right', speed=[0.25, 0.6], size=[0.6, 1.4], n=70, alpha=0.7, decor=['sun', 'dunes']))
+  eo=dict(shape='dot', colors=['#C99A5B', '#B88746', '#E0B77A'], dir='right', speed=[0.25, 0.6], size=[0.6, 1.4], n=70, alpha=0.7, decor=['sun', 'dunes']), tintInk='#873A10')
 t(id='sakura', col='places', name='Sakura', mode='light',
   desc='Cherry blossom season in Kyoto: petals drifting down past soft hills, ink-dark type and a deep plum accent.',
   g='#FBEFF2', p='#FFFFFF', l='#FFF6F8', ink='#2B1420', dim='#634656', faint='#6F5262',
   a='#C2185B', a2='#F48FB1', on='#FFFFFF', call='linear-gradient(180deg, #D81B60 0%, #AD1457 100%)', callInk='#FFFFFF',
   disp="'Young Serif', Georgia, serif", num=SANS, env='drift', mo='silk', r=18, dispWeight=400, fonts=['Young Serif'],
-  eo=dict(shape='petal', colors=['#F8BBD0', '#F48FB1', '#F9D2DE', '#EC91AE'], dir='down', wind=0.45, speed=[0.5, 1.1], size=[4, 7], sway=0.6, spin=1, n=34, decor=['hills', 'branch']))
+  eo=dict(shape='petal', colors=['#F8BBD0', '#F48FB1', '#F9D2DE', '#EC91AE'], dir='down', wind=0.45, speed=[0.5, 1.1], size=[4, 7], sway=0.6, spin=1, n=34, decor=['hills', 'branch']), tintInk='#9C1048')
 t(id='riviera', col='places', name='Riviera', mode='light',
   desc='The Mediterranean in summer: white light, a blue sea rolling in below and a warm gold sun.',
   g='#EAF4FA', p='#FFFFFF', l='#F4F9FC', ink='#0B2233', dim='#3C5568', faint='#4A6375',
   a='#0A5FA8', a2='#F2B84B', on='#FFFFFF', call='linear-gradient(180deg, #0B6CBF 0%, #08528F 100%)', callInk='#FFFFFF',
   disp="'Newsreader', Georgia, serif", num=SANS, env='waves', mo='silk', r=16, dispWeight=500, fonts=['Newsreader', 'Newsreader Italic'],
-  eo=dict(colors=['#0A4F7A', '#1677A8', '#2D9AC8', '#5CC0E0', '#A8E3F2'], top=0.66, decor=['sun']))
+  eo=dict(colors=['#0A4F7A', '#1677A8', '#2D9AC8', '#5CC0E0', '#A8E3F2'], top=0.66, decor=['sun']), tintInk='#084A85')
 t(id='lagoon', col='places', name='Lagoon', mode='light',
   desc='A tropical lagoon: turquoise water, coral light and a palm leaning in at the edge.',
   g='#E6F7F3', p='#FFFFFF', l='#F2FBF9', ink='#062A24', dim='#2F5A52', faint='#3E675F',
-  a='#00796B', a2='#FF8A65', on='#FFFFFF', call='linear-gradient(180deg, #00897B 0%, #00695C 100%)', callInk='#FFFFFF',
+  a='#00796B', a2='#FF8A65', on='#FFFFFF', call='linear-gradient(180deg, #007A6D 0%, #00695C 100%)', callInk='#FFFFFF',
   disp="'Lexend', " + SANS, num="'Lexend', " + SANS, env='waves', mo='glide', r=20, dispWeight=600, fonts=['Lexend'],
   eo=dict(colors=['#00695C', '#00897B', '#26A69A', '#4DD0C1', '#B2F2E8'], top=0.64, decor=['sun', 'palm']))
 
-# ---------------------------------------------------------------- Sports (everyone; no real teams, leagues or logos)
+# ---------------------------------------------------------------- Sports (everyone; no real teams, leagues or logos, tintInk='#005A50')
 AN = "'Anton', Impact, sans-serif"
 SA = "'Saira', " + SANS
 t(id='pitch', col='sports', name='Pitch', mode='dark',
@@ -174,13 +174,13 @@ t(id='pitch', col='sports', name='Pitch', mode='dark',
   g='#07120B', p='#0E1D14', l='#15281C', ink='#F1F8F2', dim='#AFC7B5', faint='#8BA592',
   a='#8BE36B', a2='#FFFFFF', on='#0A1A05', call='linear-gradient(180deg, #A2EC84 0%, #6FCF50 100%)', callInk='#0A1A05',
   disp=AN, num=SA, env='field', mo='snap', r=10, dispWeight=400, upper=True, fonts=['Anton', 'Saira'],
-  eo=dict(kind='pitch', night=True, surface=['#164F27', '#1F6B32']))
+  eo=dict(kind='pitch', night=True, surface=['#164F27', '#1F6B32']), tintInk='#A8F08E')
 t(id='hardwood', col='sports', name='Hardwood', mode='dark',
   desc='Courtside: polished maple, a packed arena and an orange that means business.',
   g='#120C07', p='#1D140C', l='#281C12', ink='#FFF6EC', dim='#D6BFA6', faint='#B09A82',
   a='#FF7A1A', a2='#FFD08A', on='#1A0A00', call='linear-gradient(180deg, #FF8E3A 0%, #F06A0A 100%)', callInk='#1A0A00',
   disp=AN, num=SA, env='field', mo='snap', r=10, dispWeight=400, upper=True, fonts=['Anton', 'Saira'],
-  eo=dict(kind='hardwood', night=True, surface=['#7A4E24', '#B57B3E'], lines='rgba(255,240,220,.55)', horizon=0.4))
+  eo=dict(kind='hardwood', night=True, surface=['#7A4E24', '#B57B3E'], lines='rgba(255,240,220,.55)', horizon=0.4), tintInk='#FFA060')
 t(id='rink', col='sports', name='Rink', mode='light',
   desc='Fresh ice before the puck drops: white and cold blue, red and blue lines, and sharp condensed numbers.',
   g='#EEF4F8', p='#FFFFFF', l='#F5F9FC', ink='#0A1A2A', dim='#3A4E62', faint='#475B6F',
@@ -192,19 +192,19 @@ t(id='gridiron', col='sports', name='Gridiron', mode='dark',
   g='#0A0F0A', p='#121A13', l='#1A241B', ink='#F4F7F0', dim='#B9C4B3', faint='#95A38E',
   a='#F2C230', a2='#FFFFFF', on='#1A1400', call='linear-gradient(180deg, #F8D257 0%, #E6B31C 100%)', callInk='#1A1400',
   disp=AN, num=SA, env='field', mo='snap', r=10, dispWeight=400, upper=True, fonts=['Anton', 'Saira'],
-  eo=dict(kind='gridiron', night=True, surface=['#1B5A27', '#24702F']))
+  eo=dict(kind='gridiron', night=True, surface=['#1B5A27', '#24702F']), tintInk='#F7D257')
 t(id='clay', col='sports', name='Clay', mode='light',
   desc='A clay court in the afternoon sun: terracotta, chalk-white lines and a fresh green.',
   g='#F6EADF', p='#FFFAF5', l='#FBF1E8', ink='#2A140A', dim='#5F4334', faint='#6D4F3F',
   a='#B5431C', a2='#2E7D32', on='#FFFFFF', call='linear-gradient(180deg, #C44D22 0%, #9C3A16 100%)', callInk='#FFFFFF',
   disp=BR, num=BR, env='field', mo='glide', r=14, dispStretch='90%', dispWeight=760, fonts=['Bricolage Grotesque'],
-  eo=dict(kind='clay', surface=['#C8693A', '#D9804F'], horizon=0.5))
+  eo=dict(kind='clay', surface=['#C8693A', '#D9804F'], horizon=0.5), tintInk='#8A3012')
 t(id='fairway', col='sports', name='Fairway', mode='light',
   desc='The first tee on a spring morning: striped fairway, the flag on the green and a quiet club green.',
   g='#EEF5EA', p='#FFFFFF', l='#F6FAF3', ink='#10240F', dim='#3F5A3D', faint='#4D684A',
   a='#1E6B2A', a2='#E8433A', on='#FFFFFF', call='linear-gradient(180deg, #23803A 0%, #185E28 100%)', callInk='#FFFFFF',
   disp="'Newsreader', Georgia, serif", num=SANS, env='field', mo='silk', r=16, dispWeight=500, fonts=['Newsreader', 'Newsreader Italic'],
-  eo=dict(kind='fairway', surface=['#7CC468', '#4E9A3E'], horizon=0.46, decor=['clouds']))
+  eo=dict(kind='fairway', surface=['#7CC468', '#4E9A3E'], horizon=0.46, decor=['clouds']), tintInk='#16521F')
 t(id='pitlane', col='sports', name='Pit Lane', mode='dark',
   desc='Race night: asphalt, a checkered line and lane markings rushing toward you, faster as you pick up the pace.',
   g='#0C0C0E', p='#151518', l='#1E1E23', ink='#F5F5F7', dim='#B9B9C2', faint='#95959F',
@@ -219,13 +219,13 @@ t(id='winter', col='seasons', name='Winter', mode='light',
   g='#E6EEF7', p='#FFFFFF', l='#F4F8FC', ink='#0D1B2E', dim='#3E5068', faint='#4B5D75',
   a='#2357C7', a2='#8FC3FF', on='#FFFFFF', call='linear-gradient(180deg, #2D62D6 0%, #1C47A8 100%)', callInk='#FFFFFF',
   disp=YS, num=SANS, env='drift', mo='silk', r=18, dispWeight=400, fonts=['Young Serif'],
-  eo=dict(shape='snow', colors=['#FFFFFF', '#F3F8FF'], dir='down', wind=0.15, speed=[0.5, 1.3], size=[1.2, 3.4], sway=0.35, n=70, decor=['pines']))
+  eo=dict(shape='snow', colors=['#FFFFFF', '#F3F8FF'], dir='down', wind=0.15, speed=[0.5, 1.3], size=[1.2, 3.4], sway=0.35, n=70, decor=['pines']), tintInk='#1A44A0')
 t(id='christmas', col='seasons', name='Holiday', mode='dark',
   desc='Christmas Eve: evergreen and berry red, a string of lights along the top and snow falling past the window.',
   g='#0B1410', p='#121F18', l='#1A2B21', ink='#FFF8EE', dim='#D6CBB8', faint='#B2A794',
-  a='#F0464F', a2='#F4C95D', on='#1A0003', call='linear-gradient(180deg, #F7D570 0%, #E8B53C 100%)', callInk='#1A1000',
+  a='#FF6B72', a2='#F4C95D', on='#1A0003', call='linear-gradient(180deg, #F7D570 0%, #E8B53C 100%)', callInk='#1A1000',
   disp=YS, num=SANS, env='drift', mo='silk', r=16, dispWeight=400, fonts=['Young Serif'],
-  eo=dict(shape='snow', colors=['#FFFFFF', '#FFF3D6'], dir='down', wind=0.1, speed=[0.5, 1.2], size=[1, 3], sway=0.3, n=60, decor=['lights']))
+  eo=dict(shape='snow', colors=['#FFFFFF', '#FFF3D6'], dir='down', wind=0.1, speed=[0.5, 1.2], size=[1, 3], sway=0.3, n=60, decor=['lights']), tintInk='#FF8A90')
 t(id='halloween', col='seasons', name='Halloween', mode='dark',
   desc='Hallows’ eve: a huge moon, fog on the hills, bats crossing the sky and a pumpkin orange.',
   g='#0E0814', p='#18101F', l='#22162C', ink='#FFF4E8', dim='#D6C2B4', faint='#B09C8E',
@@ -253,15 +253,15 @@ t(id='harvest', col='seasons', name='Harvest', mode='dark',
 t(id='bloom', col='seasons', name='Bloom', mode='light',
   desc='Spring: fresh green hills and blossom on the breeze, with a garden green for what matters.',
   g='#F1F7EC', p='#FFFFFF', l='#F7FBF4', ink='#14260F', dim='#43593D', faint='#50664A',
-  a='#2E7D32', a2='#F48FB1', on='#FFFFFF', call='linear-gradient(180deg, #388E3C 0%, #2A6E2E 100%)', callInk='#FFFFFF',
+  a='#2E7D32', a2='#F48FB1', on='#FFFFFF', call='linear-gradient(180deg, #2F7D33 0%, #2A6E2E 100%)', callInk='#FFFFFF',
   disp=YS, num=SANS, env='drift', mo='glide', r=20, dispWeight=400, fonts=['Young Serif'],
-  eo=dict(shape='petal', colors=['#F8BBD0', '#FFF59D', '#FFFFFF', '#F3C1D6'], dir='down', wind=0.3, speed=[0.4, 0.9], size=[3.5, 6], sway=0.5, n=28, decor=['hills']))
+  eo=dict(shape='petal', colors=['#F8BBD0', '#FFF59D', '#FFFFFF', '#F3C1D6'], dir='down', wind=0.3, speed=[0.4, 0.9], size=[3.5, 6], sway=0.5, n=28, decor=['hills']), tintInk='#1F5E23')
 t(id='heatwave', col='seasons', name='Heatwave', mode='light',
   desc='High summer: a big white sun, air that shimmers and a burnt orange that matches the day.',
   g='#FFF1DE', p='#FFFBF5', l='#FFF5E8', ink='#2B1300', dim='#63412A', faint='#704E36',
-  a='#C2410C', a2='#FFB703', on='#FFFFFF', call='linear-gradient(180deg, #D9480F 0%, #B23A08 100%)', callInk='#FFFFFF',
+  a='#C2410C', a2='#FFB703', on='#FFFFFF', call='linear-gradient(180deg, #C4400C 0%, #B23A08 100%)', callInk='#FFFFFF',
   disp=BR, num=BR, env='drift', mo='glide', r=20, dispStretch='85%', dispWeight=780, fonts=['Bricolage Grotesque'],
-  eo=dict(shape='mote', colors=['#FFC864', '#FFB347', '#FFE0A0'], dir='float', size=[3, 7], n=26, decor=['sun', 'haze']))
+  eo=dict(shape='mote', colors=['#FFC864', '#FFB347', '#FFE0A0'], dir='float', size=[3, 7], n=26, decor=['sun', 'haze']), tintInk='#9A3208')
 t(id='valentine', col='seasons', name='Valentine', mode='dark',
   desc='Roses and late-night pink: hearts drifting up behind the work, a few more with every call.',
   g='#160710', p='#210C18', l='#2C1222', ink='#FFF0F5', dim='#E2BCCB', faint='#BC96A6',
@@ -278,9 +278,9 @@ t(id='synthwave', col='styles', name='Synthwave', mode='dark',
   eo=dict(line='#FF3DD8', haze='#2A0838', horizon=0.62, decor=['stars', 'sun', 'ridge']))
 t(id='arcade', col='styles', name='Arcade', mode='dark',
   desc='An arcade cabinet: pixel stars stream past, invaders march across the top, and every call blasts one.',
-  g='#05050C', p='#0D0D1A', l='#151528', ink='#F4F4FF', dim='#B8B8DA', faint='#9090B8',
+  g='#05050C', p='#0D0D1A', l='#151528', ink='#F4F4FF', dim='#C6C6E6', faint='#9C9CC4',
   a='#39FF14', a2='#FF2E97', on='#031400', call='linear-gradient(180deg, #5CFF3A 0%, #25D60A 100%)', callInk='#031400',
-  disp="'Silkscreen', 'Oxanium', monospace", num="'Silkscreen', 'Oxanium', monospace", env='pixels', mo='snap', r=0, dispWeight=400, upper=True, fonts=['Silkscreen', 'Oxanium'])
+  disp="'Silkscreen', 'Oxanium', monospace", num="'Silkscreen', 'Oxanium', monospace", env='pixels', mo='snap', r=0, dispWeight=400, upper=True, fonts=['Silkscreen', 'Oxanium'], tintInk='#7DFF62')
 t(id='terminal', col='styles', name='Terminal', mode='dark',
   desc='Green on black: characters rain down the screen like a server room at 3 a.m., and every call floods a column.',
   g='#020A05', p='#06140B', l='#0B1E12', ink='#D9FFE6', dim='#8FD9A8', faint='#6FBE8A',
@@ -306,7 +306,7 @@ t(id='pop', col='styles', name='Pop', mode='light',
   desc='A comic-book page: halftone dots, sunburst rays, heavy black lines and a sound effect for every call.',
   g='#FFF4D6', p='#FFFFFF', l='#FFF9EA', ink='#121212', dim='#3D3D3D', faint='#4C4C4C',
   a='#D81F27', a2='#1E5EFF', on='#FFFFFF', call='linear-gradient(180deg, #FFDE2E 0%, #FFC800 100%)', callInk='#121212',
-  disp=AN, num=AN, env='halftone', mo='snap', r=6, dispWeight=400, upper=True, fonts=['Anton'], line='#121212')
+  disp=AN, num=AN, env='halftone', mo='snap', r=6, dispWeight=400, upper=True, fonts=['Anton'], line='#121212', tintInk='#B0141B')
 t(id='vapor', col='styles', name='Vapor', mode='light',
   desc='Pastel vaporwave: a lilac sky, a pink grid and outlined shapes drifting slowly through.',
   g='#F3E9FF', p='#FFFFFF', l='#FAF5FF', ink='#241233', dim='#574568', faint='#654F78',
