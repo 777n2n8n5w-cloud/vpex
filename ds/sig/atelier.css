@@ -6,12 +6,12 @@
   repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.32) 35px, rgba(255,255,255,.58) 36px, rgba(255,255,255,.32) 37px, transparent 38px),
   repeating-linear-gradient(45deg, rgba(60,56,52,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(255,255,255,.04) 0 1px, transparent 1px 4px),
   radial-gradient(120% 90% at 30% 20%, #E2DFDA, #CFCBC5); }
-@T .dse-at-lining { right: -16vmin; top: -40vmin; width: 34vmin; height: 86vmin; transform: rotate(38deg); overflow: hidden;
-  background: linear-gradient(100deg, #4A0F1A 0%, #7A1F2E 30%, #A9384A 46%, #7A1F2E 62%, #571320 100%); box-shadow: -14px 0 30px rgba(40,10,16,.35), inset 10px 0 18px rgba(0,0,0,.3); }
+@T .dse-at-lining { right: 0; top: 0; width: max(18vmin, 120px); height: max(18vmin, 120px); overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: linear-gradient(225deg, #4A0F1A 0%, #7A1F2E 34%, #A9384A 52%, #7A1F2E 70%, #571320 100%); }
 @T .dse-at-lining::after { content: ""; position: absolute; inset: -40% 0; background: linear-gradient(170deg, transparent 40%, rgba(255,220,225,.28) 50%, transparent 60%); }
 @T[data-motion="on"] .dse-at-lining::after { animation: dsAtSheen 14s ease-in-out infinite alternate; }
 @keyframes dsAtSheen { from { transform: translate3d(0, -18%, 0); } to { transform: translate3d(0, 18%, 0); } }
-@T .dse-at-stitch { position: absolute; left: 14px; top: 0; bottom: 0; border-left: 2px dashed rgba(255,238,228,.62); display: block; }
+@T .dse-at-stitch { position: absolute; left: 0; top: 0; width: 142%; height: 0; border-top: 2px dashed rgba(255,238,228,.62); display: block; transform-origin: 0 0; transform: translateX(18px) rotate(45deg); }
 @T .dse-at-tape { left: -1vw; bottom: 3vh; width: 104vw; height: 34px; transform: rotate(-1.6deg); transform-origin: 0 100%; }
 @T .dse-at-roll { position: absolute; left: 0; top: 0; bottom: 0; width: calc(18% + 82% * var(--at-g, 0)); overflow: hidden; transition: width 1.6s cubic-bezier(.3,1.1,.4,1);
   background: repeating-linear-gradient(90deg, rgba(20,18,16,.85) 0 1px, transparent 1px 9.6px) 0 0 / 100% 8px no-repeat, repeating-linear-gradient(90deg, rgba(20,18,16,.9) 0 1.5px, transparent 1.5px 48px) 0 0 / 100% 14px no-repeat,
@@ -22,9 +22,8 @@
 @T .dse-at-chalk path { fill: none; stroke: color-mix(in srgb, var(--fc) 55%, #FFFFFF); stroke-width: 5; stroke-linecap: round; opacity: .85; stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len);
   animation: dsAtChalk 3s ease-out forwards; }
 @keyframes dsAtChalk { 0% { stroke-dashoffset: var(--len); opacity: .85; } 25% { stroke-dashoffset: 0; opacity: .85; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@media (max-width: 760px) { @T .dse-at-lining { right: -20vmin; top: -48vmin; } }
 
-@T { --ds-crown: linear-gradient(90deg, #7A1F2E, #A9384A 50%, #7A1F2E); --ds-key: rgba(255,255,255,.6); --ds-rim: rgba(28,27,26,.06); }
+@T { --ds-bar: rgba(232,230,226,.8); --ds-crown: linear-gradient(90deg, #7A1F2E, #A9384A 50%, #7A1F2E); --ds-key: rgba(255,255,255,.6); --ds-rim: rgba(28,27,26,.06); }
 @T #mainArea .card:not(.done-panel) { background: #F4F2EE !important; }
 @T #mainArea .card:not(.done-panel)::after { background: radial-gradient(110% 60% at 30% -10%, var(--ds-key), transparent 60%); outline: 1.5px dashed rgba(122,31,46,.32); outline-offset: -9px; border-radius: inherit; }
 @T .lead-name { font-weight: 400; letter-spacing: -0.01em; font-size: clamp(32px, 9.4vw, 48px); line-height: 1; }

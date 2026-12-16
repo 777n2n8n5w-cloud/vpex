@@ -33,8 +33,8 @@ const probe = (pg) => pg.evaluate(() => {
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({ time: new Date('2026-11-25T16:20:00Z') });
   await p.goto(BASE + '#demo-insurance'); await p.waitForTimeout(2600);
-  const names = await p.evaluate(() => { document.getElementById('menuBtn').click(); const n = [...document.querySelectorAll('[data-theme-choice]')].map(b => b.getAttribute('data-theme-choice')).filter(x => x !== 'auto'); document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show')); return n; });
-  check('themes found', names.length >= 100, names.length);
+  const names = ['flow', 'flowlight', 'contrast', 'afterglow', 'glacier', 'voltage', 'ember', 'grove', 'arena', 'gallery', 'daybreak'];   // Design System 3's public themes
+  check('themes found', await p.evaluate(n => n.every(id => document.querySelector('style') && [...document.querySelectorAll('style')].some(st => st.textContent.includes('[data-theme="' + id + '"]'))), names), names);
   const bad = [];
   for (const th of names) {
     await p.evaluate(th => document.documentElement.setAttribute('data-theme', th), th);

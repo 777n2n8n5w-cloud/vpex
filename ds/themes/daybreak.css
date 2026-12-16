@@ -17,7 +17,7 @@
 @T .dse-db-glow.on { animation: dsFlare 1.6s ease-out both; }
 
 @T { --ds-crown: linear-gradient(90deg, transparent, #8E7CFF 20%, #5A48D8 50%, #FFB347 85%, transparent); --ds-key: rgba(255,255,255,.9); --ds-rim: rgba(255,255,255,.7);
-     --ds-bar: rgba(246,243,252,.6); }
+     --ds-bar: rgba(246,243,252,.82); }
 @T #mainArea .card:not(.done-panel) { background: linear-gradient(170deg, rgba(255,255,255,.82), rgba(250,248,255,.66)) !important;
   -webkit-backdrop-filter: saturate(1.4) blur(22px); backdrop-filter: saturate(1.4) blur(22px); }
 @T .lead-name { letter-spacing: -0.03em; font-weight: 600; }

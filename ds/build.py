@@ -32,7 +32,7 @@ def solid(c, fb):
     return c if c.startswith('#') else fb
 
 DARK_STATUS = dict(interested='#3FD68F', notinterested='#F56E84', voicemail='#F0A944', noanswer='#8F97BC', badnum='#F28B4E', callback='#7FAEFF')
-LIGHT_STATUS = dict(interested='#0B7A4D', notinterested='#C2334F', voicemail='#8C5A00', noanswer='#5A6385', badnum='#AE4A20', callback='#2D55C8')
+LIGHT_STATUS = dict(interested='#0B7A4D', notinterested='#B02643', voicemail='#8C5A00', noanswer='#5A6385', badnum='#AE4A20', callback='#2D55C8')
 
 def tokens(t):
     dark = t['mode'] == 'dark'; g = t['g']; p = t['p']; l = t['l']; ink = t['ink']; a = t['a']; a2 = t.get('a2', a)
@@ -94,7 +94,7 @@ def tokens(t):
     v['--ds-sheet'] = (mix(ps, 86) if glass else ps)
     v['--ds-sheet-blur'] = 'saturate(1.4) blur(26px)' if glass else 'none'
     v['--ds-toast'] = mix(ls, 90)
-    v['--ds-bar'] = mix(g, 70)
+    v['--ds-bar'] = mix(g, 70 if dark else 84)
     v['--ds-disp'] = t['disp']; v['--ds-num'] = t['num']
     if t.get('dispStretch'): v['--ds-disp-stretch'] = t['dispStretch']
     v['--ds-disp-weight'] = str(t.get('dispWeight', 800))

@@ -21,7 +21,7 @@
 @T .dse-hz-ridge.r0 { height: 30%; opacity: .95; } @T .dse-hz-ridge.r1 { height: 24%; } @T .dse-hz-ridge.r2 { height: 17%; }
 @media (min-width: 900px) { @T .dse-hz-ridge.r0 { height: 26%; } @T .dse-hz-ridge.r1 { height: 20%; } @T .dse-hz-ridge.r2 { height: 13%; } }
 
-@T { --ds-crown: linear-gradient(90deg, #FF6F7D, #FF8A66 40%, #FFB86B 70%, #A77BFF); --ds-key: rgba(255,138,102,.18); --ds-rim: rgba(255,138,102,.10);
+@T { --ds-halo: 0 0 2px #120A1B, 0 0 8px #120A1B, 0 0 16px rgba(18,10,27,.95), 0 0 28px rgba(18,10,27,.8); --ds-crown: linear-gradient(90deg, #FF6F7D, #FF8A66 40%, #FFB86B 70%, #A77BFF); --ds-key: rgba(255,138,102,.18); --ds-rim: rgba(255,138,102,.10);
      --ds-plate: rgba(34,20,46,.82); --ds-blur: saturate(1.3) blur(14px); }
 @T #mainArea .card:not(.done-panel) { background: linear-gradient(170deg, rgba(48,26,60,.92) 0%, rgba(30,17,40,.94) 60%) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 @T .lead-name { letter-spacing: -0.02em; }
@@ -29,3 +29,5 @@
 @T .brand .name { background: linear-gradient(90deg, #FFB86B, #FF8A66 45%, #C08BFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @T .view-tab.active::after { background: linear-gradient(90deg, #FF6F7D, #FFB86B); }
 @T .call-btn { border-radius: 999px !important; }
+/* on a phone the lists run over the horizon: a dusk veil keeps the glow behind the words, not in them */
+@media (max-width: 760px) { @T #dsEnv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(18,10,27,.42) 72%, rgba(18,10,27,.3) 100%); } }

@@ -53,7 +53,7 @@ t(id='flow', col='essentials', name='VPEX', mode='dark',
   disp=SANS, num=SANS, env='meridian', mo='silk', r=14, dispStretch='122%', dispWeight=800)
 t(id='flowlight', col='essentials', name='VPEX Light', mode='light',
   desc='Daylight VPEX: porcelain white, navy ink, and a gold signal that never shouts.',
-  g='#EEF0F7', p='#FFFFFF', l='#F5F6FB', ink='#0C1230', dim='#46507A', faint='#5F688F',
+  g='#EEF0F7', p='#FFFFFF', l='#F5F6FB', ink='#0C1230', dim='#46507A', faint='#535C82',
   a='#1C2A86', a2='#D9A93A', on='#FFFFFF', call='linear-gradient(180deg, #24339A 0%, #121B5C 100%)', callInk='#FFFFFF',
   disp=SANS, num=SANS, env='daylight', mo='silk', r=14, dispStretch='122%', dispWeight=800, gold='#8A6410')
 t(id='contrast', col='essentials', name='High contrast', mode='dark',
@@ -66,45 +66,45 @@ t(id='contrast', col='essentials', name='High contrast', mode='dark',
 # ---------------------------------------------------------------- Floor collection (everyone)
 t(id='afterglow', col='floor', name='Afterglow', mode='dark',
   desc='The last minutes of a desert sunset: coral and violet light along a horizon that brightens with every call.',
-  g='#120A1B', p='#1B1127', l='#261833', ink='#FFF1EE', dim='#D4B8CB', faint='#A98EA4',
+  g='#120A1B', p='#1B1127', l='#261833', ink='#FFF1EE', dim='#D4B8CB', faint='#B399AE',
   a='#FF8A66', a2='#A77BFF', on='#22060D', call='linear-gradient(100deg, #FF6F7D 0%, #FF8A66 45%, #FFB86B 100%)', callInk='#2A0710',
   disp="'Bricolage Grotesque', " + SANS, num="'Bricolage Grotesque', " + SANS, env='horizon', mo='glide', r=18, dispStretch='88%', dispWeight=780,
   fonts=['Bricolage Grotesque'])
 t(id='glacier', col='floor', name='Glacier', mode='light',
   desc='Ice, light and depth: frosted glass slabs over slow refractions, with a cold-water blue for what matters.',
-  g='#E4EEF5', p='rgba(255,255,255,.66)', pSolid='#F6FAFD', l='#FFFFFF', ink='#0A1C2B', dim='#40596B', faint='#587184',
-  a='#0B79B8', a2='#5FD3E6', on='#FFFFFF', call='linear-gradient(180deg, #1690D6 0%, #0B6FAE 100%)', callInk='#FFFFFF',
-  disp="'Sora', " + SANS, num="'Sora', " + SANS, env='facets', mo='glide', r=20, glass=True, dispWeight=700, fonts=['Sora'])
+  g='#E4EEF5', p='rgba(255,255,255,.66)', pSolid='#F6FAFD', l='#FFFFFF', ink='#0A1C2B', dim='#3A5264', faint='#465F71',
+  a='#0A68A0', a2='#5FD3E6', on='#FFFFFF', call='linear-gradient(180deg, #0B74B4 0%, #085A8E 100%)', callInk='#FFFFFF',
+  disp="'Sora', " + SANS, num="'Sora', " + SANS, env='facets', mo='glide', r=20, glass=True, dispWeight=700, fonts=['Sora'], tintInk='#085A8E')
 t(id='voltage', col='floor', name='Voltage', mode='dark',
   desc='A live circuit: current runs along the traces behind the app, and every call you log sends a pulse through it.',
-  g='#04060E', p='#0A0F1F', l='#111A33', ink='#EAF2FF', dim='#93A6CB', faint='#6E82A8',
+  g='#04060E', p='#0A0F1F', l='#111A33', ink='#EAF2FF', dim='#93A6CB', faint='#8094B8',
   a='#4F8BFF', a2='#7DF2FF', on='#020615', call='linear-gradient(180deg, #6EA0FF 0%, #3D74F2 100%)', callInk='#020615',
-  disp="'Oxanium', " + SANS, num="'Oxanium', " + SANS, env='circuit', mo='snap', r=8, dispWeight=700, fonts=['Oxanium'])
+  disp="'Oxanium', " + SANS, num="'Oxanium', " + SANS, env='circuit', mo='snap', r=8, dispWeight=700, fonts=['Oxanium'], tintInk='#8DB4FF')
 t(id='ember', col='floor', name='Ember', mode='dark',
   desc='A forge at night: charcoal, copper and sparks that rise faster as your calls heat up.',
-  g='#0F0B09', p='#18120E', l='#231A15', ink='#F7EEE6', dim='#C7B09C', faint='#9C8674',
+  g='#0F0B09', p='#18120E', l='#231A15', ink='#F7EEE6', dim='#C7B09C', faint='#A8927F',
   a='#FF8A3D', a2='#FFC56B', on='#1A0A02', call='linear-gradient(180deg, #FFB25E 0%, #FF7A2E 60%, #E25A1C 100%)', callInk='#1A0A02',
   disp="'Gloock', Georgia, serif", num=SANS, env='embers', mo='glide', r=12, dispWeight=400, fonts=['Gloock'])
 t(id='grove', col='floor', name='Grove', mode='dark',
   desc='Under a forest canopy: deep green shade, dappled sunlight drifting across the app, and a calm that lasts all day.',
-  g='#07120D', p='#0E1B14', l='#15261C', ink='#EDF5EE', dim='#A9C1AE', faint='#7F9A86',
+  g='#07120D', p='#0E1B14', l='#15261C', ink='#EDF5EE', dim='#A9C1AE', faint='#8BA592',
   a='#F2CE7E', a2='#79D9A0', on='#14200F', call='linear-gradient(180deg, #F7DA94 0%, #E8BE62 100%)', callInk='#14200F',
   disp="'Young Serif', Georgia, serif", num=SANS, env='canopy', mo='glide', r=22, dispWeight=400, fonts=['Young Serif'])
 t(id='arena', col='floor', name='Arena', mode='dark',
   desc='Game night under the lights: floodlights sweep the stands and your numbers read like the scoreboard.',
-  g='#090C11', p='#10151E', l='#18202D', ink='#F3F6FB', dim='#9EAABE', faint='#75839A',
-  a='#FF5B2E', a2='#FFFFFF', on='#FFFFFF', call='linear-gradient(180deg, #FF7449 0%, #F2421A 100%)', callInk='#FFFFFF',
-  disp="'Anton', Impact, sans-serif", num="'Saira', " + SANS, env='floodlights', mo='snap', r=10, dispWeight=400, upper=True, fonts=['Anton', 'Saira'])
+  g='#090C11', p='#10151E', l='#18202D', ink='#F3F6FB', dim='#AAB5C8', faint='#8592A8',
+  a='#FF5B2E', a2='#FFFFFF', on='#160500', call='linear-gradient(180deg, #FF7449 0%, #F2421A 100%)', callInk='#160500',
+  disp="'Anton', Impact, sans-serif", num="'Saira', " + SANS, env='floodlights', mo='snap', r=10, dispWeight=400, upper=True, fonts=['Anton', 'Saira'], tintInk='#FF8A66')
 t(id='gallery', col='floor', name='Gallery', mode='light',
   desc='A white gallery wall with daylight moving across it through a tall window. Ink-black type and one deep blue.',
-  g='#F1F1EF', p='#FFFFFF', l='#F7F7F5', ink='#101010', dim='#545454', faint='#6A6A6A',
+  g='#F1F1EF', p='#FFFFFF', l='#F7F7F5', ink='#101010', dim='#4A4A4A', faint='#595959',
   a='#1F3BD6', a2='#1F3BD6', on='#FFFFFF', call='#101010', callInk='#FFFFFF',
   disp="'Newsreader', Georgia, serif", num=SANS, env='window', mo='still', r=4, dispWeight=500, fonts=['Newsreader', 'Newsreader Italic'])
 t(id='daybreak', col='floor', name='Daybreak', mode='light',
   desc='A sky that keeps your hours: dawn rose in the morning, clear blue at noon, lilac at dusk, with clouds drifting past.',
-  g='#EEE8F6', p='rgba(255,255,255,.72)', pSolid='#FBF9FE', l='#FFFFFF', ink='#1C1838', dim='#514A73', faint='#6A6390',
+  g='#EEE8F6', p='rgba(255,255,255,.72)', pSolid='#FBF9FE', l='#FFFFFF', ink='#1C1838', dim='#4A436B', faint='#57507C',
   a='#5A48D8', a2='#FFB347', on='#FFFFFF', call='linear-gradient(180deg, #6C5BEA 0%, #4D3BC7 100%)', callInk='#FFFFFF',
-  disp="'Lexend', " + SANS, num="'Lexend', " + SANS, env='sky', mo='glide', r=22, glass=True, dispWeight=600, fonts=['Lexend'])
+  disp="'Lexend', " + SANS, num="'Lexend', " + SANS, env='sky', mo='glide', r=22, glass=True, dispWeight=600, fonts=['Lexend'], tintInk='#4535B8')
 
 # ---------------------------------------------------------------- Signature (owner only; sig.css)
 t(id='sig-penthouse', col='sig', name='Penthouse', mode='dark',
@@ -114,27 +114,27 @@ t(id='sig-penthouse', col='sig', name='Penthouse', mode='dark',
   disp="'Cormorant Garamond', Georgia, serif", num=SANS, env='skyline', mo='silk', r=16, glass=True, dispWeight=600, fonts=['Cormorant Garamond', 'Cormorant Garamond Italic'])
 t(id='sig-strongroom', col='sig', name='Strongroom', mode='dark',
   desc='A private bank vault: gunmetal, engraved steel and bullion gold. The Call button is the vault dial; your goal swings the door open.',
-  g='#0A0B0C', p='#141618', l='#1D2023', ink='#EEEAE2', dim='#B5AEA2', faint='#8C867C',
+  g='#0A0B0C', p='#141618', l='#1D2023', ink='#EEEAE2', dim='#B5AEA2', faint='#9A948A',
   a='#D9B35F', a2='#9AA3AD', on='#161005', call='linear-gradient(180deg, #ECCC85 0%, #C99A3F 100%)', callInk='#161005',
   disp="'Cinzel', Georgia, serif", num=SANS, env='vault', mo='silk', r=10, dispWeight=600, fonts=['Cinzel'])
 t(id='sig-orbit', col='sig', name='Orbit', mode='dark',
   desc='Mission control in deep space: a satellite circles your lead for every call today, and radar sweeps the Call button.',
-  g='#020309', p='rgba(10,14,30,.72)', pSolid='#0A0E1E', l='rgba(20,28,56,.74)', ink='#E8F1FF', dim='#93A8CE', faint='#6B81A8',
+  g='#020309', p='rgba(10,14,30,.72)', pSolid='#0A0E1E', l='rgba(20,28,56,.74)', ink='#E8F1FF', dim='#93A8CE', faint='#7E93B8',
   a='#62E6FF', a2='#FFB347', on='#00141B', call='linear-gradient(180deg, #8AF0FF 0%, #3FC9EE 100%)', callInk='#00141B',
   disp="'Michroma', " + SANS, num="'Michroma', " + SANS, env='orbit', mo='snap', r=12, glass=True, dispWeight=400, fonts=['Michroma'])
 t(id='sig-monolith', col='sig', name='Monolith', mode='light',
   desc='Polished concrete and one beam of sunlight crossing it slowly through the day. Silent, architectural, enormous type.',
-  g='#D7D5D0', p='#E9E7E2', l='#F3F1EC', ink='#121212', dim='#4A4845', faint='#5E5B57',
+  g='#D7D5D0', p='#E9E7E2', l='#F3F1EC', ink='#121212', dim='#42403D', faint='#504D49',
   a='#121212', a2='#F2B23C', on='#F3F1EC', call='#121212', callInk='#F3F1EC',
   disp=SANS, num=SANS, env='beam', mo='still', r=2, dispStretch='125%', dispWeight=850, gold='#8A5A00')
 t(id='sig-mercury', col='sig', name='Mercury', mode='dark',
   desc='Liquid metal: chrome pools drift and merge behind smoked glass, and every edge catches an oil-slick shimmer.',
-  g='#08080A', p='rgba(20,20,24,.68)', pSolid='#141418', l='rgba(36,36,42,.72)', ink='#F2F3F7', dim='#B4B7C2', faint='#8A8D98',
+  g='#08080A', p='rgba(20,20,24,.68)', pSolid='#141418', l='rgba(36,36,42,.72)', ink='#F2F3F7', dim='#B4B7C2', faint='#9A9DA8',
   a='#C7D2E6', a2='#B79CFF', on='#0B0B0E', call='linear-gradient(180deg, #FBFCFF 0%, #C9CFDA 38%, #8B92A1 62%, #E7EBF2 100%)', callInk='#0B0B0E',
   disp="'Unbounded', " + SANS, num="'Unbounded', " + SANS, env='mercury', mo='silk', r=24, glass=True, dispWeight=600, fonts=['Unbounded'])
 t(id='sig-atelier', col='sig', name='Atelier', mode='light',
   desc="A tailor's atelier: grey chalk-stripe suiting, hand stitching, an oxblood silk lining, and a tape measure that runs to your goal.",
-  g='#E4E2DE', p='#F1EFEB', l='#F8F6F2', ink='#1C1B1A', dim='#4F4B47', faint='#66615C',
+  g='#E4E2DE', p='#F1EFEB', l='#F8F6F2', ink='#1C1B1A', dim='#47433F', faint='#57524D',
   a='#7A1F2E', a2='#2B2A29', on='#FFF8F3', call='linear-gradient(180deg, #8E2738 0%, #6A1826 100%)', callInk='#FFF8F3',
   disp="'Libre Caslon Display', Georgia, serif", num=SANS, env='atelier', mo='silk', r=6, dispWeight=400, fonts=['Libre Caslon Display'])
 

@@ -71,7 +71,7 @@ const GH = { workflow_runs: [
   const br = await chromium.launch();
   const OWNER = { uid: 'vOwn', email: 'vincent@dovetail-f863c.firebaseapp.com' };
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
-  for (const [th, w] of [['starfighter', 1280], ['flowlight', 1280], ['neobrutalism', 390], ['wabisabi', 1280], ['sig-urushi', 1280], ['sig-amalfi', 390], ['', 1280]]) {
+  for (const [th, w] of [['voltage', 1280], ['flowlight', 1280], ['gallery', 390], ['daybreak', 1280], ['sig-strongroom', 1280], ['sig-atelier', 390], ['', 1280]]) {
     const tag = (th || 'auto') + ' ' + w + ': ';
     const ctx = await br.newContext({ viewport: { width: w, height: 860 }, isMobile: w < 500, hasTouch: w < 500, timezoneId: 'America/New_York' });
     const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));

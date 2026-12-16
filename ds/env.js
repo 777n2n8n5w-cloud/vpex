@@ -100,7 +100,7 @@
       document.addEventListener("pointerdown", function () { setTimeout(start, 0); }, { passive: true });
       S.poll = setInterval(readVars, 2500);
     }
-    return { register: function (n, f) { S.scenes[n] = f; if (S.name === n || (S.root && !S.cur)) { S.name = ""; mount(); } }, boot: boot, mount: mount, pulse: pulse, state: S };
+    return { refresh: readVars, register: function (n, f) { S.scenes[n] = f; if (S.name === n || (S.root && !S.cur)) { S.name = ""; mount(); } }, boot: boot, mount: mount, pulse: pulse, state: S };
   })();
   window.DSENV = DSENV;
 

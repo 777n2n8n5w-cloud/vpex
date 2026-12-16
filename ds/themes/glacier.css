@@ -19,7 +19,7 @@
 @keyframes dsGlRipple { from { transform: scale(.3); opacity: .9; } to { transform: scale(7); opacity: 0; } }
 
 @T { --ds-crown: linear-gradient(90deg, transparent, #5FD3E6 25%, #0B79B8 60%, transparent); --ds-key: rgba(255,255,255,.9); --ds-rim: rgba(255,255,255,.75);
-     --ds-bar: rgba(238,245,250,.62); }
+     --ds-bar: rgba(238,245,250,.82); }
 @T #mainArea .card:not(.done-panel) { background: linear-gradient(165deg, rgba(255,255,255,.80) 0%, rgba(244,250,253,.64) 60%, rgba(226,242,249,.6) 100%) !important;
   -webkit-backdrop-filter: saturate(1.5) blur(20px); backdrop-filter: saturate(1.5) blur(20px); }
 @T .lead-name { letter-spacing: -0.035em; font-weight: 700; }
