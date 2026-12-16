@@ -28,8 +28,7 @@ const sheet = page => page.evaluate(() => {
   const m = document.getElementById('infoModal'), b = document.getElementById('infoModalBody');
   const no = document.getElementById('gateNo'), go = b.querySelector('.gate-call');
   const lum = c => { const k = /^color\(/.test(c) ? 1 : 255; const v = c.replace(/^color\(srgb/, '').match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= k; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const con = el => { if (!el) return null; const cs = getComputedStyle(el); const L1 = lum(cs.color); let bg = cs.backgroundColor, p = el; const see = c => { if (/transparent/.test(c)) return true; const m = c.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)|\/\s*([\d.]+)\)/); return !!m && +(m[1] || m[2]) < 0.5; };   // a light tonal fill shows what's under it
-    while (p && see(bg)) { p = p.parentElement; bg = p ? getComputedStyle(p).backgroundColor : 'rgb(255,255,255)'; } const L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+  const con = el => { if (!el) return null; const cs = getComputedStyle(el); const L1 = lum(cs.color); let bg = cs.backgroundColor, p = el; while (p && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { p = p.parentElement; bg = p ? getComputedStyle(p).backgroundColor : 'rgb(255,255,255)'; } const L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
   const r = el => el ? Math.round(el.getBoundingClientRect().height) : 0;
   return { open: m.classList.contains('show'), title: (b.querySelector('h3') || {}).textContent, msg: (b.querySelector('.modal-sub') || {}).textContent,
     no: no && no.textContent, noPrimary: !!no && no.classList.contains('btn-primary'), go: go && go.textContent, goPrimary: !!go && go.classList.contains('btn-primary'), realTel: window.__realTel || 0, noH: r(no), goH: r(go), conNo: con(no), conGo: con(go),

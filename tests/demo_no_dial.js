@@ -25,7 +25,7 @@ const toast = page => page.evaluate(() => { const t = document.getElementById('t
 const nudge = page => page.evaluate(() => {
   const n = document.getElementById('demoNudge'); if (!n || n.style.display === 'none') return null;
   const lum = c => { const k = /^color\(/.test(c) ? 1 : 255; const v = c.replace(/^color\(srgb/, '').match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= k; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const con = el => { const cs = getComputedStyle(el); const L1 = lum(cs.color); let bg = cs.backgroundColor, p = el; while (p && ((c => { if (/transparent/.test(c)) return true; const m = c.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)|\/\s*([\d.]+)\)/); return !!m && +(m[1] || m[2]) < 0.5; })(bg))) { p = p.parentElement; bg = p ? getComputedStyle(p).backgroundColor : 'rgb(255,255,255)'; } const L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+  const con = el => { const cs = getComputedStyle(el); const L1 = lum(cs.color); let bg = cs.backgroundColor, p = el; while (p && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { p = p.parentElement; bg = p ? getComputedStyle(p).backgroundColor : 'rgb(255,255,255)'; } const L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
   const b = n.getBoundingClientRect(), t = document.getElementById('dnTrial'), l = document.getElementById('dnLater');
   return { text: n.innerText.replace(/\n/g, ' / '), role: n.getAttribute('role'), inView: b.top >= 0 && b.bottom <= innerHeight + 1 && b.left >= 0 && b.right <= innerWidth + 1,
     tH: Math.round(t.getBoundingClientRect().height), lH: Math.round(l.getBoundingClientRect().height),

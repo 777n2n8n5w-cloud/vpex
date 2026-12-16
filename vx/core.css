@@ -44,7 +44,7 @@ html[data-motion="on"] #vxAtmo::after { animation: vxDriftB calc(var(--vx-drift)
 html[data-motion="on"][data-flash] #vxAtmo::after { animation: vxFlare 1.3s ease-out, vxDriftB calc(var(--vx-drift) * 1.31) ease-in-out infinite alternate; }
 @keyframes vxFlare { 0% { opacity: 1; } }
 /* Battery: everything ambient holds still after 90 seconds without a touch. */
-html.vx-idle #vxAtmo::before, html.vx-idle #vxAtmo::after { animation-play-state: paused !important; }
+html.vx-idle #vxAtmo::before, html.vx-idle #vxAtmo::after, html.vx-idle #fxLayer::before, html.vx-idle #fxLayer::after { animation-play-state: paused !important; }
 
 /* ---------- Material: cards ---------- */
 :root[data-theme]:not([data-theme^="flow"]) :is(.card, .deal-bar-card, .pipe-item, .task-item, .hist-item, .cal-month, .cal-day-view, .cal-item) {

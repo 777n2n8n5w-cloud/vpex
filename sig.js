@@ -1,322 +1,242 @@
-/* VPEX Signature themes: the owner's own scenes. Loaded only for the owner's login (index.html sigAssets).
-   Generated into sig.js by ds/build.py from ds/sig.js. Each scene registers with the environment engine (DSENV) in
-   index.html, which runs it with the same rules as every theme: capped frame rate, stops when hidden or idle, one
-   still frame for Reduce Motion or with Motion off. */
+/* VPEX Signature themes: the few things CSS can't do alone. Loaded only with sig.css (index.html: ensureSigAssets).
+   VPEXSig.mount(id, opts) is called whenever the theme is applied; any non-signature id tears everything down.
+   Nothing here reads or writes app data; the only app value used is opts.liveAt() (when Call was tapped). */
 (function () {
-  var D = window.DSENV; if (!D) return;
-  window.VPEXSig = {
-    mount: function () { D.mount(); },
-    // a soft cross-fade when switching between Signature themes
-    fade: function () {
-      try {
-        var f = document.createElement("div"), bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#000";
-        f.style.cssText = "position:fixed;inset:0;z-index:400;pointer-events:none;background:" + bg + ";opacity:1;transition:opacity .5s ease";
-        document.body.appendChild(f); requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = "0"; }); });
-        setTimeout(function () { f.remove(); }, 700);
-      } catch (e) {}
-    }
-  };
-  function seeded(n) { var s = n; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  "use strict";
+  var cur = null, mo = null, bodyMo = null, tick = null, cleanups = [], seen = typeof WeakSet === "function" ? new WeakSet() : null;
+  var NS = "http://www.w3.org/2000/svg";
 
-  /* ---------- Penthouse: Manhattan at night from sixty floors up ---------- */
-  D.register("skyline", function (root, E) {
-    root.appendChild(E.el("div", "dse-ph-sky"));
-    var bok = E.canvas(root); bok.c.classList.add("dse-ph-bokeh");
-    var city = E.el("canvas", "dse-ph-city"); root.appendChild(city);
-    root.appendChild(E.el("div", "dse-ph-glass"));
-    var beacon = E.el("div", "dse-ph-beacon"); root.appendChild(beacon);
-    var cx = city.getContext("2d"), litFor = -1, towers = [], lights = [], px = 0.5, tx = 0.5, dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    function build() {
-      var R = seeded(7), W = innerWidth, H = innerHeight, x = -10, base = H;
-      towers = [];
-      while (x < W + 20) {
-        var w = 26 + R() * 70, h = H * (0.12 + R() * 0.26) * (R() < 0.12 ? 1.7 : 1), cap = R();
-        towers.push({ x: x, w: w, h: h, cap: cap, seed: Math.floor(R() * 1e6) }); x += w + 2 + R() * 10;
-      }
-      var tall = towers.reduce(function (m, t) { return t.h > m.h ? t : m; }, towers[0]);
-      beacon.style.left = (tall.x + tall.w / 2) + "px"; beacon.style.top = (base - tall.h - 26) + "px";
-      lights = []; var n = Math.round(Math.min(90, W * H / 16000));
-      for (var i = 0; i < n; i++) { var yy = Math.random(); lights.push({ x: Math.random() * W, y: H * (0.12 + yy * 0.9), r: E.rnd(6, 18) + (1 - yy) * 26, a: E.rnd(0.04, 0.16) + yy * 0.08, w: Math.random() < 0.72, p: Math.random() * 6.28, s: E.rnd(0.02, 0.09) }); }
-      litFor = -1; drawCity();
-    }
-    function drawCity() {
-      var W = innerWidth, H = innerHeight, g = E.goal(), lit = Math.round((0.18 + 0.82 * Math.min(1, g)) * 100);
-      if (lit === litFor) return; litFor = lit;
-      city.width = Math.round(W * dpr); city.height = Math.round(H * dpr); city.style.cssText = "inset:0;width:100%;height:100%"; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx.clearRect(0, 0, W, H);
-      towers.forEach(function (t, k) {
-        var top = H - t.h, gr = cx.createLinearGradient(0, top, 0, H); gr.addColorStop(0, "#0E0F16"); gr.addColorStop(1, "#06070B");
-        cx.fillStyle = gr; cx.fillRect(t.x, top, t.w, t.h);
-        if (t.cap > 0.8) { cx.beginPath(); cx.moveTo(t.x, top); cx.lineTo(t.x + t.w / 2, top - t.w * 0.6); cx.lineTo(t.x + t.w, top); cx.fill(); }
-        cx.fillStyle = "rgba(230,203,145,.08)"; cx.fillRect(t.x, top, 1, t.h);
-        var R = seeded(t.seed + 1), cols = Math.max(2, Math.floor(t.w / 9)), rows = Math.floor(t.h / 11);
-        for (var r = 1; r < rows; r++) for (var c = 0; c < cols; c++) {
-          if (R() * 100 > lit * 0.72) continue;
-          var warm = R() < 0.78;
-          cx.fillStyle = warm ? "rgba(255,214,150," + (0.35 + R() * 0.5).toFixed(2) + ")" : "rgba(170,200,255," + (0.3 + R() * 0.4).toFixed(2) + ")";
-          cx.fillRect(t.x + 3 + c * ((t.w - 6) / cols), top + r * 11, 3, 4);
-        }
-      });
-    }
-    build();
-    function move(e) { tx = e.clientX / innerWidth; }
-    window.addEventListener("pointermove", move, { passive: true });
-    return {
-      fps: 24,
-      destroy: function () { window.removeEventListener("pointermove", move); },
-      resize: function () { bok.size(); build(); },
-      vars: function () { drawCity(); },
-      pulse: function (k, col) { beacon.style.setProperty("--fc", col); beacon.classList.remove("on"); void beacon.offsetWidth; beacon.classList.add("on"); },
-      draw: function (ts) {
-        var c = bok.x, W = innerWidth, H = innerHeight; c.clearRect(0, 0, W, H); px += (tx - px) * 0.05;
-        for (var i = 0; i < lights.length; i++) {
-          var L = lights[i], fl = 0.75 + 0.25 * Math.sin(ts * L.s / 16 + L.p), x = L.x + (0.5 - px) * 30 * (L.r / 26);
-          var gr = c.createRadialGradient(x, L.y, 0, x, L.y, L.r);
-          var col = L.w ? "255,200,130" : "150,180,255";
-          gr.addColorStop(0, "rgba(" + col + "," + (L.a * fl).toFixed(3) + ")"); gr.addColorStop(0.7, "rgba(" + col + "," + (L.a * fl * 0.5).toFixed(3) + ")"); gr.addColorStop(1, "rgba(" + col + ",0)");
-          c.fillStyle = gr; c.beginPath(); c.arc(x, L.y, L.r, 0, 6.283); c.fill();
-        }
-        city.style.transform = "translate3d(" + ((0.5 - px) * 12).toFixed(1) + "px,0,0)";
-      }
-    };
-  });
-  function rgbOf(hex, fb) { var m = /^#?([0-9a-f]{6})$/i.exec((hex || "").trim()); if (!m) return fb || "255,255,255"; var n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(","); }
-  function hoursNow() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-  function lut(stops, n) {   // stops: [[pos, "#rrggbb"], ...] -> n RGB triples
-    var out = new Uint8ClampedArray(n * 3);
-    for (var i = 0; i < n; i++) {
-      var t = i / (n - 1), k = 1; while (k < stops.length - 1 && t > stops[k][0]) k++;
-      var a = stops[k - 1], b = stops[k], f = Math.max(0, Math.min(1, (t - a[0]) / ((b[0] - a[0]) || 1))), x = parseInt(a[1].slice(1), 16), y = parseInt(b[1].slice(1), 16);
-      out[i * 3] = ((x >> 16) & 255) * (1 - f) + ((y >> 16) & 255) * f; out[i * 3 + 1] = ((x >> 8) & 255) * (1 - f) + ((y >> 8) & 255) * f; out[i * 3 + 2] = (x & 255) * (1 - f) + (y & 255) * f;
-    }
-    return out;
+  function art() {
+    var a = document.getElementById("sigArt");
+    if (!a) { a = document.createElement("div"); a.id = "sigArt"; a.setAttribute("aria-hidden", "true"); document.body.insertBefore(a, document.body.firstChild); }
+    return a;
+  }
+  function over(make) {
+    var o = document.getElementById("sigOver");
+    if (!o && make) { o = document.createElement("div"); o.id = "sigOver"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); }
+    return o;
+  }
+  function stop() {
+    if (mo) { mo.disconnect(); mo = null; }
+    if (bodyMo) { bodyMo.disconnect(); bodyMo = null; }
+    if (tick) { clearInterval(tick); tick = null; }
+    while (cleanups.length) cleanups.pop()();
+    var a = document.getElementById("sigArt"); if (a) a.innerHTML = "";
+    var o = over(false); if (o && o.parentNode) o.parentNode.removeChild(o);
   }
 
-  /* ---------- Strongroom: a private bank vault. A great steel door stands behind the work, its guilloché rosette turning
-     slowly; sixteen bolts slide out and light up one by one as today's calls reach the goal; every logged call turns the
-     wheel, and an Interested call sends a gold gleam across the steel. ---------- */
-  D.register("vault", function (root, E) {
-    root.appendChild(E.el("div", "dse-sr-steel"));
-    root.appendChild(E.el("div", "dse-sr-sheen"));
-    var door = E.el("div", "dse-sr-door"); root.appendChild(door);
-    var face = E.el("canvas", "dse-sr-face"), ros = E.el("canvas", "dse-sr-rosette"), bolts = E.el("div", "dse-sr-bolts"), wheel = E.el("canvas", "dse-sr-wheel"), gleam = E.el("div", "dse-sr-gleam");
-    [face, ros, bolts, wheel, gleam].forEach(function (x) { door.appendChild(x); });
-    var NB = 16, bl = [], size = 0, spin = 0, lit = -1;
-    for (var i = 0; i < NB; i++) { var b = E.el("i"); bolts.appendChild(b); bl.push(b); }
-    function ring(c, r, w, style) { c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.lineWidth = w; c.strokeStyle = style; c.stroke(); }
-    function metal(c, R, a, b) { var g = c.createConicGradient ? c.createConicGradient(-0.6, 0, 0) : null; if (!g) return a;
-      [[0, a], [0.12, b], [0.25, a], [0.4, b], [0.55, a], [0.7, b], [0.85, a], [1, a]].forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
-    function drawFace() {
-      var c = face.getContext("2d"), S = size, R = S / 2; c.setTransform(1, 0, 0, 1, R, R); c.clearRect(-R, -R, S, S);
-      var sh = c.createRadialGradient(0, 0, R * 0.8, 0, 0, R); sh.addColorStop(0, "rgba(0,0,0,.6)"); sh.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = sh; c.beginPath(); c.arc(0, 0, R, 0, 6.2832); c.fill();
-      c.fillStyle = metal(c, R, "#2A2E33", "#4A5058"); c.beginPath(); c.arc(0, 0, R * 0.97, 0, 6.2832); c.fill();
-      var p = c.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R * 0.86); p.addColorStop(0, "#262A2F"); p.addColorStop(1, "#141618"); c.fillStyle = p; c.beginPath(); c.arc(0, 0, R * 0.86, 0, 6.2832); c.fill();
-      ring(c, R * 0.86, 2, "rgba(0,0,0,.7)"); ring(c, R * 0.865, 1, "rgba(255,255,255,.10)"); ring(c, R * 0.97, 1.5, "rgba(217,179,95,.35)");
-      ring(c, R * 0.80, 1, "rgba(217,179,95,.18)"); ring(c, R * 0.405, 1, "rgba(217,179,95,.22)"); ring(c, R * 0.37, 1, "rgba(255,255,255,.06)");
-      for (var k = 0; k < 64; k++) { var a = k * 6.2832 / 64; c.fillStyle = "rgba(10,10,12,.8)"; c.beginPath(); c.arc(Math.cos(a) * R * 0.915, Math.sin(a) * R * 0.915, R * 0.008, 0, 6.2832); c.fill(); c.fillStyle = "rgba(255,255,255,.14)"; c.beginPath(); c.arc(Math.cos(a) * R * 0.915 - 1, Math.sin(a) * R * 0.915 - 1, R * 0.004, 0, 6.2832); c.fill(); }
-      // the combination ring: ticks and numbers
-      c.fillStyle = "rgba(238,234,226,.55)"; c.font = "600 " + Math.max(10, Math.round(R * 0.032)) + "px Cinzel, Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle";
-      for (var t = 0; t < 100; t++) { var an = t * 6.2832 / 100 - Math.PI / 2, l = t % 10 === 0 ? 0.03 : t % 5 === 0 ? 0.02 : 0.011;
-        c.strokeStyle = t % 10 === 0 ? "rgba(217,179,95,.7)" : "rgba(238,234,226,.28)"; c.lineWidth = t % 10 === 0 ? 2 : 1;
-        c.beginPath(); c.moveTo(Math.cos(an) * R * 0.80, Math.sin(an) * R * 0.80); c.lineTo(Math.cos(an) * R * (0.80 - l), Math.sin(an) * R * (0.80 - l)); c.stroke();
-        if (t % 10 === 0) c.fillText(String(t), Math.cos(an) * R * 0.735, Math.sin(an) * R * 0.735); }
+  /* Urushi: the cracks in the lacquer, gold filling them one by one as the day's calls build (CSS reads --goal-p) */
+  var SEAMS = [
+    "M-10 210 L48 196 L71 214 L118 188 L139 201 L186 170 L204 183 L251 152 L268 166 L322 134 L340 142 L410 118",
+    "M410 520 L362 532 L344 517 L297 548 L276 538 L238 571 L214 560 L176 596 L151 589 L118 624 L96 618 L-10 660",
+    "M186 170 L180 132 L194 101 L188 62 L201 30 L196 -10",
+    "M238 571 L246 612 L231 648 L240 690 L228 732 L236 810",
+    "M-10 402 L34 410 L52 396 L88 420 L104 412 L131 438",
+    "M410 330 L371 322 L354 338 L318 316 L301 327 L276 304"
+  ];
+  function seams() {
+    var svg = document.createElementNS(NS, "svg"), raf = 0;
+    svg.setAttribute("focusable", "false");
+    // drawn in screen pixels (the crack shapes are stretched to the screen), so lines stay hairline-thin at any size
+    function draw() {
+      raf = 0;
+      var W = Math.max(1, innerWidth), H = Math.max(1, innerHeight), sx = W / 400, sy = H / 800;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.innerHTML = '<defs><linearGradient id="sgGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="' + H + '">' +
+        '<stop offset="0" stop-color="#A57A26"/><stop offset=".35" stop-color="#FBE6A8"/><stop offset=".6" stop-color="#C99D41"/><stop offset="1" stop-color="#F2D68A"/></linearGradient></defs>';
+      SEAMS.forEach(function (d, i) {
+        var dd = d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, function (m, x, y) { return (x * sx).toFixed(1) + " " + (y * sy).toFixed(1); });
+        ["sg-crack", "sg-glow", "sg-gold"].forEach(function (cls) {
+          var p = document.createElementNS(NS, "path");
+          p.setAttribute("d", dd); p.setAttribute("class", cls); p.setAttribute("pathLength", "1");
+          if (cls !== "sg-crack") p.style.setProperty("--i", String(i));
+          svg.appendChild(p);
+        });
+      });
     }
-    function drawRosette() {
-      var c = ros.getContext("2d"), S = size, R = S / 2; c.setTransform(1, 0, 0, 1, R, R); c.clearRect(-R, -R, S, S); c.lineWidth = 1;
-      for (var k = 0; k < 40; k++) { var ph = k * 6.2832 / 40; c.strokeStyle = k % 4 === 0 ? "rgba(217,179,95,.30)" : "rgba(217,179,95,.13)"; c.beginPath();
-        for (var a = 0; a <= 6.2832 + 0.01; a += 0.012) { var r = R * (0.55 + 0.1 * Math.sin(8 * a + ph) * Math.cos(3 * a - ph * 0.5)); if (a === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r); else c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-        c.stroke(); }
-    }
-    function drawWheel() {
-      var c = wheel.getContext("2d"), S = size, R = S / 2; c.setTransform(1, 0, 0, 1, R, R); c.clearRect(-R, -R, S, S);
-      for (var k = 0; k < 3; k++) { var a = k * 2.0944 - Math.PI / 2, ex = Math.cos(a) * R * 0.33, ey = Math.sin(a) * R * 0.33;
-        c.lineCap = "round"; c.lineWidth = R * 0.034; c.strokeStyle = "rgba(0,0,0,.55)"; c.beginPath(); c.moveTo(4, 6); c.lineTo(ex + 4, ey + 6); c.stroke();
-        var g = c.createLinearGradient(0, 0, ex, ey); g.addColorStop(0, "#9AA3AD"); g.addColorStop(0.5, "#E7E2D6"); g.addColorStop(1, "#7E868F"); c.lineWidth = R * 0.026; c.strokeStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(ex, ey); c.stroke();
-        var kn = c.createRadialGradient(ex - R * 0.012, ey - R * 0.012, 1, ex, ey, R * 0.045); kn.addColorStop(0, "#FFF4D2"); kn.addColorStop(0.5, "#D9B35F"); kn.addColorStop(1, "#7A5A1E"); c.fillStyle = kn; c.beginPath(); c.arc(ex, ey, R * 0.045, 0, 6.2832); c.fill(); }
-      var h = c.createRadialGradient(-R * 0.04, -R * 0.05, R * 0.01, 0, 0, R * 0.13); h.addColorStop(0, "#F2EEE6"); h.addColorStop(0.45, "#9AA3AD"); h.addColorStop(1, "#3A3F45"); c.fillStyle = h; c.beginPath(); c.arc(0, 0, R * 0.13, 0, 6.2832); c.fill();
-      ring(c, R * 0.13, 2, "rgba(0,0,0,.5)"); ring(c, R * 0.085, 1.5, "rgba(217,179,95,.8)"); c.fillStyle = "#D9B35F"; c.beginPath(); c.arc(0, 0, R * 0.03, 0, 6.2832); c.fill();
-    }
-    function setBolts() {
-      var n = Math.round(Math.min(1, E.goal()) * NB); if (n === lit && size) return; lit = n; var R = size / 2;
-      bl.forEach(function (b, k) { var on = k < n; b.className = on ? "on" : ""; b.style.transform = "rotate(" + (k * 360 / NB - 90) + "deg) translateX(" + Math.round(R * (on ? 0.885 : 0.84)) + "px)"; });
-    }
-    function layout() {
-      var W = innerWidth, H = innerHeight, wide = W > 760;
-      size = Math.round(wide ? Math.min(H * 1.2, W * 0.7, 1150) : Math.min(Math.max(W * 1.3, 480), 760));
-      door.style.width = door.style.height = size + "px";
-      door.style.left = Math.round((wide ? W * 0.68 : W * 0.5) - size / 2) + "px"; door.style.top = Math.round((wide ? H * 0.56 : H * 0.7) - size / 2) + "px";
-      [face, ros, wheel].forEach(function (c) { c.width = c.height = size; });
-      drawFace(); drawRosette(); drawWheel(); lit = -1; setBolts();
-    }
-    layout();
-    return {
-      resize: layout,
-      vars: setBolts,
-      pulse: function (k, col) {
-        spin += k === "interested" || k === "goal" ? 240 : 72; wheel.style.transform = "rotate(" + spin + "deg)";
-        gleam.style.setProperty("--fc", k === "interested" || k === "goal" ? "#F3D98E" : col); gleam.classList.remove("on"); void gleam.offsetWidth; gleam.classList.add("on");
-        setBolts();
-      }
-    };
-  });
+    draw(); art().appendChild(svg);
+    var onResize = function () { if (!raf) raf = requestAnimationFrame(draw); };
+    addEventListener("resize", onResize); cleanups.push(function () { removeEventListener("resize", onResize); if (raf) cancelAnimationFrame(raf); });
+  }
 
-  /* ---------- Orbit: mission control in deep space. Stars in three depths drift with the pointer; a planet's limb glows
-     in the corner; one satellite circles the work for every call made today, and each new call launches the next. ---------- */
-  D.register("orbit", function (root, E) {
-    root.appendChild(E.el("div", "dse-or-neb"));
-    root.appendChild(E.el("div", "dse-or-planet"));
-    var C = E.canvas(root), stars = [], sats = [], px = 0.5, tx = 0.5, py = 0.5, ty = 0.5, ping = 0, pc = "98,230,255";
-    var orbits = [{ r: 0.30, e: 0.62, tilt: -0.42, s: 0.0011 }, { r: 0.42, e: 0.46, tilt: 0.30, s: 0.0008 }, { r: 0.56, e: 0.36, tilt: -0.12, s: 0.0006 }];
-    function seed() { var W = innerWidth, H = innerHeight, n = Math.round(Math.min(420, W * H / 3200)); stars = [];
-      for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), p: Math.random() * 6.28, w: Math.random() < 0.06 }); }
-    var inited = false;
-    function sync() { var n = Math.min(30, E.calls()); while (sats.length < n) sats.push({ o: sats.length % 3, a: Math.random() * 6.28, born: inited ? 1 : 0 }); if (sats.length > n) sats.length = n; inited = true; }
-    function centre() { var W = innerWidth, H = innerHeight; return W > 760 ? [W * 0.5, H * 0.5, Math.max(W, H)] : [W * 0.5, H * 0.58, H * 0.9]; }
-    function move(e) { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; }
-    window.addEventListener("pointermove", move, { passive: true });
-    seed(); sync();
-    return {
-      fps: 30,
-      destroy: function () { window.removeEventListener("pointermove", move); },
-      resize: function () { C.size(); seed(); },
-      vars: sync,
-      pulse: function (k, col) { sync(); ping = 1; pc = rgbOf(col, pc); var s = sats[sats.length - 1]; if (s) s.born = 1; },
-      draw: function (ts, dt) {
-        var c = C.x, W = innerWidth, H = innerHeight, k = (dt || 16) / 16, h = E.heat(), m = centre(), cx = m[0], cy = m[1], D = m[2];
-        c.clearRect(0, 0, W, H); px += (tx - px) * 0.04; py += (ty - py) * 0.04;
-        for (var i = 0; i < stars.length; i++) { var s = stars[i], x = s.x + (0.5 - px) * s.z * 26, y = s.y + (0.5 - py) * s.z * 18, a = 0.25 + s.z * 0.6;
-          if (s.w) a *= 0.6 + 0.4 * Math.sin(ts / 400 + s.p); c.fillStyle = s.w ? "rgba(255,214,160," + a.toFixed(2) + ")" : "rgba(220,235,255," + a.toFixed(2) + ")"; var r = 0.6 + s.z * 1.1; c.fillRect(x, y, r, r); }
-        c.lineWidth = 1;
-        for (var o = 0; o < orbits.length; o++) { var O = orbits[o]; c.save(); c.translate(cx, cy); c.rotate(O.tilt); c.strokeStyle = "rgba(98,230,255," + (0.16 + o * 0.03) + ")"; c.setLineDash(o === 1 ? [2, 6] : []);
-          c.beginPath(); c.ellipse(0, 0, D * O.r, D * O.r * O.e, 0, 0, 6.2832); c.stroke(); c.restore(); }
-        c.setLineDash([]);
-        for (var j = 0; j < sats.length; j++) { var S = sats[j], O2 = orbits[S.o]; S.a += O2.s * k * (0.6 + h * 1.6) * 16;
-          var co = Math.cos(O2.tilt), si = Math.sin(O2.tilt);
-          for (var tr = 10; tr >= 0; tr--) { var aa = S.a - tr * 0.018, ex = Math.cos(aa) * D * O2.r, ey = Math.sin(aa) * D * O2.r * O2.e, X = cx + ex * co - ey * si, Y = cy + ex * si + ey * co;
-            if (tr) { c.fillStyle = "rgba(" + (S.born > 0.05 ? "255,179,71" : "98,230,255") + "," + (0.35 * (1 - tr / 11)).toFixed(2) + ")"; c.fillRect(X - 0.8, Y - 0.8, 1.6, 1.6); }
-            else { var front = Math.sin(aa) > 0; c.fillStyle = "rgba(98,230,255,.22)"; c.beginPath(); c.arc(X, Y, 8 + S.born * 12, 0, 6.2832); c.fill();
-              c.fillStyle = S.born > 0.05 ? "#FFD08A" : front ? "#E8FBFF" : "rgba(200,240,255,.6)"; c.fillRect(X - 1.6, Y - 1.6, 3.2, 3.2); c.fillStyle = "rgba(160,220,255,.7)"; c.fillRect(X - 5, Y - 0.6, 3, 1.2); c.fillRect(X + 2, Y - 0.6, 3, 1.2); } }
-          S.born *= Math.pow(0.985, k); }
-        if (ping > 0.01) { var rr = (1 - ping) * D * 0.6; c.strokeStyle = "rgba(" + pc + "," + (ping * 0.6).toFixed(2) + ")"; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, rr, 0, 6.2832); c.stroke(); ping *= Math.pow(0.95, k); }
-      }
-    };
-  });
-
-  /* ---------- Monolith: board-formed concrete in the manner of a gallery architect: panel seams, the round holes of the
-     form ties, and today's call count cast enormous into the wall. One beam of sunlight crosses it and moves with the
-     real time of day. Nothing else moves. ---------- */
-  D.register("beam", function (root, E) {
-    var tex = E.el("canvas", "dse-mo-tex"); root.appendChild(tex);
-    var num = E.el("div", "dse-mo-num"); root.appendChild(num);
-    var beam = E.el("div", "dse-mo-beam"); root.appendChild(beam);
-    root.appendChild(E.el("div", "dse-mo-shade"));
-    function drawTex() {
-      var W = innerWidth, H = innerHeight, c = tex.getContext("2d"), R = (function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(5);
-      tex.width = W; tex.height = H; c.clearRect(0, 0, W, H);
-      for (var b = 0; b < 14; b++) { var x = R() * W, y = R() * H, r = 80 + R() * 260, g = c.createRadialGradient(x, y, 0, x, y, r), d = R() < 0.5; g.addColorStop(0, d ? "rgba(60,55,50,.06)" : "rgba(255,255,255,.10)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-      var n = Math.round(W * H / 55); for (var i = 0; i < n; i++) { var dk = R() < 0.6; c.fillStyle = dk ? "rgba(40,38,35," + (0.04 + R() * 0.08).toFixed(3) + ")" : "rgba(255,255,255," + (0.05 + R() * 0.1).toFixed(3) + ")"; c.fillRect(R() * W, R() * H, R() < 0.92 ? 1 : 2, 1); }
-      var pw = W > 760 ? 360 : 200, ph = pw / 2;
-      for (var y2 = ph; y2 < H; y2 += ph) { c.fillStyle = "rgba(40,38,35,.10)"; c.fillRect(0, y2, W, 1); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(0, y2 + 1, W, 1); }
-      for (var x2 = pw; x2 < W; x2 += pw) { c.fillStyle = "rgba(40,38,35,.10)"; c.fillRect(x2, 0, 1, H); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x2 + 1, 0, 1, H); }
-      for (var yy = 0; yy < H + ph; yy += ph) for (var xx = 0; xx < W + pw; xx += pw) [[1 / 6, 1 / 4], [1 / 2, 1 / 4], [5 / 6, 1 / 4], [1 / 6, 3 / 4], [1 / 2, 3 / 4], [5 / 6, 3 / 4]].forEach(function (q) {
-        var hx = xx + q[0] * pw, hy = yy + q[1] * ph, hr = W > 760 ? 7 : 5, g = c.createRadialGradient(hx - 1, hy - 1, 0, hx, hy, hr);
-        g.addColorStop(0, "rgba(30,28,26,.38)"); g.addColorStop(0.7, "rgba(60,56,52,.18)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.beginPath(); c.arc(hx, hy, hr, 0, 6.2832); c.fill();
-        c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1; c.beginPath(); c.arc(hx, hy, hr - 0.5, 0.2, 1.9); c.stroke(); });
+  /* ---- shared: small ornaments that live inside the app's own elements ----
+     The app redraws the lead card often, so card ornaments are put back after every redraw (cheap: one query).
+     Text in them comes only from what's already on screen (the "90 left" line, today's count, the header name). */
+  function txt(sel) { var e = document.querySelector(sel); return e ? (e.textContent || "").trim() : ""; }
+  function num(sel) { var m = /\d[\d,]*/.exec(txt(sel)); return m ? Number(m[0].replace(/,/g, "")) : 0; }
+  function who() { var t = txt(".brand .sub") || txt("#headerSub"); return (t.split(/[\s\u00b7]+/)[0] || "").slice(0, 18); }
+  function left() { var c = document.querySelector("#mainArea .card"), m = c && /(\d[\d,]*)\s+left/.exec(c.textContent || ""); return m ? Number(m[1].replace(/,/g, "")) : 0; }
+  function setText(n, v) { if (n && n.textContent !== v) n.textContent = v; }
+  function inCard(make, update) {
+    var main = document.getElementById("mainArea"); if (!main) return;
+    function put() {
+      var c = main.querySelector(".card"); if (!c) return;
+      var o = c.querySelector(":scope > .sg-orn");
+      if (!o) { o = make(); o.classList.add("sg-orn"); o.setAttribute("aria-hidden", "true"); c.appendChild(o); }
+      if (update) update(o);
     }
-    var last = -1, shown = -1;
-    function place() {
-      var hr = hoursNow(), m = Math.floor(hr * 4); if (m !== last) { last = m;
-        var p = Math.max(0, Math.min(1, (hr - 7) / 12)), arc = Math.sin(Math.PI * p), day = hr >= 6.5 && hr <= 20;
-        beam.style.setProperty("--mo-x", (-10 + p * 80).toFixed(1) + "vw"); beam.style.setProperty("--mo-rot", (24 - p * 48).toFixed(1) + "deg");
-        beam.style.setProperty("--mo-op", (day ? 0.55 + 0.45 * arc : 0.18).toFixed(2)); beam.style.setProperty("--mo-warm", (1 - arc).toFixed(2)); }
-      var n = E.calls(); if (n !== shown) { shown = n; num.textContent = String(n); }
-    }
-    drawTex(); place();
-    return { fps: 1, resize: drawTex, vars: place, draw: place,
-      pulse: function (k, col) { place(); beam.style.setProperty("--fc", col); beam.classList.remove("on"); void beam.offsetWidth; beam.classList.add("on"); } };
-  });
+    put();
+    var m = new MutationObserver(put); m.observe(main, { childList: true, subtree: true, characterData: true });
+    cleanups.push(function () { m.disconnect(); main.querySelectorAll(".sg-orn").forEach(function (x) { x.remove(); }); });
+  }
+  function inHeader(make) {
+    var b = document.querySelector("header.top .brand .name"); if (!b) return null;
+    var o = make(); o.classList.add("sg-horn"); o.setAttribute("aria-hidden", "true"); b.appendChild(o);
+    cleanups.push(function () { if (o.parentNode) o.parentNode.removeChild(o); });
+    return o;
+  }
+  // a layer above the app's sheets for the moment a call is logged (it never takes a tap)
+  function stampLayer() {
+    var o = document.getElementById("sigStamp");
+    if (!o) { o = document.createElement("div"); o.id = "sigStamp"; o.setAttribute("aria-hidden", "true"); document.body.appendChild(o); cleanups.push(function () { if (o.parentNode) o.parentNode.removeChild(o); }); }
+    return o;
+  }
+  function every(ms, fn) { fn(); var t = setInterval(function () { if (!document.hidden) fn(); }, ms); cleanups.push(function () { clearInterval(t); }); }
+  function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
 
-  /* ---------- Mercury: liquid metal. Pools of chrome drift, stretch and merge behind smoked glass, each surface mirroring
-     a bright sky and a dark horizon; their thin edges shimmer like oil on water. Calling heat speeds them up; a logged call
-     drops a new bead in that tints the shimmer with the outcome. ---------- */
-  D.register("mercury", function (root, E) {
-    root.appendChild(E.el("div", "dse-hg-bg"));
-    var cv = E.el("canvas", "dse-hg-liquid"); root.appendChild(cv);
-    root.appendChild(E.el("div", "dse-hg-smoke"));
-    var cx = cv.getContext("2d"), w = 0, h = 0, SC = 4, img = null, balls = [], tint = 0, tc = [255, 255, 255];
-    var CHROME = lut([[0, "#F4F6FA"], [0.36, "#AEB4C2"], [0.46, "#3A3F4A"], [0.5, "#0E1014"], [0.57, "#2A2E37"], [0.78, "#7C8494"], [1, "#B8BFCC"]], 256);
-    var FILM = lut([[0, "#B79CFF"], [0.2, "#7FD8FF"], [0.4, "#A8FFD6"], [0.6, "#FFE59A"], [0.8, "#FF9AD2"], [1, "#B79CFF"]], 256);
-    function size() {
-      SC = innerWidth > 900 ? 4 : 3; w = Math.ceil(innerWidth / SC); h = Math.ceil(innerHeight / SC); cv.width = w; cv.height = h; img = cx.createImageData(w, h);
-      var n = innerWidth > 760 ? 6 : 4, base = Math.min(w, h); balls = balls.filter(function (b) { return !b.life; });
-      while (balls.length < n) balls.push({ x: Math.random() * w, y: Math.random() * h, vx: E.rnd(-0.25, 0.25), vy: E.rnd(-0.2, 0.2), r: base * E.rnd(0.09, 0.16), p: Math.random() * 6.28 });
-      balls.length = n; balls.forEach(function (b) { b.x = Math.min(w, b.x); b.y = Math.min(h, b.y); });
+  /* Horologe: a chronograph subdial for today's calls, a date window and a power reserve for your pace */
+  function horologe() {
+    var top = document.querySelector("#progressWrap .rh-top");
+    if (top && !top.querySelector(".hz-sub")) {
+      var w = document.createElement("div"); w.className = "hz-sub"; w.setAttribute("aria-hidden", "true");
+      var svg = svgEl("svg", { viewBox: "0 0 64 64", focusable: "false" });
+      svg.appendChild(svgEl("circle", { cx: 32, cy: 32, r: 30, "class": "hz-ring" }));
+      svg.appendChild(svgEl("circle", { cx: 32, cy: 32, r: 25.5, "class": "hz-snail" }));
+      for (var i = 0; i < 60; i++) { var a = i * 6 * Math.PI / 180, r1 = i % 5 ? 27.5 : 24.5;
+        svg.appendChild(svgEl("line", { x1: (32 + Math.sin(a) * 29).toFixed(2), y1: (32 - Math.cos(a) * 29).toFixed(2), x2: (32 + Math.sin(a) * r1).toFixed(2), y2: (32 - Math.cos(a) * r1).toFixed(2), "class": i % 5 ? "hz-t" : "hz-T" })); }
+      [["12", 32, 15.5], ["3", 48.5, 34.4], ["6", 32, 53], ["9", 15.6, 34.4]].forEach(function (n, k) { var t = svgEl("text", { x: n[1], y: n[2], "class": "hz-n" + (k ? "" : " hz-n12") }); t.textContent = n[0]; svg.appendChild(t); });
+      var hand = svgEl("g", { "class": "hz-hand" });
+      hand.appendChild(svgEl("path", { d: "M32 37 L31.1 33 L32 9 L32.9 33 Z" })); hand.appendChild(svgEl("circle", { cx: 32, cy: 32, r: 2.6 }));
+      svg.appendChild(hand); svg.appendChild(svgEl("circle", { cx: 32, cy: 32, r: 1, "class": "hz-pin" }));
+      w.appendChild(svg); top.insertBefore(w, top.firstChild);
+      cleanups.push(function () { if (w.parentNode) w.parentNode.removeChild(w); });
     }
-    size();
-    return {
-      fps: 24,
-      resize: size,
-      pulse: function (k, col) {
-        var m = /^#?([0-9a-f]{6})$/i.exec((col || "").trim()); if (m) { var n = parseInt(m[1], 16); tc = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; tint = 1; }
-        var b = document.querySelector("#mainArea .call-btn"), r = b && b.getClientRects().length ? b.getBoundingClientRect() : null;
-        balls.push({ x: (r ? r.left + r.width / 2 : innerWidth / 2) / SC, y: (r ? r.top : innerHeight * 0.6) / SC, vx: 0, vy: 0.8, r: Math.min(w, h) * 0.07, p: 0, life: 1 });
-      },
-      draw: function (ts, dt) {
-        if (!img) return;
-        var k = (dt || 16) / 16, sp = 0.5 + E.heat() * 1.5, d = img.data, t = ts / 1000, nb = balls.length;
-        for (var i = nb - 1; i >= 0; i--) { var B = balls[i];
-          B.vx += Math.sin(t * 0.3 + B.p) * 0.004 * k; B.vy += Math.cos(t * 0.23 + B.p * 1.3) * 0.004 * k; B.vx *= 0.995; B.vy *= 0.995;
-          B.x += B.vx * sp * k; B.y += B.vy * sp * k;
-          if (B.x < -B.r * 0.3) B.vx += 0.02 * k; if (B.x > w + B.r * 0.3) B.vx -= 0.02 * k; if (B.y < -B.r * 0.3) B.vy += 0.02 * k; if (B.y > h + B.r * 0.3) B.vy -= 0.02 * k;
-          if (B.life) { B.life -= 0.004 * k; B.r *= B.life > 0.3 ? 1.002 : 0.985; if (B.life <= 0) balls.splice(i, 1); } }
-        // each bead is a smooth dome, (1 - d²/R²)³, so tops are flat and edges curve away; the surface is where they sum to 0.2
-        nb = balls.length; var bx = new Float32Array(nb), by = new Float32Array(nb), ir = new Float32Array(nb), rm = 0;
-        for (var q = 0; q < nb; q++) { var RR = balls[q].r / 0.644; bx[q] = balls[q].x; by[q] = balls[q].y; ir[q] = 1 / (RR * RR); rm += RR; } rm = (rm / (nb || 1)) * 0.6;
-        var shift = Math.floor(t * 20) & 255, tr = tint, o = 0;
-        for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, o += 4) {
-          var f = 0, gx = 0, gy = 0;
-          for (var j = 0; j < nb; j++) { var dx = x - bx[j], dy = y - by[j], u = (dx * dx + dy * dy) * ir[j]; if (u < 1) { var qq = 1 - u, q2 = qq * qq, cc = 6 * q2 * ir[j]; f += q2 * qq; gx += cc * dx; gy += cc * dy; } }
-          if (f < 0.16) { d[o + 3] = 0; continue; }
-          var nx = gx * rm, ny = gy * rm, inv = 1 / Math.sqrt(nx * nx + ny * ny + 1); nx *= inv; ny *= inv;
-          // a studio matcap: bright sky above, a dark horizon that bends round the bead below its middle, the floor beneath
-          var hv = ny - 0.42 + 0.55 * nx * nx, ci = Math.max(0, Math.min(255, ((hv + 1) * 0.5 * 255) | 0)) * 3, r = CHROME[ci], g = CHROME[ci + 1], b = CHROME[ci + 2];
-          var sx = nx + 0.22, sy = ny + 0.3, s2 = Math.exp(-(sx * sx + sy * sy) * 40); r += (255 - r) * s2; g += (255 - g) * s2; b += (255 - b) * s2;
-          var edge = f < 0.34 ? (0.34 - f) / 0.14 : 0;
-          if (edge > 0) { var fi = (((f * 900) | 0) + shift & 255) * 3, fr = FILM[fi], fg = FILM[fi + 1], fb = FILM[fi + 2];
-            if (tr > 0.02) { fr += (tc[0] - fr) * tr; fg += (tc[1] - fg) * tr; fb += (tc[2] - fb) * tr; }
-            var e2 = Math.min(1, edge) * 0.7; r += (fr - r) * e2; g += (fg - g) * e2; b += (fb - b) * e2; }
-          d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = f < 0.2 ? ((f - 0.16) / 0.04 * 255) | 0 : 255;
-        }
-        cx.putImageData(img, 0, 0); tint *= Math.pow(0.97, k);
-      }
-    };
-  });
+    var win = inHeader(function () {
+      var d = document.createElement("div"); d.className = "hz-date";
+      d.innerHTML = '<span class="hz-dw"></span><span class="hz-dd"></span><span class="hz-pr" title=""><i></i></span>'; return d; });
+    if (win) every(60000, function () {
+      var now = new Date();
+      setText(win.querySelector(".hz-dw"), now.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase());
+      setText(win.querySelector(".hz-dd"), String(now.getDate()));
+    });
+  }
 
-  /* ---------- Atelier: a tailor's atelier. Grey chalk-stripe flannel, a fold of oxblood silk lining at the corner with
-     a hand-stitched seam and a slow sheen, and a tailor's tape measure along the bottom that unrolls toward today's goal.
-     A logged call is marked with a stroke of tailor's chalk. ---------- */
-  D.register("atelier", function (root, E) {
-    root.appendChild(E.el("div", "dse-at-cloth"));
-    var lining = E.el("div", "dse-at-lining"); root.appendChild(lining); lining.appendChild(E.el("i", "dse-at-stitch"));
-    var tape = E.el("div", "dse-at-tape"); root.appendChild(tape);
-    var roll = E.el("div", "dse-at-roll"); tape.appendChild(roll);
-    var marks = E.el("div", "dse-at-marks"); roll.appendChild(marks);
-    tape.appendChild(E.el("i", "dse-at-tab"));
-    function numbers() { marks.innerHTML = ""; var W = innerWidth, step = W > 760 ? 96 : 64; for (var x = step, n = 1; x < W * 1.2; x += step, n++) { var s = document.createElement("span"); s.textContent = n; s.style.left = x + "px"; marks.appendChild(s); } }
-    var gl = -1;
-    function vars() { var g = Math.min(1, E.goal()); if (Math.abs(g - gl) < 0.002) return; gl = g; tape.style.setProperty("--at-g", g.toFixed(3)); }
-    numbers(); vars();
-    return {
-      resize: numbers,
-      vars: vars,
-      pulse: function (k, col) {
-        var W = innerWidth, H = innerHeight, y = H * E.rnd(0.25, 0.75), x = W * E.rnd(0.05, 0.25), len = W * E.rnd(0.35, 0.6);
-        var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
-        svg.setAttribute("class", "dse-at-chalk"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.style.cssText = "inset:0;width:100%;height:100%";
-        p.setAttribute("d", "M" + x.toFixed(0) + " " + y.toFixed(0) + " q" + (len / 2).toFixed(0) + " " + E.rnd(-30, 30).toFixed(0) + " " + len.toFixed(0) + " " + E.rnd(-14, 14).toFixed(0));
-        p.style.setProperty("--fc", col); p.style.setProperty("--len", Math.ceil(len * 1.1)); svg.appendChild(p); root.appendChild(svg);
-        setTimeout(function () { svg.remove(); }, 3200); vars();
-      }
-    };
-  });
+  /* Urushi: a vermilion seal pressed onto the screen when a lead says yes, and seigaiha waves in gold at the foot */
+  function urushi() {
+    stampLayer().insertAdjacentHTML("beforeend", '<div class="ur-seal"><span>縁</span></div>');
+    el("ur-waves"); el("ur-mon");
+  }
+
+  /* Premiere: every lead is a ticket; the slate names the scene while you're on a call */
+  function premiereTicket() {
+    inCard(function () { var d = document.createElement("div"); d.className = "pm-stub"; d.innerHTML = '<b>Admit one</b><span class="pm-row"></span><span class="pm-seat"></span>'; return d; },
+      function (o) { var l = left(), n = num("#todayNum"); setText(o.querySelector(".pm-row"), l ? "Row " + l : "Tonight"); setText(o.querySelector(".pm-seat"), "Seat " + (n + 1)); });
+    var o = over(true), sl = document.createElement("div"); sl.className = "pm-slate";
+    sl.innerHTML = '<span class="pm-rec"></span><span class="pm-scene"></span>'; o.appendChild(sl);
+    var sync = function () { setText(sl.querySelector(".pm-scene"), "Scene " + (num("#todayNum") + 1) + (innerWidth >= 700 && who() ? " \u00b7 " + who() : "") + " \u00b7 Rolling"); };
+    var m = new MutationObserver(sync); m.observe(document.body, { attributes: true, attributeFilter: ["class"] }); sync();
+    cleanups.push(function () { m.disconnect(); });
+  }
+
+  /* Blueprint: a title block on every drawing (the lead card), a north arrow, and an Approved stamp for a yes */
+  function blueprint() {
+    inCard(function () {
+      var d = document.createElement("div"); d.className = "bp-title";
+      d.innerHTML = '<span class="bp-k">Dwg no.</span><span class="bp-v bp-dwg"></span><span class="bp-k">Scale</span><span class="bp-v">1:1</span>' +
+        '<span class="bp-k">Drawn</span><span class="bp-v bp-by"></span><span class="bp-k">Date</span><span class="bp-v bp-dt"></span>'; return d;
+    }, function (o) {
+      var l = left(), d = new Date();
+      setText(o.querySelector(".bp-dwg"), "VX-" + String(l || num("#progNum") || 1).padStart(4, "0"));
+      setText(o.querySelector(".bp-by"), (who() || "VPEX").toUpperCase());
+      setText(o.querySelector(".bp-dt"), String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0") + "." + String(d.getFullYear()).slice(2));
+    });
+    var a = art(), n = document.createElement("div"); n.className = "bp-north";
+    n.innerHTML = '<svg viewBox="0 0 80 96" focusable="false"><circle cx="40" cy="56" r="30"/><circle cx="40" cy="56" r="24" class="bp-in"/><path d="M40 18 L48 56 L40 50 L32 56 Z" class="bp-nf"/><path d="M40 94 L32 56 L40 62 L48 56 Z"/>' +
+      '<path d="M4 56 H76 M40 22 V90" class="bp-x"/><text x="40" y="12">N</text></svg>';
+    a.appendChild(n);
+    var o = stampLayer(); o.insertAdjacentHTML("beforeend", '<div class="bp-stamp"><b>Approved</b><span class="bp-st"></span></div>');
+    var st = o.querySelector(".bp-st"); every(60000, function () { setText(st, new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " \u00b7 " + (who() || "VPEX")); });
+  }
+
+  /* Prism: light follows your pointer across the cards (computers), and a prism splits it in the header */
+  function prism() {
+    el("pr-beam"); el("pr-caustic");
+    inCard(function () { var d = document.createElement("div"); d.className = "pr-sheen"; return d; });
+    inHeader(function () { var d = document.createElement("div"); d.className = "pr-prism";
+      d.innerHTML = '<svg viewBox="0 0 44 20" focusable="false"><path d="M0 10.5 L16 9.5" class="pr-in"/><path d="M16 17 L22 3 L28 17 Z" class="pr-glass"/>' +
+        '<path d="M25 9 L44 3" stroke="#E5484D"/><path d="M25 9.6 L44 6.5" stroke="#F5A524"/><path d="M25.2 10.2 L44 10" stroke="#30A46C"/><path d="M25.2 10.8 L44 13.5" stroke="#3E63DD"/><path d="M25.4 11.4 L44 17" stroke="#8E4EC6"/></svg>'; return d; });
+    if (!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches)) return;
+    var raf = 0, ev = null, root = document.documentElement;
+    var mv = function (e) { ev = e; if (!raf) raf = requestAnimationFrame(function () {
+      raf = 0; var c = document.querySelector("#mainArea .card"); if (!c || !ev) return;
+      var r = c.getBoundingClientRect(); c.style.setProperty("--mx", Math.round(ev.clientX - r.left) + "px"); c.style.setProperty("--my", Math.round(ev.clientY - r.top) + "px");
+      root.style.setProperty("--pr-x", (ev.clientX / Math.max(1, innerWidth)).toFixed(3)); }); };
+    addEventListener("pointermove", mv, { passive: true });
+    cleanups.push(function () { removeEventListener("pointermove", mv); if (raf) cancelAnimationFrame(raf); root.style.removeProperty("--pr-x"); });
+  }
+
+  /* Amalfi: majolica on the walls, a lemon by the name, and the painted tiles for a yes and for the goal */
+  function amalfi() {
+    el("am-tiles");
+    inHeader(function () { var d = document.createElement("span"); d.className = "am-lemon"; return d; });
+    stampLayer().insertAdjacentHTML("beforeend", '<div class="am-stamp am-yes"><i></i><b>Perfetto!</b><span>Interested</span></div><div class="am-stamp am-goal"><i></i><b>Bravissimo!</b><span>Goal reached</span></div>');
+  }
+
+  /* Premiere: curtains either side of the screen on wide displays; Prism: a ray split across the page */
+  function el(cls) { var d = document.createElement("div"); d.className = cls; art().appendChild(d); return d; }
+
+  /* Horologe: each new Call button's seconds hand starts where the real clock's seconds are */
+  function stampSeconds(root) {
+    var list = (root || document).querySelectorAll ? (root || document).querySelectorAll(".call-btn") : [];
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i]; if (seen && seen.has(b)) continue;
+      if (seen) seen.add(b);
+      b.style.setProperty("--sig-s0", ((Date.now() / 1000) % 60).toFixed(2));
+    }
+  }
+
+  /* Premiere: the letterbox, its timecode, the shutter and the wrap title */
+  function premiere(opts) {
+    var o = over(true);
+    o.innerHTML = '<div class="pm-grain"></div><div class="pm-bar pm-top"></div><div class="pm-bar pm-bot"><span class="pm-tc">00:00</span></div>' +
+      '<div class="pm-shut"></div><div class="pm-wrap">That’s a wrap</div>';
+    el("pm-flare"); el("pm-curtain pm-cl"); el("pm-curtain pm-cr");
+    var tc = o.querySelector(".pm-tc");
+    function paint() {
+      var at = (opts && opts.liveAt && opts.liveAt()) || 0, s = at ? Math.max(0, Math.floor((Date.now() - at) / 1000)) : 0;
+      if (s > 5400) s = 0;
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+      tc.textContent = (h ? h + ":" + (m < 10 ? "0" : "") : (m < 10 ? "0" : "")) + m + ":" + (x < 10 ? "0" : "") + x;
+    }
+    function sync() {
+      var live = document.body.classList.contains("st-live");
+      if (live && !tick) { paint(); tick = setInterval(function () { if (!document.hidden) paint(); }, 1000); }
+      if (!live && tick) { clearInterval(tick); tick = null; }
+    }
+    bodyMo = new MutationObserver(sync); bodyMo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    sync();
+  }
+
+  function mount(id, opts) {
+    if (id === cur) return;
+    stop(); cur = id;
+    if (!id || id.indexOf("sig-") !== 0) { cur = null; return; }
+    if (id === "sig-urushi") { seams(); urushi(); }
+    if (id === "sig-premiere") { premiere(opts); premiereTicket(); }
+    if (id === "sig-blueprint") blueprint();
+    if (id === "sig-prism") prism();
+    if (id === "sig-amalfi") amalfi();
+    if (id === "sig-horologe") {
+      horologe();
+      stampSeconds(document);
+      mo = new MutationObserver(function () { stampSeconds(document.getElementById("mainArea") || document); });
+      mo.observe(document.getElementById("mainArea") || document.body, { childList: true, subtree: true });
+    }
+  }
+  /* a short cross-fade when the theme changes, so it reads as deliberate */
+  function fade() {
+    var r = document.documentElement; r.classList.remove("sig-switching"); void r.offsetWidth; r.classList.add("sig-switching");
+    clearTimeout(fade.t); fade.t = setTimeout(function () { r.classList.remove("sig-switching"); }, 520);
+  }
+  window.VPEXSig = { mount: mount, fade: fade, current: function () { return cur; } };
 })();

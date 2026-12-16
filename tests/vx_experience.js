@@ -44,21 +44,58 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
   {
     const { ctx, page, errs } = await boot(browser, {});
     const themes = await page.evaluate(() => [...document.querySelectorAll('style')].map(s => s.textContent).join('').match(/:root\[data-theme="([a-z0-9_]+)"\] \{ --vx-l1/g).map(m => m.match(/"(.+)"/)[1]));
-    check('a motion recipe for every public theme (Design System 3: 11)', themes.length === 11, themes);
+    check('recipes for every public theme', themes.length >= 107, themes.length);
     check('ambient layer, vignette, grain and touch light mounted', await page.evaluate(() => ['vxAtmo', 'vxVig', 'vxGrain', 'vxTouch'].every(i => document.getElementById(i))));
-    let bad = [];
+    const seen = new Set(); let bad = [];
     for (const id of themes) {
       const r = await page.evaluate(id => {
         document.documentElement.setAttribute('data-theme', id);
-        const cs = getComputedStyle(document.documentElement);
-        return { dur: cs.getPropertyValue('--vx-dur').trim(), grainZ: getComputedStyle(document.getElementById('vxGrain')).zIndex, shell: getComputedStyle(document.querySelector('.shell')).zIndex };
+        const cs = getComputedStyle(document.documentElement), a = document.getElementById('vxAtmo');
+        return { l1: cs.getPropertyValue('--vx-l1').trim(), dur: cs.getPropertyValue('--vx-dur').trim(), 
+          grainZ: getComputedStyle(document.getElementById('vxGrain')).zIndex, shell: getComputedStyle(document.querySelector('.shell')).zIndex };
       }, id);
+      seen.add(r.l1 + '|' + r.dur);
       if (!r.dur || +r.grainZ >= 100 || r.shell !== '1') bad.push(id);
     }
     check('every theme resolves its motion personality, grain below sheets', !bad.length, bad);
-    const amb = await page.evaluate(ts => ts.map(t => { document.documentElement.setAttribute('data-theme', t); return getComputedStyle(document.documentElement).getPropertyValue('--vx-amb').trim(); }).filter(v => v !== '0'), themes);
-    check('the old ambient light is off everywhere (each theme\u2019s environment replaces it)', !amb.length, amb);
+    check('themes have distinct identities (light + motion)', seen.size >= 90, seen.size);
+    const bl = await page.evaluate(() => ['midnight', 'ivory'].map(t => { document.documentElement.setAttribute('data-theme', t); return getComputedStyle(document.getElementById('vxAtmo')).mixBlendMode; }));
+    check('ambient light composites without blend modes (cheap on phones)', bl.every(v => v === 'normal'), bl);
+    const flat = await page.evaluate(() => ['swiss', 'minimalism', 'contrast', 'neobrutalism'].map(t => { document.documentElement.setAttribute('data-theme', t); return getComputedStyle(document.documentElement).getPropertyValue('--vx-amb').trim(); }));
+    check('restrained themes (Swiss, Minimalism, High contrast, Neo-Brutalism) stay unlit', flat.every(v => v === '0'), flat);
+    // card details
+    const det = await page.evaluate(() => { const o = {}; for (const t of ['midnight', 'oxblood', 'flow']) { document.documentElement.setAttribute('data-theme', t); const c = document.querySelector('#mainArea .card'); o[t] = c ? getComputedStyle(c).outlineStyle : null; } return o; });
+    check('card details: hairline (Midnight), stitched seam (Oxblood), none (Flow)', det.midnight === 'solid' && det.oxblood === 'dashed' && det.flow === 'none', det);
+    const corners = await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'terminal'); const c = document.querySelector('#mainArea .card'); return getComputedStyle(c).backgroundImage.split('linear-gradient').length; });
+    check('corner brackets on tech themes', corners > 8, corners);
+    const sig = await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'sig-horologe'); return getComputedStyle(document.getElementById('vxAtmo')).display; });
+    check('signature themes keep their own world (no shared lights)', sig === 'none', sig);
+    // Round two: kits. data-vx-kit follows data-theme whoever changes it; each kit shapes the Call button and rows.
+    const kits = await page.evaluate(async () => { const o = {}; for (const t of ['royal', 'synthwave', 'missioncontrol', 'gameday', 'christmas', 'aurora', 'flow', 'arcade', 'sig-horologe']) {
+      document.documentElement.setAttribute('data-theme', t); await new Promise(r => setTimeout(r, 0)); o[t] = document.documentElement.getAttribute('data-vx-kit'); } return o; });
+    check('kits follow the theme', JSON.stringify(kits) === JSON.stringify({ royal: 'ledger', synthwave: 'neon', missioncontrol: 'hud', gameday: 'arena', christmas: 'festive', aurora: 'botanic', flow: 'house', arcade: 'none', 'sig-horologe': 'none' }), kits);
+    const artN = await page.evaluate(() => [...document.querySelectorAll('style')].map(s => s.textContent).join('').match(/--vx-art: url\(/g).length);
+    check('card artwork for the themes that get it (90+)', artN >= 90, artN);
+    const artOn = await page.evaluate(async () => { const o = {}; for (const t of ['christmas', 'arcade']) { document.documentElement.setAttribute('data-theme', t); await new Promise(r => setTimeout(r, 0));
+      const c = document.querySelector('#mainArea .card'); o[t] = getComputedStyle(c).backgroundImage.indexOf('data:image/svg+xml') !== -1; } return o; });
+    check('lead card shows the theme motif; bespoke themes keep their own card', artOn.christmas && !artOn.arcade, artOn);
+    const calls = await page.evaluate(async () => { const o = {}; for (const t of ['missioncontrol', 'aurora', 'gameday', 'arcade']) { document.documentElement.setAttribute('data-theme', t); await new Promise(r => setTimeout(r, 0));
+      const b = getComputedStyle(document.getElementById('callBtn')); o[t] = { clip: b.clipPath, r: b.borderTopLeftRadius, it: b.fontStyle }; } return o; });
+    check('HUD Call button is notched', /polygon/.test(calls.missioncontrol.clip), calls.missioncontrol);
+    check('Botanic Call button is a pill', parseFloat(calls.aurora.r) > 100, calls.aurora);
+    check('Arena Call button is set in italic caps', calls.gameday.it === 'italic', calls.gameday);
+    check('a bespoke theme keeps its own Call button', calls.arcade.clip === 'none' && calls.arcade.it !== 'italic', calls.arcade);
+    await page.tap('#viewTabHistory'); await page.waitForTimeout(150);
+    const rows = await page.evaluate(async () => { const o = {}; for (const t of ['royal', 'missioncontrol', 'aurora']) { document.documentElement.setAttribute('data-theme', t); await new Promise(r => setTimeout(r, 0));
+      const it = document.querySelector('.hist-item.hx-item'), b = getComputedStyle(it, '::before'), n = getComputedStyle(it.querySelector('.hist-name'), '::before');
+      o[t] = { rail: b.backgroundColor, w: b.width, gap: getComputedStyle(it.parentElement).rowGap, num: n.content }; } return o; });
+    check('History rows carry an outcome rail', rows.royal.rail !== 'rgba(0, 0, 0, 0)' && rows.royal.rail !== '', rows.royal);
+    check('Ledger History reads as one ledger page', rows.royal.gap === '0px', rows.royal);
+    check('HUD History rows are numbered', /counter|\d/.test(rows.missioncontrol.num) && rows.missioncontrol.num !== 'none', rows.missioncontrol);
+    check('Botanic rows mark outcomes with a seed dot', rows.aurora.w === '7px', rows.aurora);
+    await page.tap('#viewTabDial'); await page.waitForTimeout(150);
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'flow'));
+    check('picker previews carry each theme’s light', await page.evaluate(() => [...document.querySelectorAll('style')].some(s => /theme-card\[data-theme-choice="aurora"\] \.tc-prev \{ --tcl/.test(s.textContent))));
     // Under automation the number count-ups stay off: the Pipeline numbers read true at once.
     await page.tap('#viewTabPipeline');
     const sum = await page.evaluate(() => { const b = document.querySelector('.pipe-summary b'); return b ? b.textContent : null; });
@@ -99,7 +136,7 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
     // sheets: open, then close, and the overlay never blocks taps after it closes
     await page.evaluate(() => document.getElementById('menuBtn').click()); await page.waitForTimeout(80);
     const sheet = await page.evaluate(() => { const m = document.querySelector('#menuModal > .modal'); return getComputedStyle(m).animationName; });
-    check('settings sheet rises in', /vxSheet|dsSheet/.test(sheet), sheet);
+    check('settings sheet rises in', /vxSheet/.test(sheet), sheet);
     await page.evaluate(() => document.getElementById('closeMenuModal').click()); await page.waitForTimeout(50);
     check('closed sheet does not catch taps', await page.evaluate(() => { const m = document.getElementById('menuModal'); return !m.classList.contains('show') && getComputedStyle(m).pointerEvents === 'none'; }));
     // feature sheets open fresh: charts inside draw in, then the class clears
@@ -119,13 +156,15 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
     await page.waitForTimeout(30);
     check('today’s count rolls when it climbs', await page.evaluate(() => document.getElementById('todayNum').classList.contains('vx-roll')));
     // theme switch from the picker: reveal, then the choice is saved
-    await page.evaluate(() => document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show')));
-    await page.evaluate(() => document.getElementById('openThemesBtn').click()); await page.waitForTimeout(500);
-    await page.evaluate(() => { const b = document.querySelector('#themeCats [data-themecat="essentials"]'); b && b.click(); }); await page.waitForTimeout(300);
-    const card = page.locator('.th-tile[data-theme-choice="flowlight"]'); await card.scrollIntoViewIfNeeded(); await card.click();
+    await page.evaluate(() => { document.getElementById('menuBtn').click(); });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.modal-overlay.show button')].find(x => /Look & app/.test(x.textContent)); b && b.click(); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.modal-overlay.show button')].find(x => /^\s*Theme/.test(x.textContent)); b && b.click(); });
+    await page.waitForTimeout(400);
+    const card = page.locator('.theme-card[data-theme-choice="royal"]'); await card.scrollIntoViewIfNeeded(); await card.click();
     await page.waitForTimeout(1100);
     const th = await page.evaluate(() => ({ attr: document.documentElement.getAttribute('data-theme'), saved: localStorage.getItem('dovetail_dialer_theme_v1'), rx: document.documentElement.style.getPropertyValue('--vx-rx') }));
-    check('picker switch applies and saves the theme', th.attr === 'flowlight' && th.saved === 'flowlight', th);
+    check('picker switch applies and saves the theme', th.attr === 'royal' && th.saved === 'royal', th);
     check('the reveal opens from where you tapped', /px$/.test(th.rx), th);
     check('no page errors with motion on', !errs.length, errs.slice(0, 3));
     await ctx.close();
@@ -160,7 +199,7 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
 
   // 5. Desktop: the card light follows the cursor; the layout is untouched.
   {
-    const { ctx, page, errs } = await boot(browser, { w: 1280, h: 860, theme: 'voltage', force: true });
+    const { ctx, page, errs } = await boot(browser, { w: 1280, h: 860, theme: 'midnight', force: true });
     const box = await page.locator('#mainArea .card').first().boundingBox();
     await page.mouse.move(box.x + box.width * 0.8, box.y + 40); await page.waitForTimeout(120);
     const lx = await page.evaluate(() => document.querySelector('#mainArea .card').style.getPropertyValue('--vx-lx'));

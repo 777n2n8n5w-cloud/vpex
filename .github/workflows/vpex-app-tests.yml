@@ -27,10 +27,6 @@ jobs:
       - uses: actions/checkout@v5
       - name: The app file matches its parts (vx/build.py)
         run: python3 vx/build.py --check
-      - name: The themes match their design system sources (ds/build.py)
-        run: python3 ds/build.py --check
-      - name: No styles left for retired themes (tools/prune_themes.py)
-        run: python3 tools/prune_themes.py --check
       - name: Every script in the app and the site pages parses
         run: node tools/check_scripts.js
       - name: The interview link's page matches the careers page (tools/careers_interview.py)

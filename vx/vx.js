@@ -177,7 +177,7 @@
   })();
 
   // Theme switching from the picker: the new theme opens out from the card you tapped.
-  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest(".th-tile[data-theme-choice], [data-sig-use], [data-sig-try]")) VX.pick = true; }, true);
+  document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest(".theme-card[data-theme-choice], .sig-card, [data-sig-choice]")) VX.pick = true; }, true);
   document.addEventListener("click", function () { VX.pick = false; });
   var vxSetTheme0 = setTheme;
   setTheme = function (name) {
