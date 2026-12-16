@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-24">
+<meta name="vpex-build" content="2027-04-25">
 <meta name="vpex-min-build" content="2027-03-15">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12705,6 +12705,13 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
         note: "Appointment \u2014 handoff from " + L.owner.name + ": Wants the details walked through", done: !open, doneAt: open ? null : ap + 1800000, auto: false, assignee: closer }];
       L.owner = closer; if (L.stage === "New Lead") L.stage = "Qualified";   // a handoff moves a new lead to Qualified, as sendHandoff does
     });
+    // A lead whose last call was Interested has said yes, so it is Qualified (as logging Interested does in the app), even
+    // when it got no follow-up or handoff above: Pipeline's "called, no yes yet" then holds only leads that never said yes.
+    // Its value is set from its place in the list (no extra rnd() calls, so the rest of the demo stays the same).
+    worked.forEach(function (id) {
+      var L = leads[id]; if (L.outcome !== "interested" || L.stage !== "New Lead") return;
+      L.stage = "Qualified"; L.amount = (2 + L.seq % 20) * IND.demo.amt; L.stageLog = [{ s: "Qualified", at: Date.parse(L.calledAt) }];
+    });
     var acts = {};
     Object.keys(days).forEach(function (k) {
       Object.keys(days[k]).forEach(function (cid) {
@@ -12723,11 +12730,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "12:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "13:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "12:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "13:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
