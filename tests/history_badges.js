@@ -6,7 +6,9 @@ await p.route(/gstatic|googleapis/, r=>r.abort()); await p.goto((process.env.BAS
 await p.evaluate(()=>[...document.querySelectorAll('.view-tab')].find(x=>x.textContent.trim()==='History').click()); await p.waitForTimeout(400);
 const ids = sch==='light' ? [null, ...await p.evaluate(()=>[...new Set([...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).map(r=>(r.selectorText||'').match(/data-theme="([a-z0-9]+)"/)).filter(Boolean).map(m=>m[1]))])] : [null];
 for (const id of ids) {
- const r=await p.evaluate(id=>{ if(id) document.documentElement.setAttribute('data-theme',id); else document.documentElement.removeAttribute('data-theme');
+ await p.evaluate(id=>{ if(id) document.documentElement.setAttribute('data-theme',id); else document.documentElement.removeAttribute('data-theme'); }, id);
+ await p.waitForTimeout(300); await p.waitForFunction(() => ![...document.querySelectorAll('.hist-item, .qi-status')].some(e => e.getAnimations().length), null, { timeout: 4000 }).catch(() => {});   // rows ease to the new theme's colors first
+ const r=await p.evaluate(async id=>{
   const cv=document.createElement('canvas'); cv.width=cv.height=1; const g=cv.getContext('2d',{willReadFrequently:true});
   const px=c=>{g.clearRect(0,0,1,1); g.fillStyle='#000'; g.fillStyle=c; g.fillRect(0,0,1,1); return [...g.getImageData(0,0,1,1).data];};
   const lum=a=>{const m=a.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*m[0]+.7152*m[1]+.0722*m[2]};

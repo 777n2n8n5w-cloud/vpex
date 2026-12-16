@@ -6128,6 +6128,8 @@ html[data-env] #vxAtmo { display: none; }
 :root header.top { background: var(--ds-bar, color-mix(in srgb, var(--ds-g) 72%, transparent)); -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px);
   border-bottom: 0; box-shadow: 0 1px 0 var(--ds-line), 0 14px 30px -26px var(--ds-shadow-c, #000); }
 :root header.top .brand .name { font-family: var(--ds-brand, var(--font-body)); }
+/* on a call the header dims its contents, so the bar itself turns solid: nothing scrolls through it */
+body.st-live header.top { background: var(--bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root .icon-btn, :root .score-btn, :root .add-leads-btn { background: var(--ds-tone); border: 0 !important; border-radius: var(--ds-rp); box-shadow: inset 0 1px 0 var(--ds-hi);
   transition: background var(--ds-fast) ease, transform var(--ds-fast) var(--ds-ease), box-shadow var(--ds-med) ease; }
 :root .icon-btn:hover, :root .score-btn:hover, :root .add-leads-btn:hover { background: var(--ds-tone-2); box-shadow: inset 0 1px 0 var(--ds-hi), 0 6px 18px -10px var(--ds-glow); }
@@ -6195,6 +6197,7 @@ html[data-motion="on"]:not(.vx-auto) .view-tab.active::after { animation: dsTabI
 :root .btn-primary { background: var(--ds-primary, var(--accent-fill, var(--accent))) !important; color: var(--accent-text) !important; border: 0 !important; border-radius: var(--ds-rc);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 10px 26px -14px var(--ds-glow); position: relative; overflow: hidden;
   transition: transform var(--ds-fast) var(--ds-ease), box-shadow var(--ds-med) ease, filter var(--ds-fast) ease; }
+@media (pointer: coarse) { :root :is(#addTaskBtn, #vaultAddBtn) { overflow: visible; } }   /* their invisible 44 px tap frame sits outside the button */
 :root .btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 14px 32px -14px var(--ds-glow); }
 :root .btn-primary:active:not(:disabled) { transform: scale(var(--ds-press)); }
 :root :is(.btn-secondary, .copy-btn, .sc-bar-b, .nx-go, .hist-call-btn, .hist-copy-btn, .pipe-delete-btn, .star-btn, .info-btn, .task-check, .cal-call, .cal-check, .pipe-select) {
@@ -6794,7 +6797,7 @@ html[data-motion="off"] :is(#dsEnv *, #dsEnv *::before, #dsEnv *::after) { trans
           </div>
         </article>
         <article class="lp-feat">
-          <div class="lp-feat-copy"><h3>Eleven looks, each a world of its own.</h3><p>Each rep picks the look of their own dial screen, light or dark, calm or loud. Behind the work, every look has a scene that comes alive as the calls come in.</p></div>
+          <div class="lp-feat-copy"><h3>11 looks, each a world of its own.</h3><p>Each rep picks the look of their own dial screen, light or dark, calm or loud. Behind the work, every look has a scene that comes alive as the calls come in.</p></div>
           <div class="lp-vig vig-looks" aria-hidden="true"><span style="--sw-bg:#060A1E;--sw-ac:#ECC15F;--sw-sf:#0C1230"><i></i><b></b></span><span style="--sw-bg:#120A1B;--sw-ac:#FF8A66;--sw-sf:#1B1127"><i></i><b></b></span><span style="--sw-bg:#EEF0F7;--sw-ac:#1C2A86;--sw-sf:#FFFFFF"><i></i><b></b></span><span style="--sw-bg:#04060E;--sw-ac:#4F8BFF;--sw-sf:#0A0F1F"><i></i><b></b></span><span style="--sw-bg:#E4EEF5;--sw-ac:#0B79B8;--sw-sf:#F6FAFD"><i></i><b></b></span><span style="--sw-bg:#0F0B09;--sw-ac:#FF8A3D;--sw-sf:#18120E"><i></i><b></b></span><span style="--sw-bg:#07120D;--sw-ac:#F2CE7E;--sw-sf:#0E1B14"><i></i><b></b></span><span style="--sw-bg:#EEE8F6;--sw-ac:#5A48D8;--sw-sf:#FBF9FE"><i></i><b></b></span><span style="--sw-bg:#090C11;--sw-ac:#FF5B2E;--sw-sf:#10151E"><i></i><b></b></span><span style="--sw-bg:#F1F1EF;--sw-ac:#1F3BD6;--sw-sf:#FFFFFF"><i></i><b></b></span></div>
         </article>
       </section>

@@ -114,12 +114,13 @@ function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.
       check(c.name + ' sales page: ' + href + ' link >= 44 px and answers a tap', s.h >= 44 && s.hit, s);
       check(c.name + ' sales page: ' + href + ' link text', label.test(s.text), s.text);
     }
-    const s = await page.evaluate(() => { const t = document.body.innerText; return { looks: (t.match(/(\d+) looks, one for every rep/) || [])[1], incl: (t.match(/All (\d+) looks/) || [])[1] }; });
+    const s = await page.evaluate(() => { const t = document.body.innerText; return { looks: (t.match(/(\d+) looks, each a world of its own/) || [])[1], incl: (t.match(/All (\d+) looks/) || [])[1] }; });
     // Count the public themes from the picker (needs an app screen): open a demo and read the All chip
     const p2 = await ctx.newPage(); await p2.route(/gstatic|googleapis/, r => r.abort());
     await p2.goto(ROOT + 'index.html#demo-insurance'); await p2.waitForTimeout(2000);
     await p2.evaluate(() => document.getElementById('openThemesBtn').click()); await p2.waitForTimeout(400);
-    const all = await p2.evaluate(() => Number(document.querySelector('[data-themecat="all"]').textContent.replace(/\D+/g, '')));
+    // every public theme across the collections, plus Auto
+    const all = await p2.evaluate(async () => { const ids = new Set(); for (const b of document.querySelectorAll('#themeCats [data-themecat]')) { b.click(); await new Promise(r => setTimeout(r, 60)); document.querySelectorAll('#themeSwatchRow [data-theme-choice]').forEach(t => ids.add(t.getAttribute('data-theme-choice'))); } return ids.size; });
     check(c.name + ' sales page: "N looks" = public themes (' + (all - 1) + ')', Number(s.looks) === all - 1 && Number(s.incl) === all - 1, [s.looks, s.incl, all]);
     check(c.name + ' sales page: no page errors', errs.length === 0, errs);
     await ctx.close();
