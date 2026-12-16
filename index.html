@@ -3,8 +3,8 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-25">
-<meta name="vpex-min-build" content="2027-03-15">
+<meta name="vpex-build" content="2027-04-26">
+<meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -12964,8 +12964,30 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   function writeLocalNow() {
     clearTimeout(localTimer);
     localTimer = null;
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(TEAM.on ? teamPrefsOnly() : state)); } catch (e) {}
+    var v = TEAM.on ? teamPrefsOnly() : state;
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); }
+    catch (e) {
+      // Too big for this browser's storage (a list of thousands just uploaded and not yet confirmed by the server):
+      // everything else is still kept, and the unconfirmed leads are kept by name only. Their copies wait in the
+      // database's own storage on this device and go out from there, so nothing is lost and the settings still save.
+      if (!TEAM.on || !v.unsaved) return;
+      var slim = {}, uns = {};
+      Object.keys(v).forEach(function (k) { slim[k] = v[k]; });
+      Object.keys(v.unsaved).forEach(function (id) { uns[id] = { ck: (v.unsaved[id] || {}).ck }; });
+      slim.unsaved = uns;
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slim)); } catch (e2) {}
+    }
   }
+  // Many saves handed to the team in one go (a big upload sends hundreds of records) are written to this device once,
+  // right after the last one, not once per record: at 4,000 leads that was ~850 rewrites of a copy up to 5 MB, which
+  // froze or crashed the page before most of the list reached the team.
+  var localSoonQ = false;
+  function writeLocalSoon() {
+    if (localSoonQ) return;
+    localSoonQ = true;
+    Promise.resolve().then(function () { localSoonQ = false; writeLocalNow(); });
+  }
+  function writeLocalLater() { if (!localTimer) localTimer = setTimeout(writeLocalNow, 300); }
 
   function flushSave() {
     if (localTimer) writeLocalNow();
@@ -12996,7 +13018,44 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     el.textContent = m[0];
     el.title = st === "synced" ? "Saved to your account \u2014 it follows you to any device" :
       (st === "local" ? "Saved in this browser only" : "");
+    if (UPL) { el.className = "save-pill dim"; el.textContent = upText(); el.title = "Keep VPEX open until the whole list is saved to your team"; }
   }
+
+  // ----- a big upload: how much of it has reached the team -----
+  // Until every lead is confirmed by the server, the save pill counts them ("Saving 1,250 of 4,249…"), a computer asks
+  // before the page is closed, and an update waits. When the last one lands it says so, so nobody walks away early.
+  var UPL = null, uplTimer = null;
+  function upText() { return UPL ? "Saving " + UPL.done.toLocaleString() + " of " + UPL.n.toLocaleString() + "\u2026" : ""; }
+  function upStart(leads, src) {
+    if (!TEAM.on || !TEAM.me || leads.length < 100) return false;
+    var left = {}; leads.forEach(function (l) { left[l.id] = 1; });
+    UPL = { left: left, n: leads.length, done: 0, src: src };
+    clearInterval(upStart.sweep); upStart.sweep = setInterval(upSweep, 5000);
+    upPaint();
+    return true;
+  }
+  // A lead deleted, or saved again by a later change, before its first save was confirmed never gets its own
+  // confirmation: count it from what the app already knows, so the count always reaches the end.
+  function upSweep() {
+    if (!UPL) { clearInterval(upStart.sweep); return; }
+    var have = {}, u = state.unsaved || {};
+    state.leads.forEach(function (l) { have[l.id] = 1; });
+    Object.keys(UPL.left).forEach(function (id) {
+      if (!have[id] || (!u[id] && TEAM.lastSent[id] !== undefined && TEAM.lastSent[id] !== "__unsent__" && !TEAM.inflight)) upTick(id);
+    });
+  }
+  function upPaint() { clearTimeout(uplTimer); uplTimer = null; setSaveStatus(cloud.status); if (DESK && DESK.on) deskRenderLive(); }
+  function upTick(id) {
+    if (!UPL || !UPL.left[id]) return;
+    delete UPL.left[id]; UPL.done++;
+    if (UPL.done >= UPL.n) {
+      var u = UPL; UPL = null; clearInterval(upStart.sweep); upPaint();
+      showToast("All " + u.n.toLocaleString() + " leads from " + u.src + " are saved to your team");
+      return;
+    }
+    if (!uplTimer) uplTimer = setTimeout(upPaint, 250);
+  }
+  window.addEventListener("beforeunload", function (e) { if (UPL) { e.preventDefault(); e.returnValue = ""; return ""; } });
 
   // The save line inside a sheet (Qualify): says in plain words that the tap is saved and the team has it.
   var LIVE_SAVE = {
@@ -18764,7 +18823,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     calls.forEach(function (c) { var id = c.id || (c.timestamp + c.name); if (!seen[id]) seen[id] = first ? 1 : tnow + 2400; if (seen[id] > tnow) fresh[id] = 2400 - (seen[id] - tnow); });   // new calls flash once, even across redraws
     DESK.seen = seen;
     var st = cloud.status, liveOk = TEAM.on ? st === "teamsynced" : DEMO;
-    var stTxt = !TEAM.on && !DEMO ? "This device only" : (liveOk ? "Live" : (st === "teamoffline" ? "Reconnecting…" : "Syncing…"));
+    var stTxt = !TEAM.on && !DEMO ? "This device only" : UPL ? upText() : (liveOk ? "Live" : (st === "teamoffline" ? "Reconnecting…" : "Syncing…"));
     var kpi = function (v, l, cls) { return '<div class="dl-kpi' + (cls ? " " + cls : "") + '"><b>' + v + '</b><span>' + l + '</span></div>'; };
     var h = '<div class="dl-head"><div><div class="dl-title">' + (floor ? "Your floor today" : "Your day") + '</div>' +
       '<div class="dl-sub">' + (TEAM.on || DEMO ? "Calls logged on your phone show up here right away." : "Sign in to your office to see calls from your phone here.") + '</div></div>' +
@@ -19657,13 +19716,14 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var finish = function () {
       if (sb) sb.disabled = false;
       if (n) addLeadsToQueue(adds, { source: src, first: first });
+      var big = n && upStart(adds, src);
       if (first && n) { state.queueFilter = "all"; state.queueList = "all"; }
       resetUploadTab();
       saveState();
       closeLoadModal();
       render();
       var upd = Object.keys(into).length;
-      showToast((n ? "Added " + n + " lead" + (n === 1 ? "" : "s") + " from " + src + (first ? " — they’re up next" : "") : "No new leads") +
+      showToast((n ? "Added " + n.toLocaleString() + " lead" + (n === 1 ? "" : "s") + " from " + src + (big ? " · saving to your team, keep VPEX open" : first ? " — they’re up next" : "") : "No new leads") +
         (upd ? " · updated " + upd + " already in your list" : "") + (skipped ? " · skipped " + skipped : ""));
       tipEvent("import", { n: n, merged: merged });
     };
@@ -21848,6 +21908,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     // app was closed or the phone restarted, the server's copy is older than what the rep did, so the rep's copy is shown
     // and sent again. Without this, reopening the app showed the old copy and the change was gone.
     var UNS = state.unsaved || {}, resend = false;
+    // Kept by name only (this device's storage was too small for a big upload): the database's own copy on this device
+    // is sending them, so once the list shows them, or the server says they aren't there, the name isn't needed.
+    Object.keys(UNS).forEach(function (id) { if (UNS[id] && !UNS[id].p && (remote[id] || !(qs.metadata && qs.metadata.fromCache))) delete UNS[id]; });
     function fromUnsaved(id) {
       var u = UNS[id], v = JSON.parse(JSON.stringify(u.p || {})), lead = {};
       Object.keys(v).forEach(function (k) { if (k !== "tasks" && k !== "texts") lead[k] = v[k]; });
@@ -22000,6 +22063,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var n = ids.length + 1, ck;
     do { ck = "c" + String(n).padStart(3, "0"); n++; } while (TEAM.chunkSizes[ck] !== undefined);
     TEAM.chunkSizes[ck] = 1;
+    (TEAM.newCk = TEAM.newCk || {})[ck] = 1;
     return ck;
   }
   // Saving to the team. Each change is handed to the database the moment it's ready and counts as sent right away;
@@ -22051,7 +22115,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       TEAM.lastSent[id] = sent[id]; TEAM.fastSig[id] = sentFast[id]; TEAM.lastCk[id] = ck;   // our own echo isn't a conflict
       uns[id] = { ck: ck, js: sent[id], p: upd["leads." + fp(id)] };   // on the phone until the server confirms it
     });
-    writeLocalNow();
+    writeLocalSoon();   // once for the whole save, after its last record
     TEAM.inflight++;
     if (TEAM.inflight === 1) {
       setSaveStatus("syncing");
@@ -22060,12 +22124,15 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     }
     var make = { leads: {} };   // a new record (first lead in it): make it
     ids.forEach(function (id) { if (!dels[id]) make.leads[id] = upd["leads." + fp(id)]; });
-    var p = updateOrCreate(ref, upd, make).then(function () {
+    // A record this phone just made (a big upload fills new ones) is written in one step; asking the server to update
+    // it first only came back "not found" and doubled the trips for every record.
+    var isNew = TEAM.newCk && TEAM.newCk[ck]; if (isNew) delete TEAM.newCk[ck];
+    var p = (isNew ? ref.set(make, { merge: true }).catch(function () { return updateOrCreate(ref, upd, make); }) : updateOrCreate(ref, upd, make)).then(function () {
       TEAM.sendErr = false;
       ids.forEach(function (id) { if (dels[id]) { delete TEAM.delPending[id]; delete TEAM.lastSent[id]; delete TEAM.fastSig[id]; delete TEAM.lastCk[id]; } });
       var u = state.unsaved || {}, cut = false;   // confirmed: cross off (unless a newer change of the same lead is on its way)
-      ids.forEach(function (id) { if (u[id] && u[id].js === sent[id]) { delete u[id]; cut = true; } });
-      if (cut) { writeLocalNow(); healthSoon(); }
+      ids.forEach(function (id) { if (u[id] && u[id].js === sent[id]) { delete u[id]; cut = true; upTick(id); } });
+      if (cut) { writeLocalLater(); healthSoon(); }
     }, function (e) {
       ids.forEach(function (id) {
         if (dels[id]) { delete TEAM.delPending[id]; return; }
@@ -32396,7 +32463,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function updSafe() {
     var ae = document.activeElement;
     return !state.awaitingOutcome && !LF.busy && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) && !document.querySelector(".modal-overlay.show") &&
-      !document.body.classList.contains("sync-lock") && !document.hidden;
+      !document.body.classList.contains("sync-lock") && !document.hidden && !UPL;
   }
   function updRecentlyTried(build) {
     try { var t = JSON.parse(window.localStorage.getItem(UPD_TRY) || "null"); return !!(t && t.build === build && Date.now() - t.at < 10 * 60 * 1000); } catch (e) { return false; }
