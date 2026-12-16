@@ -1,0 +1,11 @@
+/* Pop: A comic-book page: halftone dots, sunburst rays, heavy black lines and a sound effect for every call. */
+@T #dsEnv { background: #FFF4D6; }
+@T { --dc-ray: rgba(255,200,0,.18); --dc-dot: rgba(216,31,39,.20); }
+@T { --ds-crown: linear-gradient(90deg, #D81F27, #1E5EFF); }
+@T .brand .name { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 24px; color: #121212; -webkit-text-stroke: 0; text-shadow: 2px 2px 0 #FFDE2E; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Anton', Impact, sans-serif; color: #D81F27; text-shadow: 2px 2px 0 #121212; }
+@T .view-tab.active::after { height: 4px; border-radius: 0; background: #121212; box-shadow: none; }
+@T .call-btn { border-radius: 6px !important; border: 3px solid #121212 !important; box-shadow: 4px 4px 0 #121212 !important; text-transform: uppercase; }
+@T #mainArea .card:not(.done-panel) { box-shadow: 0 0 0 3px #121212, 6px 6px 0 #121212 !important; }
+@T .lead-name { font-size: clamp(34px, 10.4vw, 54px); line-height: .95; }
+.th-tile[data-theme-choice="pop"] .th-env { background: repeating-conic-gradient(from 0deg at 50% 60%, rgba(255,200,0,.35) 0 10deg, transparent 10deg 20deg), radial-gradient(circle, rgba(216,31,39,.35) 0 2px, transparent 2.5px) 0 0 / 9px 9px, #FFF4D6; }

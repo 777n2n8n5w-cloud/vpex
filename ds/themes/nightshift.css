@@ -1,0 +1,8 @@
+/* Night Shift: A city after dark through a long lens: soft street and window lights drifting behind the app, more of them as you get going. */
+@T #dsEnv { background: linear-gradient(180deg, #05070F 0%, #0B1024 55%, #1A1626 100%); }
+@T { --dc-city: #04060C; --dc-window: rgba(255,196,110,.6); }
+@T { --ds-crown: linear-gradient(90deg, transparent, #FFB547 30%, #6BD1FF 70%, transparent); }
+@T .brand .name { color: #FFE2A8; letter-spacing: .02em; }
+@T :is(#todayNum, .rh-count strong) { color: #FFC566; text-shadow: 0 0 18px rgba(255,181,71,.4); }
+@T .view-tab.active::after { background: #FFB547; box-shadow: 0 0 12px rgba(255,181,71,.6); }
+.th-tile[data-theme-choice="nightshift"] .th-env { background: radial-gradient(10% 12% at 20% 40%, rgba(255,181,71,.6), transparent), radial-gradient(8% 10% at 60% 30%, rgba(107,209,255,.5), transparent), radial-gradient(12% 14% at 80% 55%, rgba(255,122,107,.5), transparent), linear-gradient(180deg, #05070F 0 62%, #04060C 62%); }

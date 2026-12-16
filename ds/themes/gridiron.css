@@ -1,0 +1,9 @@
+/* Gridiron: Friday night football: yard lines under the lights, flashbulbs in the stands and a gold that reads from the back row. */
+@T #dsEnv { background: linear-gradient(180deg, #05080C 0%, #0D141C 40%, #0A0F12 44%); }
+@T { --ds-crown: linear-gradient(90deg, #F2C230, #FFFFFF); }
+@T .brand .name { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 22px; transform: skewX(-8deg); display: inline-block; }
+@T :is(#todayNum, .rh-count strong) { font-stretch: 62%; font-weight: 800; color: #F2C230; }
+@T .view-tab.active::after { height: 3px; background: #F2C230; box-shadow: 0 0 12px #F2C230; transform: skewX(-20deg); }
+@T .call-btn { border-radius: 8px !important; text-transform: uppercase; letter-spacing: .05em; }
+@T .lead-name { font-size: clamp(32px, 9.6vw, 50px); line-height: .98; }
+.th-tile[data-theme-choice="gridiron"] .th-env { background: repeating-linear-gradient(180deg, #1B5A27 0 10px, #24702F 10px 11px) 0 100% / 100% 50% no-repeat, linear-gradient(180deg, #05080C, #0D141C); }

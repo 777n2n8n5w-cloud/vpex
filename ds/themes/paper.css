@@ -1,0 +1,10 @@
+/* Paper: A sheet of good paper and black ink. Nothing moves until you log a call, and then it blooms like a drop of ink. */
+@T #dsEnv { background: #F5F1E8; }
+@T { --ds-crown: linear-gradient(90deg, #1B1A17, #1B1A17); }
+@T .brand .name { font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: 23px; letter-spacing: .02em; color: #1B1A17; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Libre Caslon Display', Georgia, serif; color: #B3261E; }
+@T .view-tab.active::after { height: 1px; background: #1B1A17; box-shadow: none; }
+@T .call-btn { border-radius: 2px !important; }
+@T #mainArea .card:not(.done-panel) { box-shadow: 0 1px 0 rgba(27,26,23,.08), 0 18px 30px -24px rgba(27,26,23,.35) !important; }
+@T .lead-name { font-size: clamp(32px, 9.4vw, 48px); line-height: 1; }
+.th-tile[data-theme-choice="paper"] .th-env { background: repeating-linear-gradient(180deg, transparent 0 15px, rgba(27,26,23,.08) 15px 16px), radial-gradient(14% 16% at 70% 60%, rgba(179,38,30,.25), transparent 70%), #F5F1E8; }

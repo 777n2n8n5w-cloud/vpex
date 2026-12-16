@@ -44,7 +44,7 @@ const rootVar = (page, n) => page.evaluate(n => getComputedStyle(document.docume
   {
     const { ctx, page, errs } = await boot(browser, {});
     const themes = await page.evaluate(() => [...document.querySelectorAll('style')].map(s => s.textContent).join('').match(/:root\[data-theme="([a-z0-9_]+)"\] \{ --vx-l1/g).map(m => m.match(/"(.+)"/)[1]));
-    check('a motion recipe for every public theme (Design System 3: 11)', themes.length === 11, themes);
+    check('a motion recipe for every public theme (Design System 3: 44)', themes.length === 44, themes);
     check('ambient layer, vignette, grain and touch light mounted', await page.evaluate(() => ['vxAtmo', 'vxVig', 'vxGrain', 'vxTouch'].every(i => document.getElementById(i))));
     let bad = [];
     for (const id of themes) {

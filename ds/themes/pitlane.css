@@ -1,0 +1,9 @@
+/* Pit Lane: Race night: asphalt, a checkered line and lane markings rushing toward you, faster as you pick up the pace. */
+@T #dsEnv { background: linear-gradient(180deg, #050506 0%, #121215 38%, #0C0C0E 42%); }
+@T { --ds-crown: repeating-linear-gradient(90deg, #F5F5F7 0 8px, #0C0C0E 8px 16px); }
+@T .brand .name { font-family: 'Saira', sans-serif; font-stretch: 62%; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .06em; color: #F5F5F7; font-size: 22px; }
+@T :is(#todayNum, .rh-count strong) { font-stretch: 62%; font-weight: 900; color: #FF3B30; }
+@T .view-tab.active::after { height: 3px; background: #E10600; transform: skewX(-20deg); }
+@T .call-btn { border-radius: 4px !important; text-transform: uppercase; letter-spacing: .08em; font-style: italic; }
+@T .lead-phone { color: #FF6A5E; }
+.th-tile[data-theme-choice="pitlane"] .th-env { background: linear-gradient(90deg, transparent 48%, #FFD400 48% 52%, transparent 52%) 0 100% / 100% 50% no-repeat, repeating-linear-gradient(90deg, #F2F2F2 0 8px, #111 8px 16px) 0 58% / 100% 6px no-repeat, linear-gradient(180deg, #050506 0 50%, #2A2A30 50%); }

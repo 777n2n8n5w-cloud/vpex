@@ -1,0 +1,8 @@
+/* Rink: Fresh ice before the puck drops: white and cold blue, red and blue lines, and sharp condensed numbers. */
+@T #dsEnv { background: linear-gradient(180deg, #E2ECF4 0%, #EEF4F8 40%, #E6EFF6 44%); }
+@T { --ds-crown: linear-gradient(90deg, #C8102E 0 33%, #FFFFFF 33% 66%, #0B3D91 66%); }
+@T .brand .name { font-family: 'Saira', sans-serif; font-stretch: 70%; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #0B3D91; font-size: 22px; }
+@T :is(#todayNum, .rh-count strong) { font-stretch: 62%; font-weight: 800; color: #0B3D91; }
+@T .view-tab.active::after { height: 3px; background: #C8102E; }
+@T .call-btn { border-radius: 6px !important; text-transform: uppercase; letter-spacing: .06em; }
+.th-tile[data-theme-choice="rink"] .th-env { background: linear-gradient(180deg, transparent 49%, rgba(200,16,46,.6) 49% 52%, transparent 52%), linear-gradient(180deg, transparent 30%, rgba(11,61,145,.4) 30% 32%, transparent 32% 68%, rgba(11,61,145,.4) 68% 70%, transparent 70%), #F2F7FB; }

@@ -13,9 +13,11 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/index.html';
-const ENV = { flow: 'meridian', flowlight: 'daylight', contrast: '', afterglow: 'horizon', glacier: 'facets', voltage: 'circuit', ember: 'embers', grove: 'canopy',
-  arena: 'floodlights', gallery: 'window', daybreak: 'sky' };
-const IDS = Object.keys(ENV);
+const ALL = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/^  var THEMES = (\[.*\]);$/m)[1]);
+const ENV = {}; ALL.forEach(t => { ENV[t.id] = t.env === 'none' ? '' : t.env; });
+const COLS = { essentials: 3, floor: 8, places: 9, sports: 7, seasons: 9, styles: 8 };
+// this file walks every screen for the first two collections; tests/design_collections.js does the other four
+const IDS = (process.env.DS_COLS || 'essentials,floor').split(',').reduce((a, c) => a.concat(ALL.filter(t => t.col === c).map(t => t.id)), []);
 let P = 0, F = 0;
 const check = (label, ok, info) => { if (ok) P++; else { F++; console.log('FAIL', label, info === undefined ? '' : JSON.stringify(info)); } };
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
@@ -28,15 +30,17 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.
   }
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const themes = JSON.parse(html.match(/^  var THEMES = (\[.*\]);$/m)[1]);
-  check('eleven public themes', JSON.stringify(themes.map(t => t.id)) === JSON.stringify(IDS), themes.map(t => t.id));
-  check('collections: three essentials, eight on the Floor', themes.filter(t => t.col === 'essentials').length === 3 && themes.filter(t => t.col === 'floor').length === 8);
+  check('44 public themes (50 with the owner\u2019s six)', themes.length === 44, themes.length);
+  for (const [c, n] of Object.entries(COLS)) check('collection ' + c + ' has ' + n, themes.filter(t => t.col === c).length === n, themes.filter(t => t.col === c).map(t => t.id));
+  check('every public theme has its own stylesheet or is plain', themes.every(t => t.env === 'none' || fs.existsSync(path.join(ROOT, 'ds/themes', t.id + '.css'))), themes.filter(t => !fs.existsSync(path.join(ROOT, 'ds/themes', t.id + '.css'))).map(t => t.id));
   check('no Signature theme in the public list', !themes.some(t => /^sig-/.test(t.id)));
   const retired = JSON.parse(html.match(/var THEME_RETIRED = (\{.*?\});/)[1]);
-  const pub = new Set(IDS), sig = ['sig-penthouse', 'sig-strongroom', 'sig-orbit', 'sig-monolith', 'sig-mercury', 'sig-atelier'];
-  check('all 110 retired themes (104 public, 6 Signature) have a new home', Object.keys(retired).length === 110, Object.keys(retired).length);
+  const pub = new Set(themes.map(t => t.id)), sig = ['sig-penthouse', 'sig-strongroom', 'sig-orbit', 'sig-monolith', 'sig-mercury', 'sig-atelier'];
+  check('all 95 retired themes have a new home (the other 15 old names are themes again)', Object.keys(retired).length === 95, Object.keys(retired).length);
+  check('no current theme is also listed as retired', !Object.keys(retired).some(k => pub.has(k)), Object.keys(retired).filter(k => pub.has(k)));
   const lost = Object.entries(retired).filter(([k, v]) => !(pub.has(v) || sig.includes(v)) || (/^sig-/.test(k) !== /^sig-/.test(v)));
   check('retired public themes go to public ones, retired Signature to Signature', !lost.length, lost.slice(0, 4));
-  for (const id of IDS) {
+  for (const id of themes.map(t => t.id)) {
     const tokSrc = html.slice(html.indexOf('/* DS:TOKENS:BEGIN'), html.indexOf('/* DS:TOKENS:END */'));
     const m = tokSrc.match(new RegExp('\\[data-theme="' + id + '"\\] \\{([^}]*)\\}'));
     check(id + ': tokens built', !!m); if (!m) continue;
@@ -83,6 +87,13 @@ const overflow = page => page.evaluate(() => Math.max(document.documentElement.s
     const floor = await ev(page, () => [...document.querySelectorAll('#themeSwatchRow .th-tile')].map(b => ({ id: b.getAttribute('data-theme-choice'), env: b.querySelector('.th-win').getAttribute('data-env'), art: getComputedStyle(b.querySelector('.th-env')).backgroundImage !== 'none' })));
     check('Floor lists its eight worlds', floor.length === 8, floor.map(f => f.id));
     check('each tile shows its scene in miniature', floor.every(f => f.env === ENV[f.id] && f.art), floor.filter(f => !(f.env === ENV[f.id] && f.art)));
+    for (const c of ['places', 'sports', 'seasons', 'styles']) {
+      await click(page, '[data-themecat="' + c + '"]', 350);
+      const tl = await ev(page, () => [...document.querySelectorAll('#themeSwatchRow .th-tile')].map(b => ({ id: b.getAttribute('data-theme-choice'), art: getComputedStyle(b.querySelector('.th-env')).backgroundImage !== 'none' })));
+      check(c + ': ' + COLS[c] + ' tiles, each with its scene in miniature', tl.length === COLS[c] && tl.every(x => x.art), tl.filter(x => !x.art).map(x => x.id).concat([tl.length]));
+    }
+    const ov = await ev(page, () => { const b = document.getElementById('themeCats'); return b.scrollWidth > b.clientWidth ? 'scrolls' : 'fits'; });
+    check('the six collection tabs fit or scroll inside their bar (never the page)', (await overflow(page)) <= 1, ov);
     check('no Signature tiles', await ev(page, () => document.querySelectorAll('[data-theme-choice^="sig-"]').length === 0));
     await click(page, '[data-theme-choice="ember"]', 900);
     const s = await ev(page, () => ({ t: document.documentElement.getAttribute('data-theme'), ds: document.documentElement.getAttribute('data-ds'), saved: localStorage.getItem('dovetail_dialer_theme_v1'), env: DSENV.state.name }));
@@ -142,6 +153,6 @@ const overflow = page => page.evaluate(() => Math.max(document.documentElement.s
     await ctx.close();
   }
   await br.close();
-  console.log('design_themes: ' + P + ' passed, ' + F + ' failed');
+  console.log((process.env.DS_COLS ? 'design_collections' : 'design_themes') + ': ' + P + ' passed, ' + F + ' failed');
   process.exit(F ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,8 @@
+/* Riviera: The Mediterranean in summer: white light, a blue sea rolling in below and a warm gold sun. */
+@T #dsEnv { background: linear-gradient(180deg, #EAF4FA 0%, #DCEEF8 60%, #CFE7F4 100%); }
+@T { --dc-sun-x: 18%; --dc-sun-y: 16%; --dc-sun-s: 20vmin; }
+@T { --ds-crown: linear-gradient(90deg, #0A5FA8, #F2B84B); }
+@T .brand .name { font-family: 'Newsreader', Georgia, serif; font-style: italic; font-weight: 500; color: #0B2233; }
+@T :is(#todayNum, .rh-count strong) { color: #0A5FA8; }
+@T .view-tab.active::after { background: #0A5FA8; }
+.th-tile[data-theme-choice="riviera"] .th-env { background: radial-gradient(10% 14% at 20% 22%, #FFF6D8, transparent 70%), linear-gradient(180deg, #EAF4FA 0 60%, #5CC0E0 60% 68%, #2D9AC8 68% 82%, #1677A8 82%); }

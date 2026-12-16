@@ -1,0 +1,10 @@
+/* Noir: A detective film: light through venetian blinds, smoke, film grain and a flashbulb on every call. */
+@T #dsEnv { background: radial-gradient(80% 70% at 70% 30%, #262626 0%, #121212 55%, #0B0B0B 100%); }
+@T { --ds-crown: linear-gradient(90deg, #E8E8E8, #E8E8E8); }
+@T .brand .name { font-family: 'Newsreader', Georgia, serif; font-style: italic; font-weight: 500; font-size: 22px; color: #F5F5F5; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Newsreader', Georgia, serif; color: #F5F5F5; }
+@T .view-tab.active::after { height: 1px; background: #F5F5F5; box-shadow: none; }
+@T .call-btn { border-radius: 2px !important; }
+@T #mainArea .card:not(.done-panel) { filter: none; }
+@T .lead-phone { font-family: 'Newsreader', Georgia, serif; font-style: italic; letter-spacing: 0; }
+.th-tile[data-theme-choice="noir"] .th-env { background: repeating-linear-gradient(172deg, transparent 0 9px, rgba(255,246,225,.22) 9px 15px), radial-gradient(70% 60% at 70% 30%, #2A2A2A, #0B0B0B); }

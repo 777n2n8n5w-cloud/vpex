@@ -1,0 +1,8 @@
+/* Heatwave: High summer: a big white sun, air that shimmers and a burnt orange that matches the day. */
+@T #dsEnv { background: linear-gradient(180deg, #FFE9C7 0%, #FFF1DE 50%, #FFE4C2 100%); }
+@T { --dc-sun-x: 70%; --dc-sun-y: 20%; --dc-sun-s: 40vmin; --dc-sun-bg: radial-gradient(circle, #FFFFFF 0 22%, rgba(255,226,150,.9) 32%, rgba(255,183,3,.3) 55%, transparent 72%); }
+@T { --ds-crown: linear-gradient(90deg, #FFB703, #C2410C); }
+@T .brand .name { color: #2B1300; letter-spacing: -0.02em; }
+@T :is(#todayNum, .rh-count strong) { color: #C2410C; }
+@T .view-tab.active::after { background: #C2410C; }
+.th-tile[data-theme-choice="heatwave"] .th-env { background: radial-gradient(26% 36% at 70% 32%, #FFFFFF 20%, rgba(255,226,150,.9) 32%, rgba(255,183,3,.3) 55%, transparent 72%), repeating-linear-gradient(180deg, transparent 0 8px, rgba(255,255,255,.3) 8px 9px) 0 100% / 100% 35% no-repeat, #FFE9C7; }

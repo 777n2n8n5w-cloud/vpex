@@ -1,0 +1,8 @@
+/* Dune: Desert at midday: warm sand ridges, a white sun and grains of sand carried across on the wind. */
+@T #dsEnv { background: linear-gradient(180deg, #F7EDDD 0%, #F3E2C6 60%, #EBD2AA 100%); }
+@T { --dc-sun-x: 76%; --dc-sun-y: 16%; --dc-sun-s: 22vmin; }
+@T { --ds-crown: linear-gradient(90deg, #E8A54B, #B4501A); }
+@T .brand .name { color: #2A1A0C; letter-spacing: -0.02em; }
+@T :is(#todayNum, .rh-count strong) { color: #B4501A; }
+@T .view-tab.active::after { background: #B4501A; }
+.th-tile[data-theme-choice="dune"] .th-env { background: radial-gradient(10% 14% at 76% 22%, #FFFDF4, transparent 70%), radial-gradient(80% 40% at 30% 100%, #D8A868 60%, transparent 61%), radial-gradient(70% 34% at 80% 100%, #C9924E 60%, transparent 61%), #F7EDDD; }

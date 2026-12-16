@@ -1,0 +1,8 @@
+/* Neon Noir: Rain on the glass and neon in the street: pink and cyan signs blur behind the work. */
+@T #dsEnv { background: linear-gradient(180deg, #0A0612 0%, #160A22 60%, #22071E 100%); }
+@T { --ds-crown: linear-gradient(90deg, #FF3DAA, #2DE2E6); }
+@T .brand .name { color: #FFF; text-shadow: 0 0 8px #FF3DAA, 0 0 20px rgba(255,61,170,.6); }
+@T :is(#todayNum, .rh-count strong) { color: #2DE2E6; text-shadow: 0 0 14px rgba(45,226,230,.6); }
+@T .view-tab.active::after { background: #FF3DAA; box-shadow: 0 0 14px #FF3DAA; }
+@T .call-btn { box-shadow: 0 0 22px rgba(255,79,179,.55) !important; }
+.th-tile[data-theme-choice="neonnoir"] .th-env { background: radial-gradient(12% 14% at 25% 35%, rgba(255,61,170,.7), transparent), radial-gradient(10% 12% at 70% 45%, rgba(45,226,230,.6), transparent), repeating-linear-gradient(100deg, transparent 0 9px, rgba(200,220,255,.12) 9px 10px), #0A0612; }

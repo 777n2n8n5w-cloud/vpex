@@ -1,0 +1,10 @@
+/* Luxe: Black marble veined with gold, a slow light across the stone, and a serif made for signatures. */
+@T #dsEnv { background: #070707; }
+@T { --ds-crown: linear-gradient(90deg, transparent, #8C6A25 15%, #F3D98E 50%, #8C6A25 85%, transparent); }
+@T .brand .name { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: .28em; font-size: 19px; background: linear-gradient(180deg, #FFF0C2, #D8B46A 55%, #9A7630); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; background: linear-gradient(180deg, #FFF0C2, #D8B46A 60%, #9A7630); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+@T .view-tab.active::after { height: 1px; background: #D8B46A; box-shadow: 0 0 8px rgba(216,180,106,.6); }
+@T .call-btn { border-radius: 2px !important; text-transform: uppercase; letter-spacing: .18em; font-weight: 700 !important; }
+@T .lead-name { font-size: clamp(30px, 8.8vw, 46px); letter-spacing: .01em; }
+@media (max-width: 520px) { @T .call-btn { letter-spacing: .08em; white-space: nowrap; } }
+.th-tile[data-theme-choice="luxe"] .th-env { background: linear-gradient(130deg, transparent 30%, rgba(216,180,106,.7) 31%, transparent 32.5%), linear-gradient(60deg, transparent 55%, rgba(185,188,196,.25) 56%, transparent 57%), linear-gradient(160deg, transparent 62%, rgba(216,180,106,.5) 63%, transparent 64%), #0B0B0B; }

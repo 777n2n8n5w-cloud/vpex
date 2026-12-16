@@ -1,0 +1,8 @@
+/* Monsoon: A storm over the city: rain sweeps across the screen, harder as you speed up, and lightning when you log a call. */
+@T #dsEnv { background: linear-gradient(180deg, #0A0F14 0%, #121B23 55%, #0B1116 100%); }
+@T { --dc-cloud: rgba(120,140,160,.20); }
+@T { --ds-crown: linear-gradient(90deg, transparent, #7CC4FF 50%, transparent); }
+@T .brand .name { color: #EEF3F6; }
+@T :is(#todayNum, .rh-count strong) { color: #9AD1FF; }
+@T .view-tab.active::after { background: #7CC4FF; }
+.th-tile[data-theme-choice="monsoon"] .th-env { background: repeating-linear-gradient(105deg, transparent 0 7px, rgba(190,215,240,.25) 7px 8px), radial-gradient(60% 30% at 50% 10%, rgba(120,140,160,.35), transparent 70%), #0B1014; }

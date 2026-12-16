@@ -1,0 +1,8 @@
+/* Fairway: The first tee on a spring morning: striped fairway, the flag on the green and a quiet club green. */
+@T #dsEnv { background: linear-gradient(180deg, #CFE5F5 0%, #E8F2F7 42%, #EEF5EA 46%); }
+@T { --dc-cloud: rgba(255,255,255,.9); }
+@T { --ds-crown: linear-gradient(90deg, #1E6B2A, #E8433A); }
+@T .brand .name { font-family: 'Newsreader', Georgia, serif; font-style: italic; font-weight: 500; color: #10240F; font-size: 21px; }
+@T :is(#todayNum, .rh-count strong) { color: #1E6B2A; }
+@T .view-tab.active::after { background: #1E6B2A; }
+.th-tile[data-theme-choice="fairway"] .th-env { background: radial-gradient(12% 8% at 65% 52%, rgba(160,230,140,.8), transparent 70%), linear-gradient(90deg, transparent 64.5%, #F4F1E6 64.5% 65.5%, transparent 65.5%) 0 0 / 100% 50% no-repeat, repeating-linear-gradient(180deg, #7CC468 0 10px, #6DB85A 10px 20px) 0 100% / 100% 50% no-repeat, #CFE5F5; }

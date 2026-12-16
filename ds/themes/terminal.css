@@ -1,0 +1,10 @@
+/* Terminal: Green on black: characters rain down the screen like a server room at 3 a.m., and every call floods a column. */
+@T #dsEnv { background: #020A05; }
+@T { --ds-crown: linear-gradient(90deg, #33FF8C, transparent); }
+@T .brand .name { font-family: 'VT323', monospace; font-weight: 400; font-size: 26px; color: #33FF8C; text-shadow: 0 0 8px rgba(51,255,140,.6); }
+@T :is(#todayNum, .rh-count strong) { font-family: 'VT323', monospace; color: #33FF8C; text-shadow: 0 0 12px rgba(51,255,140,.5); }
+@T .view-tab.active::after { height: 2px; border-radius: 0; background: #33FF8C; }
+@T .call-btn { border-radius: 2px !important; font-family: 'VT323', monospace !important; font-size: 24px !important; }
+@T .lead-name { font-size: clamp(34px, 10vw, 52px); line-height: .95; }
+@T .shell::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2; background: repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+.th-tile[data-theme-choice="terminal"] .th-env { background: repeating-linear-gradient(90deg, transparent 0 12px, rgba(51,255,140,.25) 12px 14px, transparent 14px 26px), repeating-linear-gradient(180deg, rgba(0,0,0,.4) 0 2px, transparent 2px 4px), #020A05; }

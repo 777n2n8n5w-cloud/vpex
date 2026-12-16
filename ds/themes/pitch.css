@@ -1,0 +1,9 @@
+/* Pitch: Under the lights at a football ground: a striped pitch below, the stands flashing, and the ball flying on every call. */
+@T #dsEnv { background: linear-gradient(180deg, #05080C 0%, #0D141C 40%, #0A0F12 44%); }
+@T { --ds-crown: linear-gradient(90deg, #8BE36B, #FFFFFF); }
+@T .brand .name { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 22px; transform: skewX(-8deg); display: inline-block; }
+@T :is(#todayNum, .rh-count strong) { font-stretch: 62%; font-weight: 800; color: #8BE36B; }
+@T .view-tab.active::after { height: 3px; background: #8BE36B; box-shadow: 0 0 12px #8BE36B; transform: skewX(-20deg); }
+@T .call-btn { border-radius: 8px !important; text-transform: uppercase; letter-spacing: .05em; }
+@T .lead-name { font-size: clamp(32px, 9.6vw, 50px); line-height: .98; }
+.th-tile[data-theme-choice="pitch"] .th-env { background: repeating-linear-gradient(180deg, #164F27 0 12px, #1F6B32 12px 24px) 0 55% / 100% 45% no-repeat, linear-gradient(180deg, #05080C, #0D141C); }

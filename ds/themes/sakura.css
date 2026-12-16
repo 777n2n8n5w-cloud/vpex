@@ -1,0 +1,8 @@
+/* Sakura: Cherry blossom season in Kyoto: petals drifting down past soft hills, ink-dark type and a deep plum accent. */
+@T #dsEnv { background: linear-gradient(180deg, #FDF4F6 0%, #FBE9EE 70%, #F6DCE4 100%); }
+@T { --dc-hill1: #F2D6DF; --dc-hill2: #EBC8D3; --dc-hill3: #E3BAC8; }
+@T { --ds-crown: linear-gradient(90deg, #F48FB1, #C2185B); }
+@T .brand .name { color: #2B1420; }
+@T :is(#todayNum, .rh-count strong) { color: #C2185B; }
+@T .view-tab.active::after { background: #C2185B; }
+.th-tile[data-theme-choice="sakura"] .th-env { background: radial-gradient(3px 4px at 20% 30%, #F48FB1, transparent), radial-gradient(3px 4px at 60% 20%, #F8BBD0, transparent), radial-gradient(4px 5px at 75% 55%, #F48FB1, transparent), radial-gradient(3px 4px at 35% 65%, #F8BBD0, transparent), radial-gradient(90% 40% at 70% 110%, #EBC8D3 60%, transparent 61%), #FDF4F6; }

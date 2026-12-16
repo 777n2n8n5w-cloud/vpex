@@ -1,0 +1,8 @@
+/* Winter: First snow: flakes falling over a blue morning and pine hills, a little heavier as you get going. */
+@T #dsEnv { background: linear-gradient(180deg, #B9CFE6 0%, #D3E1F0 45%, #E9F0F8 100%); }
+@T { --dc-pine: #8EA7C2; --dc-pine2: #6E8BAB; }
+@T { --ds-crown: linear-gradient(90deg, #8FC3FF, #2357C7); }
+@T .brand .name { color: #0D1B2E; }
+@T :is(#todayNum, .rh-count strong) { color: #2357C7; }
+@T .view-tab.active::after { background: #2357C7; }
+.th-tile[data-theme-choice="winter"] .th-env { background: radial-gradient(2px 2px at 20% 30%, #fff, transparent), radial-gradient(2px 2px at 60% 20%, #fff, transparent), radial-gradient(2.5px 2.5px at 40% 60%, #fff, transparent), radial-gradient(2px 2px at 80% 45%, #fff, transparent), linear-gradient(to top right, transparent 49%, #8EA7C2 50%) 0 100% / 26px 50px repeat-x, linear-gradient(180deg, #B9CFE6, #E9F0F8); }

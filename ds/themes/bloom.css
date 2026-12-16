@@ -1,0 +1,8 @@
+/* Bloom: Spring: fresh green hills and blossom on the breeze, with a garden green for what matters. */
+@T #dsEnv { background: linear-gradient(180deg, #E9F4FB 0%, #F1F7EC 50%, #EAF4E2 100%); }
+@T { --dc-hill1: #D2E8C2; --dc-hill2: #C2DFAE; --dc-hill3: #B0D598; }
+@T { --ds-crown: linear-gradient(90deg, #F48FB1, #2E7D32); }
+@T .brand .name { color: #14260F; }
+@T :is(#todayNum, .rh-count strong) { color: #2E7D32; }
+@T .view-tab.active::after { background: #2E7D32; }
+.th-tile[data-theme-choice="bloom"] .th-env { background: radial-gradient(3px 3px at 20% 30%, #F48FB1, transparent), radial-gradient(3px 3px at 60% 25%, #FFF59D, transparent), radial-gradient(3px 3px at 40% 50%, #F8BBD0, transparent), radial-gradient(90% 40% at 30% 110%, #C2DFAE 60%, transparent 61%), radial-gradient(90% 40% at 80% 115%, #B0D598 60%, transparent 61%), #EEF6F2; }

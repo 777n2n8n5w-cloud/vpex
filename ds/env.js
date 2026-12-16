@@ -28,10 +28,10 @@
       var t = (typeof themeById === "function" && themeById(id)) || {}, name = t.env || "none";
       d.setAttribute("data-ds", id);
       d.setAttribute("data-ds-mo", t.mo || "glide");
-      if (name === S.name && S.cur) return;
+      if (name === S.name && S.cur && S.id === id) return;
       stop();
       if (S.cur && S.cur.destroy) try { S.cur.destroy(); } catch (e) {}
-      r.innerHTML = ""; S.cur = null; S.name = name;
+      r.innerHTML = ""; S.cur = null; S.name = name; S.id = id; api.opt = t.eo || {};   // one scene can serve several themes, each with its own settings (eo)
       if (name === "none" || !S.scenes[name]) { d.removeAttribute("data-env"); return; }
       d.setAttribute("data-env", name);
       try { S.cur = S.scenes[name](r, api) || {}; } catch (e) { S.cur = null; r.innerHTML = ""; d.removeAttribute("data-env"); return; }

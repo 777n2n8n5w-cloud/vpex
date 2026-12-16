@@ -1,0 +1,10 @@
+/* Vapor: Pastel vaporwave: a lilac sky, a pink grid and outlined shapes drifting slowly through. */
+@T #dsEnv { background: linear-gradient(180deg, #F3E9FF 0%, #FBE3F3 55%, #E2F4FF 100%); }
+@T { --dc-sun-x: 50%; --dc-sun-y: 52%; --dc-sun-s: 32vmin; --dc-sun-bg: linear-gradient(180deg, #FFB6E6, #FF71CE 60%, #B967FF); --dc-gridline: rgba(185,103,255,.4); }
+@T { --ds-crown: linear-gradient(90deg, #FF71CE, #01B8E8, #B967FF); }
+@T .brand .name { background: linear-gradient(90deg, #7B2FF7, #FF4FB8); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+@T :is(#todayNum, .rh-count strong) { color: #7B2FF7; }
+@T .view-tab.active::after { background: linear-gradient(90deg, #FF71CE, #01B8E8); }
+@T .dse-dc-sun { -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 20px); mask-image: repeating-linear-gradient(180deg, #000 0 16px, transparent 16px 20px); opacity: .7; }
+@T .dse-dc-grid { opacity: .6; }
+.th-tile[data-theme-choice="vapor"] .th-env { background: radial-gradient(20% 26% at 50% 50%, #FF71CE 60%, transparent 61%), linear-gradient(90deg, rgba(185,103,255,.4) 1px, transparent 1px) 0 100% / 14px 40% repeat-x, linear-gradient(180deg, #F3E9FF, #E2F4FF); }

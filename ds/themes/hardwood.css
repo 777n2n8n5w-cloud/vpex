@@ -1,0 +1,9 @@
+/* Hardwood: Courtside: polished maple, a packed arena and an orange that means business. */
+@T #dsEnv { background: linear-gradient(180deg, #080503 0%, #1A1009 38%, #120C07 42%); }
+@T { --ds-crown: linear-gradient(90deg, #FF7A1A, #FFFFFF); }
+@T .brand .name { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 22px; transform: skewX(-8deg); display: inline-block; }
+@T :is(#todayNum, .rh-count strong) { font-stretch: 62%; font-weight: 800; color: #FF7A1A; }
+@T .view-tab.active::after { height: 3px; background: #FF7A1A; box-shadow: 0 0 12px #FF7A1A; transform: skewX(-20deg); }
+@T .call-btn { border-radius: 8px !important; text-transform: uppercase; letter-spacing: .05em; }
+@T .lead-name { font-size: clamp(32px, 9.6vw, 50px); line-height: .98; }
+.th-tile[data-theme-choice="hardwood"] .th-env { background: repeating-linear-gradient(90deg, #8A5A2B 0 9px, #9C6631 9px 18px) 0 100% / 100% 50% no-repeat, linear-gradient(180deg, #080503, #1A1009); }

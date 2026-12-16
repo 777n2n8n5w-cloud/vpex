@@ -33,7 +33,7 @@ const probe = (pg) => pg.evaluate(() => {
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({ time: new Date('2026-11-25T16:20:00Z') });
   await p.goto(BASE + '#demo-insurance'); await p.waitForTimeout(2600);
-  const names = ['flow', 'flowlight', 'contrast', 'afterglow', 'glacier', 'voltage', 'ember', 'grove', 'arena', 'gallery', 'daybreak'];   // Design System 3's public themes
+  const names = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8').match(/^  var THEMES = (\[.*\]);$/m)[1]).map(t => t.id);   // Design System 3's public themes
   check('themes found', await p.evaluate(n => n.every(id => document.querySelector('style') && [...document.querySelectorAll('style')].some(st => st.textContent.includes('[data-theme="' + id + '"]'))), names), names);
   const bad = [];
   for (const th of names) {

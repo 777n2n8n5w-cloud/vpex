@@ -1,0 +1,8 @@
+/* Clay: A clay court in the afternoon sun: terracotta, chalk-white lines and a fresh green. */
+@T #dsEnv { background: linear-gradient(180deg, #CFE6F5 0%, #EAF2F6 46%, #F6EADF 50%); }
+@T { --ds-crown: linear-gradient(90deg, #B5431C, #2E7D32); }
+@T .brand .name { color: #2A140A; letter-spacing: -0.02em; }
+@T :is(#todayNum, .rh-count strong) { color: #B5431C; }
+@T .view-tab.active::after { background: #B5431C; }
+@T .call-btn { border-radius: 999px !important; }
+.th-tile[data-theme-choice="clay"] .th-env { background: linear-gradient(180deg, transparent 40%, rgba(255,255,255,.9) 40% 42%, transparent 42%), linear-gradient(90deg, transparent 20%, rgba(255,255,255,.8) 20% 21%, transparent 21% 79%, rgba(255,255,255,.8) 79% 80%, transparent 80%), linear-gradient(180deg, #CFE6F5 0 30%, #C8693A 30%); }

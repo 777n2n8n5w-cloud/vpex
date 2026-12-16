@@ -1,0 +1,8 @@
+/* Ocean: Open water at night: swells roll under the moon, the sea rises as you get busier, and every call sends a wave through it. */
+@T #dsEnv { background: linear-gradient(180deg, #02101A 0%, #052736 55%, #031A24 100%); }
+@T { --dc-moon: #EAF6FF; }
+@T { --ds-crown: linear-gradient(90deg, transparent, #3EE0D0 40%, #FFD58A 80%, transparent); }
+@T .brand .name { color: #EAFBFF; }
+@T :is(#todayNum, .rh-count strong) { color: #3EE0D0; }
+@T .view-tab.active::after { background: #3EE0D0; box-shadow: 0 0 12px rgba(62,224,208,.6); }
+.th-tile[data-theme-choice="ocean"] .th-env { background: radial-gradient(10% 14% at 78% 22%, #EAF6FF, transparent 70%), linear-gradient(180deg, #02101A 0 52%, #0E7A84 52% 60%, #07505E 60% 76%, #04303D 76%); }

@@ -1,0 +1,10 @@
+/* Arcade: An arcade cabinet: pixel stars stream past, invaders march across the top, and every call blasts one. */
+@T #dsEnv { background: #05050C; }
+@T { --ds-crown: repeating-linear-gradient(90deg, #39FF14 0 6px, transparent 6px 10px); }
+@T .brand .name { font-family: 'Silkscreen', monospace; font-weight: 400; color: #39FF14; letter-spacing: .06em; text-shadow: 0 0 8px rgba(57,255,20,.6); }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Silkscreen', monospace; color: #FFE600; }
+@T .view-tab.active::after { height: 3px; border-radius: 0; background: #39FF14; }
+@T .call-btn { border-radius: 0 !important; font-family: 'Silkscreen', monospace !important; text-transform: uppercase; }
+@T .lead-name { letter-spacing: .02em; font-size: clamp(22px, 6.4vw, 34px); line-height: 1.1; }
+@media (max-width: 520px) { @T .call-btn { font-size: 13px !important; white-space: nowrap; } }
+.th-tile[data-theme-choice="arcade"] .th-env { background: radial-gradient(1.5px 1.5px at 20% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 80%, #fff, transparent), linear-gradient(90deg, transparent 20%, #39FF14 20% 26%, transparent 26% 40%, #FF2E97 40% 46%, transparent 46% 60%, #00E5FF 60% 66%, transparent 66%) 0 22% / 100% 10px no-repeat, #05050C; }

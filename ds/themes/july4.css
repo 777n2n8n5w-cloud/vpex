@@ -1,0 +1,7 @@
+/* Independence: The Fourth of July: navy night sky, fireworks going up more often as you get going, and one launched for every call. */
+@T #dsEnv { background: radial-gradient(90% 60% at 50% 0%, #0E1640 0%, #070B1E 70%); }
+@T { --ds-crown: linear-gradient(90deg, #FF4B5C 0 33%, #FFFFFF 33% 66%, #5FA8FF 66%); }
+@T .brand .name { color: #F4F6FF; letter-spacing: .04em; }
+@T :is(#todayNum, .rh-count strong) { color: #FF6B79; }
+@T .view-tab.active::after { background: linear-gradient(90deg, #FF4B5C, #5FA8FF); }
+.th-tile[data-theme-choice="july4"] .th-env { background: radial-gradient(circle at 30% 35%, transparent 0 8%, rgba(255,75,92,.8) 9% 10%, transparent 11%), radial-gradient(circle at 70% 30%, transparent 0 6%, rgba(95,168,255,.8) 7% 8%, transparent 9%), radial-gradient(circle at 50% 50%, transparent 0 10%, rgba(255,255,255,.6) 11% 12%, transparent 13%), #070B1E; }

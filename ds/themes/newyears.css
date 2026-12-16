@@ -1,0 +1,10 @@
+/* New Year: The last minutes of the year: black tie, gold and fireworks over the skyline. */
+@T #dsEnv { background: radial-gradient(90% 60% at 50% 0%, #15131C 0%, #07070A 70%); }
+@T { --dc-city: #030305; --dc-window: rgba(233,196,106,.55); }
+@T { --ds-crown: linear-gradient(90deg, transparent, #E9C46A 50%, transparent); }
+@T .brand .name { font-family: 'Cinzel', Georgia, serif; font-weight: 700; letter-spacing: .24em; font-size: 17px; background: linear-gradient(180deg, #FFF0C2, #E9C46A 55%, #B08A38); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+@T :is(#todayNum, .rh-count strong) { font-family: 'Cinzel', Georgia, serif; color: #E9C46A; }
+@T .view-tab.active::after { background: #E9C46A; box-shadow: 0 0 12px rgba(233,196,106,.6); }
+@T .call-btn { font-family: 'Cinzel', Georgia, serif !important; text-transform: uppercase; letter-spacing: .14em; }
+@media (max-width: 520px) { @T .call-btn { letter-spacing: .06em; white-space: nowrap; } }
+.th-tile[data-theme-choice="newyears"] .th-env { background: radial-gradient(circle at 35% 35%, transparent 0 8%, rgba(233,196,106,.85) 9% 10%, transparent 11%), radial-gradient(circle at 68% 28%, transparent 0 6%, rgba(255,255,255,.7) 7% 8%, transparent 9%), linear-gradient(180deg, #07070A 0 70%, #030305 70%); }
