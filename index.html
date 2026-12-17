@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-26">
+<meta name="vpex-build" content="2027-04-27">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12686,12 +12686,29 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     var chunk = function (a, b) { var o = {}; ids.slice(a, b).forEach(function (id) { o[id] = leads[id]; }); return { leads: o }; };
     db["leadChunks/c001"] = chunk(0, 150); db["leadChunks/c002"] = chunk(150, 240);
     db["leadChunks/_team"] = { script: Object.assign(scStarter(IND_KEY), { at: now, by: "You" }), goals: { dR1: { calls: 900, interested: 45, committed: 1000000 }, dR2: { calls: 800, interested: 40, committed: 750000 }, dR3: { calls: 900, interested: 45, committed: 1000000 } } };
+    // Each customer who already bought carries one of the industry's key dates, coming up soon, so the Vault's "Reach out"
+    // shows the repeat business VPEX keeps track of (a renewal, a payoff, a lease ending), not only closing steps. Only
+    // one-time dates and birthdays: a yearly anniversary would have to match when the deal closed. Same labels, years and
+    // warning windows as KEY_DATES (in the later script, not loaded yet while the demo seeds).
+    var demoKeyDates = function (k) {
+      var KD = { investments: [["Lock-up ends", 21, 30], ["Liquidity event", 25, 30], ["Birthday", 9, 14, 1968]],
+        realestate: [["Lease ends", 50, 90], ["Listing expires", 10, 14], ["Birthday", 9, 14, 1979]],
+        mca: [["Renewal eligible", 8, 14], ["Payoff date", 18, 21], ["Birthday", 12, 14, 1975]],
+        auto: [["Service due", 5, 14], ["Lease ends", 60, 90], ["Birthday", 11, 14, 1984]],
+        insurance: [["Birthday", 6, 14, 1971], ["X-date", 40, 60], ["Turning 65", 75, 90, 1962]],
+        solar: [["Battery add-on", 20, 30], ["Warranty check", 25, 30], ["Birthday", 9, 14, 1977]] }[IND_KEY] || [];
+      var v = KD[k / 2], d; if (k % 2 || !v) return [];   // the funded / closed customers (0, 2, 4); 1 and 3 are still committed
+      d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + v[1]);
+      var ymd = function (y) { return y + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+      if (v[0] === "Turning 65") return [{ id: "dk" + k, label: v[0], date: ymd(d.getFullYear()), once: true, lead: v[2] }];
+      return [v[3] ? { id: "dk" + k, label: v[0], date: ymd(v[3]), once: false, lead: v[2] } : { id: "dk" + k, label: v[0], date: ymd(d.getFullYear()), once: true, lead: v[2] }];
+    };
     [["Catherine Hughes", 250000, "Funded", 20, "Pre-IPO AI chips"], ["Marcus Bennett", 500000, "Committed", 4, "Series E fintech"], ["Priya Patel", 150000, "Closed", 60, "Defense tech"],
      ["Daniel Ross", 100000, "Committed", 11, "Payments platform"], ["Elena Morgan", 350000, "Funded", 35, "Data platform"]].forEach(function (v, k) {
       var o = k % 2 ? reps[k % 3] : me;
       db["vault/dv" + k] = { name: v[0], phone: "+16465550" + (190 + k), phoneRaw: "(646) 555-0" + (190 + k), state: "NY", leadId: "", ownerUid: o.uid, ownerName: o.name, createdAt: now - v[3] * 86400000,
         investments: [{ id: "di" + k, deal: IND.demo.deals[k], amount: Math.round(v[1] / 25000 * IND.demo.amt), date: new Date(now - v[3] * 86400000).toISOString().slice(0, 10), status: v[2], done: v[2] === "Committed" ? (k === 1 ? (function () { var o = {}; o[IND.steps[0][0]] = now; return o; })() : {}) : (function () { var o = {}; IND.steps.forEach(function (st) { o[st[0]] = now - v[3] * 86400000; }); return o; })() }],
-        keyDates: [], interests: IND.demo.interest, notes: "", lastContactAt: now - k * 9 * 86400000, nextReachOut: "", removalRequest: null, updatedAt: now };
+        keyDates: demoKeyDates(k), interests: IND.demo.interest, notes: "", lastContactAt: now - k * 9 * 86400000, nextReachOut: "", removalRequest: null, updatedAt: now };
     });
     // A week of handoffs (appointments) and note activity, so the scoreboard's remote vs in-office numbers are real.
     var closer = { uid: "dR2", name: "Sam Ortiz" };
@@ -12730,11 +12747,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "13:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "14:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "13:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "14:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
