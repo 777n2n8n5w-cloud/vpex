@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-27">
+<meta name="vpex-build" content="2027-04-28">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -15145,8 +15145,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         (early ? "Booked for " + fmtAppt(taskDueTs(ft)) + ": ask if now works, or confirm the time." : "Open with what they told " + (firstName(hh.from && hh.from.name) || "your setter") + ", then ask for the decision.");
     }
     if (ft && state.followupRun && state.runKind === "overdue") {
-      var who = assigneeOf(ft), late = Math.floor((Date.now() - taskDueTs(ft)) / 3600000);
-      return (who && !(TEAM.me && who.uid === TEAM.me.uid) ? firstName(who.name) + "\u2019s lead, " : "") + lateText(late) + ". Own the delay in one line, then book the next step.";
+      var who = assigneeOf(ft);
+      return (who && !(TEAM.me && who.uid === TEAM.me.uid) ? firstName(who.name) + "\u2019s lead, " : "") + lateDaysTxt(taskDueTs(ft)) + ". Own the delay in one line, then book the next step.";
     }
     if (st === "Committed") return "Lock in the details: amount, paperwork and date.";
     if (cfg.stall && warm && tc > 0 && tc >= cfg.stall - 1) return "Last follow-up before this lead parks. Ask for a clear yes or no.";
@@ -15782,6 +15782,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (t.type && t.type !== "Call" && t.type !== "Follow-up") return t.type;
     return t.auto ? (t.type === "Call" ? "Retry call" : "Follow-up call") : "Follow-up";
   }
+  // Days late counts calendar days, like the date shown beside it: due yesterday 3 PM reads "1 day late" this morning, not "late today" or "19 hours late".
+  function lateDaysOf(ts) { var d = new Date(ts); return Math.max(0, Math.round((dayStart(0) - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000)); }
+  function lateDaysTxt(ts) { var n = lateDaysOf(ts); return n >= 1 ? n + " day" + (n === 1 ? "" : "s") + " late" : "late today"; }
   function stageNeedsNext(lead) { var st = lead.stage || "New Lead"; return st !== "New Lead" && st !== "Closed Lost" && !isDnc(lead); }
   // Where the lead's next step stands: overdue (red), due today (amber), booked (green), or missing.
   function nextInfo(lead) {
@@ -15789,10 +15792,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (!t) return { t: null, st: stageNeedsNext(lead) && !lead.stalled ? "none" : "idle" };
     var ts = taskDueTs(t), now = Date.now(), d = ts === Infinity ? null : new Date(ts);
     var st = ts === Infinity ? "ok" : ts < now - 15 * 60000 ? "over" : localDateStr(d) === localDateStr(new Date()) ? "today" : "ok";
-    // Days late counts calendar days, like the date shown beside it: due yesterday 3 PM reads "1 day late" this morning, not "late today".
-    var late = st === "over" ? Math.max(0, Math.round((dayStart(0) - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000)) : 0;
+    var late = st === "over" ? lateDaysOf(ts) : 0;
     return { t: t, st: st, what: taskWhat(t), when: taskWhen(t, null), late: late,
-      lateTxt: st === "over" ? (late >= 1 ? late + " day" + (late === 1 ? "" : "s") + " late" : "late today") : "" };
+      lateTxt: st === "over" ? lateDaysTxt(ts) : "" };
   }
   function nextLineHtml(lead, compact) {
     var n = nextInfo(lead);
@@ -18075,7 +18077,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         (TEAM.on && isAdmin() && !myTask(t) && assigneeOf(t) ? '<span class="qi-status voicemail">' + escapeHtml(firstName(assigneeOf(t).name)) + '</span>' : '') + '</div>' +
         '<div class="task-what">' + escapeHtml(taskWhat(t)) + '</div>' +
         (t.note ? '<div class="task-note">' + escapeHtml(t.note) + '</div>' : '') +
-        '<div class="task-due">' + (missed ? 'Missed · ' : overdue ? 'Overdue · ' : '') + escapeHtml(taskWhen(t, lead)) + (status ? ' · ' + status : '') + '</div>' +
+        '<div class="task-due">' + (missed ? 'Missed · ' : overdue ? 'Overdue · ' + (lateDaysOf(taskDueTs(t)) >= 1 ? lateDaysTxt(taskDueTs(t)) + ' · ' : '') : '') + escapeHtml(taskWhen(t, lead)) + (status ? ' · ' + status : '') + '</div>' +
       '</div>' +
       '<div class="task-actions">' +
         (lead && !t.done ? callLinkHtml(lead, "tasks", t.id, "task-call", callIconSvg() + '<span class="tk-call-t">Call</span>') : '') +
@@ -24297,10 +24299,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function overdueWarm() {
     var now = Date.now(), m = leadMap();
     return state.tasks.filter(function (t) { return !t.done && t.leadId && warmLead(m[t.leadId]) && taskDueTs(t) < now - 86400000 && !heldBy(m[t.leadId], now); })
-      .map(function (t) { return { t: t, l: m[t.leadId], a: assigneeOf(t), late: Math.floor((now - taskDueTs(t)) / 3600000) }; })
+      .map(function (t) { return { t: t, l: m[t.leadId], a: assigneeOf(t), due: taskDueTs(t), late: Math.floor((now - taskDueTs(t)) / 3600000) }; })
       .sort(function (x, y) { return y.late - x.late; });
   }
-  function lateText(h) { return h >= 36 ? Math.round(h / 24) + " days late" : h + " hours late"; }
   function overdueBannerHtml() {
     if (!TEAM.on || !canSeeTeam()) return "";
     var n = overdueWarm().length;
@@ -24313,7 +24314,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var b = featOpen('<h3>Overdue follow-ups</h3><p class="modal-sub">Interested leads whose follow-up is more than a day late. Call them yourself, or move any of them to someone who can call today.</p>' +
       (nCall ? '<button class="btn-primary od-run" id="odRunBtn" type="button">\u25b6 Call ' + (nCall === 1 ? 'it' : 'all ' + nCall) + ' now, closest to closing first</button>' : '') +
       (list.length ? list.map(function (x, n) {
-        return '<div class="od-row"><div class="od-main"><b data-open-lead="' + x.l.id + '">' + escapeHtml(x.l.name) + '</b><span>' + escapeHtml(x.a ? x.a.name : "Unassigned") + ' \u00b7 ' + lateText(x.late) + ' \u00b7 ' + escapeHtml(x.l.stage || "") + (Number(x.l.amount) ? ' \u00b7 ' + fmtMoney(Number(x.l.amount)) : '') + '</span></div>' +
+        return '<div class="od-row"><div class="od-main"><b data-open-lead="' + x.l.id + '">' + escapeHtml(x.l.name) + '</b><span>' + escapeHtml(x.a ? x.a.name : "Unassigned") + ' \u00b7 ' + lateDaysTxt(x.due) + ' \u00b7 ' + escapeHtml(x.l.stage || "") + (Number(x.l.amount) ? ' \u00b7 ' + fmtMoney(Number(x.l.amount)) : '') + '</span></div>' +
           '<div class="od-move"><select data-od-sel="' + n + '" aria-label="Move to">' + members.map(function (m) { return '<option value="' + m.uid + '"' + (x.a && x.a.uid === m.uid ? ' selected' : '') + '>' + escapeHtml(m.name || m.username) + '</option>'; }).join("") + '</select>' +
           '<button class="btn-primary" data-od-go="' + n + '">Move</button></div></div>';
       }).join("") : '<div class="pipe-empty">Nothing overdue. Nice.</div>'));
@@ -29664,7 +29665,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var me = firstName(TEAM.me && TEAM.me.name) || "me", co = currentCompany();
     late.slice(0, 8).forEach(function (x) {
       var l = x.l, body = "Hi " + textFirstName(l.name) + ", it's " + me + (co ? " with " + co : "") + ". Following up on our call. Is today a good time to talk?", tx = agLeadText(l, body);
-      finds.push({ sev: "warn", t: (l.name || "A lead") + ": interested, follow-up " + lateText(x.late), d: "Assigned to " + ((x.a && x.a.name) || "nobody") + ". Warm leads cool fast.", src: [agLeadSrc(l)],
+      finds.push({ sev: "warn", t: (l.name || "A lead") + ": interested, follow-up " + lateDaysTxt(x.due), d: "Assigned to " + ((x.a && x.a.name) || "nobody") + ". Warm leads cool fast.", src: [agLeadSrc(l)],
         acts: [{ l: "Open lead", run: agLeadSrc(l).run }].concat(tx ? [{ l: "Text " + textFirstName(l.name), href: tx }] : []) });
     });
     var orphan = state.leads.filter(function (l) { return (saidYes(l) || l.outcome === "callback") && !open[l.id] && !l.dnc && l.stage !== "Closed Lost" && l.stage !== "Committed"; });
@@ -30396,7 +30397,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         var prev = { owner: x.l.owner || null, tasks: {} }, toRef = { uid: to.uid, name: to.name };
         state.tasks.forEach(function (t) { if (t.leadId === x.l.id && !t.done) { prev.tasks[t.id] = t.assignee || null; t.assignee = toRef; } });
         x.l.owner = toRef; to.open++; reps.sort(function (a, b) { return a.open - b.open || b.calls - a.calls; });
-        agWork("fu_d", "Moved " + (x.l.name || "a lead") + " to " + to.name, "Follow-up " + lateText(x.late) + (cur ? " with " + cur.name + ", who isn't dialing today" : ", unassigned") + ". " + to.name + " is on the phones now.", { k: "move", lid: x.l.id, prev: prev });
+        agWork("fu_d", "Moved " + (x.l.name || "a lead") + " to " + to.name, "Follow-up " + lateDaysTxt(x.due) + (cur ? " with " + cur.name + ", who isn't dialing today" : ", unassigned") + ". " + to.name + " is on the phones now.", { k: "move", lid: x.l.id, prev: prev });
         moved++; done++; changed = true;
       });
     }
