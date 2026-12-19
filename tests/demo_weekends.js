@@ -2,7 +2,7 @@
 //  - Automatic follow-ups count business days (addBusinessDays skips weekends), but the demo seeded them 2 days back and 1 or 3
 //    days ahead, so a Monday visitor saw "Overdue · Sat, Dec 12" on auto follow-ups and Sunday appointments on the Calendar.
 //  - A seeded follow-up or appointment that would land on a weekend now moves off it (earlier if overdue, later if upcoming),
-//    still inside the lead's calling hours, alongside the closed holidays (demo_closed_days.js). Demo data version 14.
+//    still inside the lead's calling hours, alongside the closed holidays (demo_closed_days.js). Demo data version 15.
 //   python3 -m http.server 8765 (repo root), then NODE_PATH=<playwright> node tests/demo_weekends.js
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/index.html';
