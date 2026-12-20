@@ -68,7 +68,7 @@ const sheet = p => ev(p, () => {
   {
     const { cx, p, errs } = await fuSheet(br, 'insurance', CF[0], '2026-11-24T19:30:00Z');
     const s = await sheet(p);
-    check('Tue Nov 24: "In 30 days" skips Christmas (Dec 25) to Dec 26', s.later[0] === 'Dec 26', s.later);
+    check('Tue Nov 24: "In 30 days" skips Christmas (Dec 25) and the weekend to Mon Dec 28 (build 2027-04-30: picks land on weekdays)', s.later[0] === 'Dec 28', s.later);
     check('Tue Nov 24 (30-day check): no page errors', !errs.length, errs);
     await cx.close();
   }

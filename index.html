@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-29">
+<meta name="vpex-build" content="2027-04-30">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -14039,15 +14039,25 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var dateLong = new Date(FU.at).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
     // "Call me back in an hour": one tap, rounded to the next 5 minutes, only when it's inside their calling hours.
     var quick = [[60, "In 1 hour"], [120, "In 2 hours"], [180, "In 3 hours"], [7 * 1440, "In a week"]].map(function (q) {
-      var ts = Math.ceil((Date.now() + q[0] * 60000) / 300000) * 300000;
-      if (q[0] === 7 * 1440) { var s = new Date(FU.sug); ts = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7, s.getHours(), s.getMinutes()).getTime(); }
-      return { ts: ts, label: q[1] };
+      var ts = Math.ceil((Date.now() + q[0] * 60000) / 300000) * 300000, sub = "";
+      if (q[0] === 7 * 1440) {
+        var s = new Date(FU.sug); ts = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 7, s.getHours(), s.getMinutes()).getTime();
+        // A week from a Thursday can be Thanksgiving or Christmas Eve: like the suggested time, never a closed day
+        // (closedDayName); the next weekday instead, and the chip then names the day it moved to.
+        for (var g = 0; g < 6; g++) {
+          var nd = new Date(ts), wk = nd.getDay() === 0 || nd.getDay() === 6;
+          if (!closedDayName(localDateStr(nd)) && !(sub && wk)) break;
+          nd.setDate(nd.getDate() + 1); ts = nd.getTime(); sub = "moved";
+        }
+        if (sub) sub = new Date(ts).toLocaleDateString(undefined, { weekday: "short" }) + " " + fuTime(ts);
+      }
+      return { ts: ts, label: q[1], sub: sub };
     }).filter(function (q) { return fuSlotOk(lead, q.ts) && !slotTaken(q.ts, lead.id, FU.taskId); });
     // "Call me back in a month or two": 30, 60 and 90 days out at the suggested time of day; on a day or hour they can't be
     // called (a holiday, a Sunday ban) or a time already taken, the next open time inside their calling hours.
     var later = [30, 60, 90].map(function (n) {
       var s = new Date(FU.sug), ts = new Date(s.getFullYear(), s.getMonth(), s.getDate() + n, s.getHours(), s.getMinutes()).getTime();
-      for (var g = 0; g < 3 && closedDayName(localDateStr(new Date(ts))); g++) { var nx = new Date(ts); nx.setDate(nx.getDate() + 1); ts = nx.getTime(); }   // not on a closed day (closedDayName)
+      for (var g = 0; g < 6 && (closedDayName(localDateStr(new Date(ts))) || new Date(ts).getDay() % 6 === 0); g++) { var nx = new Date(ts); nx.setDate(nx.getDate() + 1); ts = nx.getTime(); }   // not on a closed day (closedDayName) or a weekend: the next weekday, like the suggested time
       if (!fuSlotOk(lead, ts) || slotTaken(ts, lead.id, FU.taskId)) ts = fuFreeFrom(lead, ts, FU.taskId);
       return ts ? { ts: ts, label: "In " + n + " days", sub: new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" }) } : null;
     }).filter(Boolean);
@@ -14065,7 +14075,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         return '<button type="button" class="fu-chip' + (w === FU.what ? ' on' : '') + '" data-fu-what="' + escapeHtml(w) + '" aria-pressed="' + (w === FU.what) + '">' + escapeHtml(w) + '</button>';
       }).join("") + '</div>') + (cb && !bl ? '' : '<div class="fu-label fu-when">' + (cb ? '' : 'When') + bl + '</div>') +
       (quick.length ? '<div class="fu-row fu-quick" role="group" aria-label="Quick picks">' + quick.map(function (q) {
-        return '<button type="button" class="fu-chip fu-q' + (q.ts === FU.at ? ' on' : '') + '" data-fu-at="' + q.ts + '" data-fu-q="1" aria-pressed="' + (q.ts === FU.at) + '"><b>' + q.label + '</b><small>' + escapeHtml(fuTime(q.ts)) + '</small></button>';
+        return '<button type="button" class="fu-chip fu-q' + (q.ts === FU.at ? ' on' : '') + '" data-fu-at="' + q.ts + '" data-fu-q="1" aria-pressed="' + (q.ts === FU.at) + '"><b>' + q.label + '</b><small>' + escapeHtml(q.sub || fuTime(q.ts)) + '</small></button>';
       }).join("") + '</div>' : '') +
       (later.length ? '<div class="fu-row fu-quick fu-later" role="group" aria-label="Call back later">' + later.map(function (q) {
         return '<button type="button" class="fu-chip fu-q' + (q.ts === FU.at ? ' on' : '') + '" data-fu-at="' + q.ts + '" data-fu-q="1" aria-pressed="' + (q.ts === FU.at) + '" aria-label="' + q.label + ', ' + escapeHtml(fmtWhen(q.ts)) + '"><b>' + q.label + '</b><small>' + escapeHtml(q.sub) + '</small></button>';
