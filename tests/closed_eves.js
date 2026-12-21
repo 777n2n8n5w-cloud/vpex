@@ -50,7 +50,8 @@ const saved = (p, id) => ev(p, id => window.__ho.tasks(id).map(t => new Date(t.d
     }
     const { cx, p, errs } = await fuSheet(br, o, c, '2026-12-22T19:30:00Z');
     const s = await sheet(p);
-    check(tag + ' Tue Dec 22: suggested time is Tomorrow (Wed 23)', /^Book Tomorrow 10/.test(s.book || ''), s.book);
+    // 10 AM in the lead's own time: 10 or 11 AM New York time depending on which lead is first up (an Eastern or Central lead)
+    check(tag + ' Tue Dec 22: suggested time is Tomorrow (Wed 23)', /^Book Tomorrow 1[01] /.test(s.book || ''), s.book);
     check(tag + ' Tue Dec 22: Thursday chip says Christmas Eve', (s.days.find(d => d.d === '2026-12-24') || {}).t === 'Thu 24 Christmas Eve', s.days);
     check(tag + ' Tue Dec 22: no page errors', !errs.length, errs);
     await cx.close();

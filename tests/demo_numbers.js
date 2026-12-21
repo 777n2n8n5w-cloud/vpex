@@ -24,12 +24,12 @@ const FICTION = /^\(\d{3}\) 555-01\d\d$/;
         return { leads: leads.map(l => ({ n: l.name, p: l.phoneRaw, ph: l.phone, a: (l.alts || []).map(x => x.n) })), vault: vault.map(v => ({ p: v.phoneRaw, ph: v.phone })), v: localStorage.getItem('dovetail_demo_v') }; });
       if (w === 390 && scheme === 'dark') {
         const nums = d.leads.flatMap(l => [l.p].concat(l.a)).concat(d.vault.map(v => v.p));
-        check(tag + ': 240 leads, 5 Vault records', d.leads.length === 240 && d.vault.length === 5, [d.leads.length, d.vault.length]);
+        check(tag + ': 300 leads, 5 Vault records', d.leads.length === 300 && d.vault.length === 5, [d.leads.length, d.vault.length]);
         check(tag + ': every number is 555-01xx', nums.every(n => FICTION.test(n)), nums.filter(n => !FICTION.test(n)));
         check(tag + ': dial numbers match what shows', d.leads.every(l => l.ph === '+1' + l.p.replace(/\D/g, '')) && d.vault.every(v => v.ph === '+1' + v.p.replace(/\D/g, '')));
         check(tag + ': no number used twice', new Set(nums).size === nums.length, nums.length - new Set(nums).size);
         check(tag + ': no name used twice', new Set(d.leads.map(l => l.n)).size === d.leads.length, d.leads.length - new Set(d.leads.map(l => l.n)).size);
-        check(tag + ': demo data version 15', d.v === '15:' + o, d.v);
+        check(tag + ': demo data version 16', d.v === '16:' + o, d.v);
       }
       // What a visitor sees: the dial card and Up next (computer) show different endings
       const seen = await p.evaluate(() => { const up = [...((document.getElementById('queueHeading') || document.body).parentElement.parentElement.querySelectorAll('*'))].map(e => e.childElementCount === 0 ? e.textContent.trim() : '').filter(t => /^\(\d{3}\) 555-\d{4}$/.test(t));
@@ -48,7 +48,7 @@ const FICTION = /^\(\d{3}\) 555-01\d\d$/;
   await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); Object.keys(fs).forEach(k => { if (/leadChunks\/c\d+$/.test(k)) Object.values(fs[k].leads).forEach(l => { l.phoneRaw = '(212) 555-0115'; }); }); localStorage.setItem('__mockfs', JSON.stringify(fs)); localStorage.setItem('dovetail_demo_v', '4:auto'); });
   await p.reload(); await p.waitForTimeout(2000);
   const again = await p.evaluate(() => { const fs = JSON.parse(localStorage.getItem('__mockfs')); const ps = []; Object.keys(fs).forEach(k => { if (/leadChunks\/c\d+$/.test(k)) Object.values(fs[k].leads).forEach(l => ps.push(l.phoneRaw)); }); return { n: new Set(ps).size, v: localStorage.getItem('dovetail_demo_v') }; });
-  check('returning visitor with old demo data: fresh data, version 15', again.n === 240 && again.v === '15:auto', again);
+  check('returning visitor with old demo data: fresh data, version 16', again.n === 300 && again.v === '16:auto', again);
   await ctx.close();
   await br.close();
   console.log('demo_numbers: ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

@@ -29,7 +29,7 @@ const CF = [{ n: '390 dark', w: 390, h: 844, s: 'dark', m: true }, { n: '1280 li
         newCalled: L.filter(l => l.stage === 'New Lead' && l.calledAt).length, fu: L.filter(l => (l.tasks || []).some(t => t.auto)).length, ho: L.filter(l => l.handoff).length,
         mine: L.filter(l => (l.tasks || []).some(t => !t.done && t.assignee && t.assignee.uid === 'dAdm')).length };
     });
-    check(tag + ': 240 leads', d.n === 240, d.n);
+    check(tag + ': 300 leads', d.n === 300, d.n);
     check(tag + ': no Interested lead left in New Lead', !d.stuck.length, d.stuck);
     check(tag + ': some leads said Interested', d.yes >= 5, d.yes);
     check(tag + ': every Interested lead (not handed off) has a value', !d.noAmt.length, d.noAmt);

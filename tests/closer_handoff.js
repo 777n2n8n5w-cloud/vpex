@@ -37,6 +37,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await boot.goto(BASE + '#mockbench'); await boot.waitForTimeout(500);
   await boot.evaluate(() => {
     const db = demoSeed();
+    // Sam's seeded appointments stay clear of the next 3 hours, so the only appointment this test runs into is the one it books
+    Object.keys(db).filter(k => /^leadChunks\/c/.test(k)).forEach(k => Object.values(db[k].leads).forEach(l => (l.tasks || []).forEach(t => { if (l.handoff && !t.done && t.dueAt >= Date.now() && t.dueAt < Date.now() + 3 * 3600000) t.dueAt += 86400000; })));
     localStorage.setItem('vpex_mockbench', '1'); localStorage.setItem('__mockfs', JSON.stringify(db));
     localStorage.setItem('__mockauth', JSON.stringify({ 'demo@dovetail-f863c.firebaseapp.com': { uid: 'dAdm', pw: 'test' }, 'sam@dovetail-f863c.firebaseapp.com': { uid: 'dR2', pw: 'test' }, 'mia@dovetail-f863c.firebaseapp.com': { uid: 'dR3', pw: 'test' } }));
   });

@@ -57,7 +57,7 @@ const sheet = p => ev(p, () => {
     // Tue Nov 24: an ordinary day, nothing changes.
     ({ cx, p, errs } = await fuSheet(br, o, c, '2026-11-24T19:30:00Z'));
     s = await sheet(p);
-    check(tag + ' Tue: suggested time is Tomorrow (Wed 25) 10 AM', /^Book Tomorrow 10/.test(s.book || '') && s.days.find(d => d.d === '2026-11-25').on, s.book);
+    check(tag + ' Tue: suggested time is Tomorrow (Wed 25) 10 AM their time (10 or 11 AM New York)', /^Book Tomorrow 1[01] /.test(s.book || '') && s.days.find(d => d.d === '2026-11-25').on, s.book);
     check(tag + ' Tue: Thursday chip says Thanksgiving', (s.days.find(d => d.d === '2026-11-26') || {}).t === 'Thu 26 Thanksgiving', s.days);
     check(tag + ' Tue: no page errors', !errs.length, errs);
     if (c.n === 'p-light') await p.screenshot({ path: (process.env.OUT || '/tmp') + '/holiday_followups_' + o + '.png' }).catch(() => {});

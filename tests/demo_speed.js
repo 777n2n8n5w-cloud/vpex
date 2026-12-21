@@ -3,6 +3,8 @@
 // open listener, several times over: opening a demo parsed its ~400 KB database 239 times (94 MB of parsing, most of the
 // start-up on a mid-range phone). Reads now share one parsed copy until the stored text changes. This counts the parses
 // (an exact number, not a stopwatch, so a busy machine can't make it flaky):
+// Only texts over 100 KB count: the whole database (~400 KB), not one 60-75 KB list of leads (since build 2027-05-01 the
+// second list holds 150 leads, so its text passed the old 50 KB mark).
 //  - opening a demo: at most 40 parses of the database
 //  - a call and its outcome: at most 15 more
 // It also checks that the dial card's notes box is still sized to its text, and the demo bar's height is still known
@@ -21,11 +23,11 @@ const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAI
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.route(/gstatic\.com\/firebasejs|fonts\.(googleapis|gstatic)|cloudfunctions/, r => r.abort());
     await pg.addInitScript(() => { const P = JSON.parse; window.__bigParse = 0;
-      JSON.parse = function (s) { if (typeof s === 'string' && s.length > 50000) window.__bigParse++; return P.apply(this, arguments); };
+      JSON.parse = function (s) { if (typeof s === 'string' && s.length > 100000) window.__bigParse++; return P.apply(this, arguments); };
       window.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="tel:"]'); if (a) e.preventDefault(); }, true); });
     await pg.goto(BASE + '#demo-' + o); await pg.waitForTimeout(3000);
     const open = await pg.evaluate(() => ({ n: window.__bigParse, db: (localStorage.getItem('__mockfs') || '').length }));
-    check(o + ': the demo database is big enough for this to mean something (> 50 KB)', open.db > 50000, open);
+    check(o + ': the demo database is big enough for this to mean something (> 100 KB)', open.db > 100000, open);
     check(o + ': opening the demo parses its database at most 40 times (was 239)', open.n <= 40, open);
     await pg.evaluate(() => { window.__bigParse = 0; document.getElementById('callBtn').click(); }); await pg.waitForTimeout(600);
     await pg.evaluate(() => { const b = document.querySelector('.out-btn[data-outcome="noanswer"]'); b && b.click(); }); await pg.waitForTimeout(1200);

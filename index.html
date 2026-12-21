@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-04-30">
+<meta name="vpex-build" content="2027-05-01">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12587,8 +12587,8 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     };
     // Weekends too: automatic follow-ups count business days (addBusinessDays), so a seeded one never sits on a Saturday or Sunday.
     var offDay = function (ymd) { return closedYmd(ymd) || new Date(Date.UTC(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)) - 1, Number(ymd.slice(8, 10)))).getUTCDay() % 6 === 0; };
-    var offClosed = function (ts, st) {
-      var dir = ts < now ? -1 : 1;
+    var offClosed = function (ts, st, fwd) {   // fwd: always later (an appointment can't come before the handoff that set it)
+      var dir = fwd || ts >= now ? 1 : -1;
       for (var g = 0; g < 6 && offDay(zoneYmd(ts, st)); g++) ts = inHours(ts + dir * 86400000, st);
       return ts;
     };
@@ -12596,7 +12596,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     db["members/dAdm"] = { username: "demo", name: "You", role: "admin", active: true, lastSeen: now };
     reps.forEach(function (r, i) { db["members/" + r.uid] = { username: ["jordan", "sam", "mia"][i], name: r.name, role: "rep", active: true, lastSeen: now, closer: r.uid === "dR2" }; });   // Sam closes
     var leads = {}, ids = [], usedNm = {};
-    for (var i = 0; i < 240; i++) {
+    var mkLead = function (i) {
       var st = ST[i % ST.length], id = "dm" + i, skip = rnd(), sfx = (Math.floor(i / ST.length) * 7 + (i % ST.length) * 3) % 50, ph = String(st[1]) + "555" + String(100 + sfx).padStart(4, "0");   // 555-01xx: numbers reserved for fiction, so the demo never shows a real person's number. Main numbers 0100-0149 (alternates 0150-0199), unique per area code and varied down the list
       var nm = pick(FN) + " " + pick(LN), fi = FN.indexOf(nm.split(" ")[0]), li = LN.indexOf(nm.split(" ")[1]);
       for (var dn = 1; usedNm[nm] && dn < LN.length; dn++) nm = FN[fi] + " " + LN[(li + dn * 7) % LN.length];   // no two demo leads share a name (no extra rnd() calls, so the rest of the demo stays the same)
@@ -12606,9 +12606,13 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
         calledAt: null, seq: i, tasks: [], texts: [], source: IND.demo.lists[i < 140 ? 0 : 1] };
       var dq = demoQf(i); if (dq) { leads[id].qf = dq; leads[id].notes = demoTalk(i) + " | " + st[0]; }   // the rep's notes, alongside the details
       if (i % 3 !== 2) leads[id].email = leads[id].name.toLowerCase().replace(/[^a-z ]/g, "").replace(" ", ".") + "@example.com";   // example.com: a domain reserved for examples
-      if (i % 4 === 0) leads[id].alts = [{ n: "(" + ph.slice(0, 3) + ") 555-" + String(150 + sfx).padStart(4, "0"), l: i % 8 === 0 ? "Mobile" : "Work" }];
+      if (i % 4 === 0 && i < 240) leads[id].alts = [{ n: "(" + ph.slice(0, 3) + ") 555-" + String(150 + sfx).padStart(4, "0"), l: i % 8 === 0 ? "Mobile" : "Work" }];
       ids.push(id);
-    }
+    };
+    for (var i = 0; i < 240; i++) mkLead(i);
+    // 60 more on the second list (leads 240-299), drawn from their own sequence so everything else in the demo stays the same:
+    // with at most 8 tries a lead, two weeks of calls reach well into the second list, and a visitor still has fresh leads to dial.
+    var s0 = s; s = 777; for (i = 240; i < 300; i++) mkLead(i); s = s0;
     var OUT = [["noanswer", "No answer", 46], ["voicemail", "Voicemail", 22], ["notinterested", "Not interested", 14], ["interested", "Interested", 8], ["callback", "Callback", 6], ["badnum", "Bad number", 4]];
     var outcome = function () { var x = rnd() * 100, a = 0; for (var k = 0; k < OUT.length; k++) { a += OUT[k][2]; if (x < a) return OUT[k]; } return OUT[0]; };
     var days = {}, n = 0, worked = ids.slice(0, 150);
@@ -12636,18 +12640,28 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     var cs = {}, H3 = 3 * 3600000;
     var fits = function (lid, c, t, lvl) {   // lvl 1 lets another rep take a connected lead only when no lead on the list fits
       var q = cs[lid]; if (!q) return true;
+      if (q.n >= MAXT || q.o === "badnum") return false;   // tried enough, or a dead number: the floor moves on
       if (t - q.t < H3) return false;
       if ((q.o === "interested" || q.o === "callback") && q.by !== me.uid && q.by !== c.by.uid) return lvl >= 1;
       return true;
     };
+    // A lead gets at most 8 tries (MAXT) and a dead number isn't dialed again, so once the first list's leads are used up the
+    // calls go on down the second list (leads 150-239), as a floor loads its next list. A bad number shows on the first or
+    // second dial; one drawn for a later try is the no-answer or voicemail it would have been (from the call's own number).
+    var MAXT = 8, fresh = ids.slice(150), yesBy = {}, yesAt = {}, yesK = {};
     allC.forEach(function (c) {
       var t = Date.parse(c.timestamp), j0 = worked.indexOf(c.leadId), lid = null;
-      for (var lvl = 0; lvl < 2 && !lid; lvl++) for (var j = 0; j < worked.length; j++) { var w = worked[(j0 + j) % worked.length]; if (fits(w, c, t, lvl)) { lid = w; break; } }
+      for (var lvl = 0; lvl < 2 && !lid; lvl++) {
+        for (var j = 0; j < worked.length; j++) { var w = worked[(j0 + j) % worked.length]; if (fits(w, c, t, lvl)) { lid = w; break; } }
+        for (j = 0; j < fresh.length && !lid; j++) if (fits(fresh[j], c, t, lvl)) lid = fresh[j];
+      }
       lid = lid || c.leadId;
       var q = cs[lid] = cs[lid] || { n: 0 }, L = leads[lid];
+      if (c.outcomeKey === "badnum" && q.n >= 2) { var k0 = +c.id.slice(2), vm0 = k0 % 3 === 0; c.outcomeKey = vm0 ? "voicemail" : "noanswer"; c.outcome = vm0 ? "Voicemail" : "No answer"; c.talk = vm0 ? 30 + k0 % 25 : 15 + k0 % 15; }
       q.n++; q.t = t; q.o = c.outcomeKey; q.by = c.by.uid;
       c.leadId = lid; c.name = L.name; c.attempt = q.n;
       L.calledAt = c.timestamp; L.outcome = c.outcomeKey; L.status = "done"; L.owner = { uid: c.by.uid, name: c.by.name };
+      if (c.outcomeKey === "interested" || c.outcomeKey === "callback") { yesBy[lid] = c.by; yesAt[lid] = t; yesK[lid] = c.outcomeKey; }   // who last got a yes from this lead, when
     });
     // A lead that said "Not interested" or turned out to be a bad number is closed: the floor doesn't call it again. So a
     // Not interested / Bad number stays only on a lead's last call; one drawn for an earlier call becomes the no-answer or
@@ -12660,18 +12674,32 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       c.outcomeKey = vm ? "voicemail" : "noanswer"; c.outcome = vm ? "Voicemail" : "No answer"; c.talk = vm ? 30 + k % 25 : 15 + k % 15;
     });
     Object.keys(days).forEach(function (k) { db["callDays/" + k] = { calls: days[k] }; });
+    worked = ids.filter(function (id) { return cs[id]; });   // every lead that got a call, in list order
     var stages = ["Qualified", "Pitched", "Qualified", "Pitched", "Objection", "Pitched", "Committed", "Committed"], due = [-2, 0, 1, 3];
     var fuAt = function (id, k) { return offClosed(inHours(now + due[k % 4] * 86400000 + (k % 3) * 3600000, leads[id].st), leads[id].st); };
     // the demo's open follow-ups belong to the reps, so the visitor's own list ("Mine") starts empty
     // The week's handoffs to the closer (picked here so their leads carry the closer's appointment, not a rep's follow-up)
-    var hoIds = worked.filter(function (id) { var L = leads[id]; return L.outcome === "interested" && L.owner && L.owner.uid !== "dR2" && Date.parse(L.calledAt) > now - 6 * 86400000; }).slice(0, 8);
-    var fuPool = worked.filter(function (id) { return (leads[id].outcome === "interested" || leads[id].outcome === "callback") && leads[id].owner.uid !== me.uid && hoIds.indexOf(id) < 0; }), fuIds = fuPool.slice(0, 22);
+    var hoIds = worked.filter(function (id) { var L = leads[id]; return L.outcome === "interested" && L.owner && L.owner.uid !== "dR2" && L.owner.uid !== me.uid && Date.parse(L.calledAt) > now - 6 * 86400000; });
+    // then leads that said Interested to a setter this week and whose later tries didn't connect (handed off on the yes), as
+    // long as those tries came before the appointment
+    var apOf = function (id, k) { var st = leads[id].st; return offClosed(inHours(yesAt[id] + 120000 + (1 + k % 3) * 86400000, st), st, true); };
+    worked.forEach(function (id) {
+      var L = leads[id]; if (hoIds.length >= 8 || hoIds.indexOf(id) > -1) return;
+      if (yesK[id] === "interested" && yesBy[id].uid !== "dR2" && yesBy[id].uid !== me.uid && yesAt[id] > now - 6 * 86400000 &&
+        (L.outcome === "noanswer" || L.outcome === "voicemail") && Date.parse(L.calledAt) < apOf(id, hoIds.length) - 3600000) hoIds.push(id);
+    });
+    hoIds = hoIds.slice(0, 8);
+    var fuPool = worked.filter(function (id) { return (leads[id].outcome === "interested" || leads[id].outcome === "callback") && leads[id].owner.uid !== me.uid && hoIds.indexOf(id) < 0; });
+    // then leads that said yes on an earlier call and whose rep's later tries didn't connect: the follow-up is still open, with that rep
+    fuPool = fuPool.concat(worked.filter(function (id) { var y = yesBy[id], L = leads[id]; return y && y.uid !== me.uid && (L.outcome === "noanswer" || L.outcome === "voicemail") && hoIds.indexOf(id) < 0 && fuPool.indexOf(id) < 0; }));
+    var fuIds = fuPool.slice(0, 22);
+    fuIds.forEach(function (id) { if (yesBy[id] && (leads[id].outcome === "noanswer" || leads[id].outcome === "voicemail")) leads[id].owner = { uid: yesBy[id].uid, name: yesBy[id].name }; });
     // An overdue follow-up was set on an earlier call, so it goes to a lead whose last call came at least an hour before it was due
     // (not one called this morning): swap in such a lead from an upcoming slot, or else another interested lead, or one whose last try didn't connect.
     var fuFits = function (id, k) { return Date.parse(leads[id].calledAt) < fuAt(id, k) - 3600000; };
     fuIds.forEach(function (id, k) {
-      if (due[k % 4] >= 0 || fuFits(id, k)) return;
-      for (var j = 0; j < fuIds.length; j++) if (due[j % 4] >= 0 && fuFits(fuIds[j], k)) { fuIds[k] = fuIds[j]; fuIds[j] = id; return; }
+      if (due[k % 4] > 0 || fuFits(id, k)) return;   // overdue or due now
+      for (var j = 0; j < fuIds.length; j++) if (due[j % 4] > 0 && fuFits(fuIds[j], k)) { fuIds[k] = fuIds[j]; fuIds[j] = id; return; }
       for (j = 22; j < fuPool.length; j++) if (fuIds.indexOf(fuPool[j]) < 0 && fuFits(fuPool[j], k)) { fuIds[k] = fuPool[j]; return; }
       for (j = 0; j < worked.length; j++) {   // or a lead whose last try didn't connect (no answer, voicemail): the follow-up is still open
         var w = worked[j]; if ((leads[w].outcome === "noanswer" || leads[w].outcome === "voicemail") && leads[w].owner.uid !== me.uid && fuIds.indexOf(w) < 0 && fuFits(w, k)) { fuIds[k] = w; return; }
@@ -12684,7 +12712,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       if (sg !== "Committed") L.tasks = [{ id: "dt" + k, leadId: id, leadName: L.name, type: "Call", priority: "High", due: new Date(at).toISOString().slice(0, 10), dueAt: at, note: "Follow up on the overview", done: false, auto: true, assignee: L.owner || me }];
     });
     var chunk = function (a, b) { var o = {}; ids.slice(a, b).forEach(function (id) { o[id] = leads[id]; }); return { leads: o }; };
-    db["leadChunks/c001"] = chunk(0, 150); db["leadChunks/c002"] = chunk(150, 240);
+    db["leadChunks/c001"] = chunk(0, 150); db["leadChunks/c002"] = chunk(150, 300);
     db["leadChunks/_team"] = { script: Object.assign(scStarter(IND_KEY), { at: now, by: "You" }), goals: { dR1: { calls: 900, interested: 45, committed: 1000000 }, dR2: { calls: 800, interested: 40, committed: 750000 }, dR3: { calls: 900, interested: 45, committed: 1000000 } } };
     // Each customer who already bought carries one of the industry's key dates, coming up soon, so the Vault's "Reach out"
     // shows the repeat business VPEX keeps track of (a renewal, a payoff, a lease ending), not only closing steps. Only
@@ -12716,10 +12744,10 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     // Handed-off leads are the closer's now: each gets Sam's appointment (as a real handoff makes), so Tasks can show
     // "From your setters" (Jordan's leads, Mia's leads). One more than a day past is done.
     hoIds.forEach(function (id, k) {
-      var L = leads[id], at = Date.parse(L.calledAt) + 120000, ap = offClosed(inHours(at + (1 + k % 3) * 86400000, L.st), L.st), open = ap > now - 86400000;
-      L.handoff = { from: L.owner, to: closer, at: at, apptAt: ap, note: "Wants the details walked through", seen: true };
+      var L = leads[id], at = yesAt[id] + 120000, ap = apOf(id, k), open = ap > now - 86400000;
+      L.handoff = { from: { uid: yesBy[id].uid, name: yesBy[id].name }, to: closer, at: at, apptAt: ap, note: "Wants the details walked through", seen: true };
       L.tasks = [{ id: "dh" + k, leadId: id, leadName: L.name, type: "Call", priority: "High", due: new Date(ap).toISOString().slice(0, 10), dueAt: ap, createdAt: at,
-        note: "Appointment \u2014 handoff from " + L.owner.name + ": Wants the details walked through", done: !open, doneAt: open ? null : ap + 1800000, auto: false, assignee: closer }];
+        note: "Appointment \u2014 handoff from " + yesBy[id].name + ": Wants the details walked through", done: !open, doneAt: open ? null : ap + 1800000, auto: false, assignee: closer }];
       L.owner = closer; if (L.stage === "New Lead") L.stage = "Qualified";   // a handoff moves a new lead to Qualified, as sendHandoff does
     });
     // A lead whose last call was Interested has said yes, so it is Qualified (as logging Interested does in the app), even
@@ -12747,11 +12775,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   if (DEMO) {
     installDemoBackend();
     try {
-      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "15:" + IND_KEY) {
+      if (!window.localStorage.getItem("__mockfs") || window.localStorage.getItem("dovetail_demo_v") !== "16:" + IND_KEY) {
         window.localStorage.removeItem("dovetail_team_dAdm");
         window.localStorage.setItem("__mockfs", JSON.stringify(demoSeed()));
         var da = {}; da["demo@" + BASE_DOMAIN] = { uid: "dAdm", pw: "demo" };
-        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "15:" + IND_KEY);
+        window.localStorage.setItem("__mockauth", JSON.stringify(da)); window.localStorage.setItem("dovetail_demo_v", "16:" + IND_KEY);
       }
       window.sessionStorage.setItem("__mocksess", JSON.stringify({ uid: "dAdm", email: "demo@" + BASE_DOMAIN }));
     } catch (e) {}
@@ -17819,7 +17847,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     });
     if (!any) html += '<p class="tk-none">' + (open.length ? 'Nothing here for this filter.' : 'All caught up. New follow-ups appear as you log calls.') + '</p>';
     if (doneList.length) {
-      html += '<button class="task-section-head done-toggle" id="toggleDoneTasks" style="color:var(--interested)">Completed (' + doneList.length + ') ' + (showDoneTasks ? '▴' : '▾') + '</button>';
+      html += '<button class="task-section-head done-toggle" id="toggleDoneTasks" style="color:color-mix(in srgb, var(--interested) 72%, var(--text))">Completed (' + doneList.length + ') ' + (showDoneTasks ? '▴' : '▾') + '</button>';
       if (showDoneTasks) doneList.slice(0, 60).forEach(function (t) { html += taskRowHtml(t, now); });
     }
     main.innerHTML = html;

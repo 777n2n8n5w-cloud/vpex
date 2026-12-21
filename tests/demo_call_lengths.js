@@ -24,7 +24,7 @@ const RANGE = { badnum: [4, 20], notinterested: [20, 120], interested: [60, 480]
       Object.keys(fs).filter(k => /^callDays\//.test(k)).forEach(k => Object.values(fs[k].calls || {}).forEach(c => calls.push({ k: c.outcomeKey, t: c.talk })));
       return { calls, v: localStorage.getItem('dovetail_demo_v') };
     });
-    check(tag + ' demo data version 15', d.v === '15:' + o, d.v);
+    check(tag + ' demo data version 16', d.v === '16:' + o, d.v);
     check(tag + ' calls seeded', d.calls.length > 500, d.calls.length);
     Object.keys(RANGE).forEach(k => {
       const xs = d.calls.filter(c => c.k === k), bad = xs.filter(c => !(typeof c.t === 'number' && c.t >= RANGE[k][0] && c.t <= RANGE[k][1]));
