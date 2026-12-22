@@ -32,7 +32,7 @@ const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAI
       return { n: calls.length, max: Math.max(...calls.map(c => c.attempt)), maxPer: Math.max(...Object.values(per)), bad: calls.filter(c => c.outcomeKey === 'badnum').map(c => c.attempt),
         after, leads: Object.keys(per).length, done, hdr: hdr ? +hdr : null, total: Object.keys(L).length, second: Object.keys(per).filter(id => +id.slice(2) >= 150).length, v: localStorage.getItem('dovetail_demo_v') };
     });
-    check(tag + ' demo data version 16', d.v === '16:' + o, d.v);
+    check(tag + ' demo data version 17', d.v === '17:' + o, d.v);
     check(tag + ' calls seeded', d.n > 500, d.n);
     check(tag + ' 300 leads, at least 80 never called', d.total === 300 && d.total - d.leads >= 80, { total: d.total, worked: d.leads });
     check(tag + ' no lead tried more than 8 times', d.max <= 8 && d.maxPer <= 8, { max: d.max, maxPer: d.maxPer });
