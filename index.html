@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-02">
+<meta name="vpex-build" content="2027-05-03">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -6359,7 +6359,7 @@ window.VPEX_SIG = [
   .tm-loc select { min-height: 36px; }
   .modal label + input[type="url"] { width: 100%; }
   /* the card: name and amount, what happened last, what's next, then stage / call / remove */
-  .pipe-item-top .pipe-amount { flex: none; width: 104px; text-align: right; font-weight: 700; font-size: 14px; color: var(--text); background: transparent; border: 1px dashed var(--border); border-radius: 8px; min-height: 36px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .pipe-item-top .pipe-amount { flex: none; width: max(104px, calc(10ch + 20px)); text-align: right; font-weight: 700; font-size: 14px; color: var(--text); background: transparent; border: 1px dashed var(--border); border-radius: 8px; min-height: 36px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
   .pipe-item-top .pipe-amount:focus { background: var(--surface-raised); border-style: solid; border-color: var(--accent); outline: none; }
   .pipe-item-top { margin-bottom: 2px; }
   .pipe-item .nx-line { margin: 0 0 8px; }
@@ -10313,7 +10313,7 @@ window.VPEX_SIG = [
     body.desk[data-view="pipeline"] .pipe-item { margin-left: 0; margin-right: 0; }
     body.desk[data-view="pipeline"] .pipe-item-controls { flex-wrap: wrap; }
     body.desk[data-view="pipeline"] .pipe-item-controls .pipe-select { flex: 1 1 0; width: auto; max-width: none; }
-    body.desk[data-view="pipeline"] .pipe-item-top .pipe-amount { width: 96px; font-size: 13px; }   /* $1,050,000 fits (84px clipped 7-figure deals) */
+    body.desk[data-view="pipeline"] .pipe-item-top .pipe-amount { width: max(96px, calc(10ch + 20px)); font-size: 13px; }   /* "$1,050,000" fits in any font (84px clipped 7-figure deals) */
     /* Live panel */
     body.desk #deskLive { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 18px; box-shadow: var(--card-shadow, none); gap: 12px; }
     .dl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }

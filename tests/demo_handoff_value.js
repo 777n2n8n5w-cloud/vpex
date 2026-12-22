@@ -2,7 +2,8 @@
 //  - Before build 2027-05-02 the 8 demo handoffs (the closer's appointments) sat in Pipeline's Qualified with an empty "$0"
 //    box, so 8 of the 14 Qualified deals had no value and the stage total and forecast left them out. A setter prices the
 //    deal when they hand it off; now the demo does too (from the lead's place in the list, so the rest of the demo is unchanged).
-//  - The desktop Pipeline's value box (84px) clipped seven-figure deals (a $1,050,000 listing); it is 96px now.
+//  - The desktop Pipeline's value box (84px) clipped seven-figure deals (a $1,050,000 listing); the box now
+//    fits ten characters in whatever font is showing (on phones too: with the fallback font, before VPEX's own loads, 104px clipped it).
 //   python3 -m http.server 8765 (repo root), then NODE_PATH=<playwright> node tests/demo_handoff_value.js
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/index.html';
@@ -11,12 +12,12 @@ const check = (n, ok, info) => { if (ok) pass++; else { fail++; console.log('FAI
 
 (async () => {
   const br = await chromium.launch();
-  const CF = [['insurance', 390, 'light', '2026-12-22T11:00:00-05:00'], ['realestate', 1440, 'light', '2026-12-28T10:00:00-05:00'], ['realestate', 390, 'dark', '2026-12-22T11:00:00-05:00'], ['mca', 1280, 'light', '2027-01-05T15:00:00-05:00'],
+  const CF = [['insurance', 390, 'light', '2026-12-22T11:00:00-05:00'], ['realestate', 1440, 'light', '2026-12-28T10:00:00-05:00'], ['realestate', 390, 'dark', '2026-12-22T11:00:00-05:00'], ['realestate', 320, 'light', '2026-12-22T11:00:00-05:00', 'nofont'], ['mca', 1280, 'light', '2027-01-05T15:00:00-05:00'],
     ['auto', 390, 'dark', '2026-12-17T14:00:00-05:00'], ['solar', 1280, 'dark', '2026-12-21T19:00:00-05:00']];
-  for (const [o, w, s, at] of CF) {
-    const tag = o + ' ' + w + ' ' + s + ' ' + at.slice(0, 10) + ':';
+  for (const [o, w, s, at, nofont] of CF) {
+    const tag = o + ' ' + w + ' ' + s + ' ' + at.slice(0, 10) + (nofont ? ' (VPEX font not loaded)' : '') + ':';
     const ctx = await br.newContext({ viewport: { width: w, height: w < 500 ? 844 : 800 }, isMobile: w < 500, hasTouch: w < 500, colorScheme: s, timezoneId: 'America/New_York' });
-    await ctx.route(/gstatic\.com\/firebasejs|cloudfunctions|fonts\.g|googletagmanager/, r => r.abort());
+    await ctx.route(nofont ? /gstatic\.com\/firebasejs|cloudfunctions|fonts\.g|googletagmanager|vpex-sans/ : /gstatic\.com\/firebasejs|cloudfunctions|fonts\.g|googletagmanager/, r => r.abort());
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.clock.install({ time: new Date(at) });
     await p.goto(BASE + '#demo-' + o); await p.waitForTimeout(2500);
