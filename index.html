@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-03">
+<meta name="vpex-build" content="2027-05-04">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -8374,6 +8374,7 @@ window.VPEX_SIG = [
     .rt-flags { grid-column: 1 / -1; padding-bottom: 6px; }
     .rt-detail { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-left: 21px; padding-bottom: 8px; }
   }
+  .fu-banner + .ho-groups { margin-top: 10px; }   /* the Call N due now banner and the handoffs card no longer touch */
   .ho-groups { margin: 0 0 14px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
   .ho-g-head { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); }
   .ho-g-row { display: flex; align-items: center; gap: 10px; }
@@ -10384,8 +10385,11 @@ window.VPEX_SIG = [
     body.desk .brand::before { content: ""; position: absolute; left: 0; top: 50%; width: 34px; height: 34px; margin-top: -17px; border-radius: 9px;
       background: url("vpex-icon-96.png") center / cover no-repeat; box-shadow: 0 4px 14px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(255,255,255,0.08); }
     body.desk .brand .name { font-size: 19px; letter-spacing: 0.02em; line-height: 1.1; }
-    body.desk .brand .sub-line { flex-wrap: nowrap; min-width: 0; }
-    body.desk .brand .sub-line .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* the status line ("You · 4 calls today · 211/300 worked"): on laptops (1100-1360px) the brand gets squeezed by the tabs, and a
+       one-line ellipsis cut it to "Y…" or "211/300 wor…". It now keeps 200px, lets Synced drop below, and wraps between its parts (two lines at most). */
+    body.desk .brand { min-width: 200px; }
+    body.desk .brand .sub-line { flex-wrap: wrap; row-gap: 1px; min-width: 0; }
+    body.desk .brand .sub-line .sub:not(:empty) { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
     body.desk header.top .view-tabs { padding: 5px; gap: 4px; box-shadow: var(--card-shadow, none); }
     body.desk .view-tab { transition: background-color 0.15s, color 0.15s; }
     /* notifications: bottom-right, like the computer's own */
@@ -17815,7 +17819,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         return '<div class="ho-g-row' + (on ? ' on' : '') + '"><button type="button" class="ho-g-who" data-ho-from="' + escapeHtml(g.uid) + '" aria-pressed="' + on + '"><b>' + escapeHtml(hoPossessive(g.name)) + ' leads</b><span>' + escapeHtml(bits.join(' \u00b7 ')) + (on ? ' \u00b7 only these shown, tap for all' : '') + '</span></button>' +
           '<button type="button" class="btn-primary ho-g-call" data-ho-run="' + escapeHtml(g.uid) + '">' + callIconSvg() + '<span>Call ' + escapeHtml(firstName(g.name) || g.name) + '\u2019s ' + g.n + '</span></button></div>';
       }).join("") + '</div>' : '';
-    var chips = '<div class="filter-row tk-kinds" role="group" aria-label="Show">' + TK_KINDS.filter(function (k) { return k[0] === "all" || kinds[k[0]]; }).map(function (k) {
+    // A kind chip that matches every follow-up ("All 23 · Interested 23") filters nothing: leave it out, and the whole row when only All is left
+    var kindsShown = TK_KINDS.filter(function (k) { return k[0] === "all" || (kinds[k[0]] && (kinds[k[0]] < kinds.all || TK.kind === k[0])); });
+    var chips = kindsShown.length < 2 ? '' : '<div class="filter-row tk-kinds" role="group" aria-label="Show">' + kindsShown.map(function (k) {
       return '<button type="button" class="filter-chip' + (TK.kind === k[0] ? ' active' : '') + '" data-tk-kind="' + k[0] + '" aria-pressed="' + (TK.kind === k[0]) + '">' + k[1] + ' <span class="chip-n">' + kinds[k[0]] + '</span></button>';
     }).join("") + '</div>';
     // sections
