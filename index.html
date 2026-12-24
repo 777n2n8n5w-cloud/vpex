@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-04">
+<meta name="vpex-build" content="2027-05-05">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -11589,7 +11589,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
 
   <div class="progress-wrap rhythm" id="progressWrap" style="display:none">
     <div class="rh-top">
-      <div class="rh-count"><strong id="todayNum">0</strong><span class="rh-pop" id="rhPop" aria-hidden="true">+1</span><span class="rh-unit">calls today</span></div>
+      <div class="rh-count"><strong id="todayNum">0</strong><span class="rh-pop" id="rhPop" aria-hidden="true">+1</span><span class="rh-unit" id="todayUnit">calls today</span></div>
       <span class="goal-wrap"><button class="goal-btn" id="todayGoalLbl" type="button"></button><input type="number" id="goalInlineInput" class="goal-input" min="0" step="5" inputmode="numeric" aria-label="Daily call goal" style="display:none"></span>
     </div>
     <div class="bar today-bar rh-track" id="rhTrack"><div class="bar-fill" id="todayFill"></div></div>
@@ -12920,6 +12920,8 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     var lead = state.leads.filter(function (l) { return l.id === b.getAttribute("data-qf-open"); })[0]; if (lead) openQualify(lead);
   });
   "use strict";
+  // "1 call", "12 calls": a count with its noun (shown = the formatted number, when it differs)
+  function callsN(n, shown) { return (shown === undefined ? n : shown) + (Number(n) === 1 ? " call" : " calls"); }
 
   // Embedded lead list: Elite Investors, imported from PDF
   var ELITE_INVESTORS_DATA = [];
@@ -15471,7 +15473,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       document.getElementById("progPct").textContent = pct + "%";
       document.getElementById("barFill").style.width = pct + "%";
       var tc = callsTodayLive(), goal = Number(state.dailyGoal) || 0;   // counts the call the moment you tap Call
-      document.getElementById("todayNum").textContent = tc;
+      document.getElementById("todayNum").textContent = tc; todayUnitSync();
       document.getElementById("todayGoalLbl").textContent = goal ? ("Goal " + goal + " \u270E") : "Set a goal \u270E";
       document.getElementById("todayFill").style.width = (goal ? Math.min(100, Math.round((tc / goal) * 100)) : 0) + "%";
       renderRhythm();
@@ -22035,7 +22037,9 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     try { handoffWatch(); } catch (e) {}
   }
 
-  function todayCountPatch() { var n = document.getElementById("todayNum"); if (n && state && state.callLog) { var v = String(callsTodayLive()); if (n.textContent !== v) n.textContent = v; } }
+  // "1 call today", "2 calls today" under the Dial tab's big count.
+  function todayUnitSync() { var n = document.getElementById("todayNum"), u = document.getElementById("todayUnit"); if (!n || !u) return; var t = (parseInt(n.textContent, 10) || 0) === 1 ? "call today" : "calls today"; if (u.textContent !== t) u.textContent = t; }
+  function todayCountPatch() { var n = document.getElementById("todayNum"); if (n && state && state.callLog) { var v = String(callsTodayLive()); if (n.textContent !== v) n.textContent = v; todayUnitSync(); } }
   // Teammates' changes redraw the screen at most about once a second: on a 50-rep floor they arrive several times a second,
   // and redrawing for each one kept every phone busy. Anything this person does still redraws at once (render()).
   var TRS = { at: 0 };
@@ -22892,7 +22896,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         escapeHtml(new Date(d.now).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })) + '</p></div>' +
         '<button class="close-x" type="button" data-rt-close aria-label="Close">&times;</button></div>' +
       '<div class="rt-sum" role="group" aria-label="Floor today">' +
-        '<div class="rt-s big"><b>' + t.calls + '</b><span>calls today</span></div>' +
+        '<div class="rt-s big"><b>' + t.calls + '</b><span>' + (t.calls === 1 ? 'call' : 'calls') + ' today</span></div>' +
         '<div class="rt-s live"><b>' + t.onCall + '</b><span>on a call now</span></div>' +
         '<div class="rt-s"><b>' + t.online + '</b><span>working now</span></div>' +
         '<div class="rt-s"><b>' + t.reached + '</b><span>conversations' + (t.calls ? ' · ' + reach + '%' : '') + '</span></div>' +
@@ -23041,7 +23045,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function recapText(rec) {
     var lines = [SHORT_NAME + " recap \u2014 " + rec.label,
-      "Team: " + rec.tot.calls + " calls \u00b7 " + rec.tot.reached + " conversations (" + pct(rec.tot.reached, rec.tot.calls) + ") \u00b7 " + rec.tot.interested + " interested \u00b7 " + rec.tot.dueNext + " follow-ups " + rec.nextLabel, ""];
+      "Team: " + callsN(rec.tot.calls) + " \u00b7 " + rec.tot.reached + " conversations (" + pct(rec.tot.reached, rec.tot.calls) + ") \u00b7 " + rec.tot.interested + " interested \u00b7 " + rec.tot.dueNext + " follow-ups " + rec.nextLabel, ""];
     rec.rows.forEach(function (r) {
       lines.push(r.name + ": " + r.calls + " calls, " + r.reached + " conversations (" + pct(r.reached, r.calls) + "), " + r.interested + " interested" +
         (r.first ? " \u00b7 " + timeShort(r.first) + "\u2013" + timeShort(r.last) : "") + " \u00b7 " + r.dueNext + " follow-ups " + rec.nextLabel +
@@ -23382,7 +23386,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     } else {
       var me = coachFor(TEAM.on && TEAM.me ? TEAM.me.uid : null, ctx, true);
       html += '<h3>My coach</h3><p class="modal-sub">Your own numbers' + (ctx.callers >= 3 ? ', compared with the team average' : '') + '. Only you see this.</p>' +
-        '<div class="coach-stats"><div><b>' + me.s.today + '</b><span>calls today</span></div><div><b>' + pctN(me.s.r14, me.s.c14) + '%</b><span>reach, ' + COACH_DAYS + ' days</span></div><div><b>' + me.s.week + '</b><span>calls this week</span></div></div>' +
+        '<div class="coach-stats"><div><b>' + me.s.today + '</b><span>' + (me.s.today === 1 ? 'call' : 'calls') + ' today</span></div><div><b>' + pctN(me.s.r14, me.s.c14) + '%</b><span>reach, ' + COACH_DAYS + ' days</span></div><div><b>' + me.s.week + '</b><span>' + (me.s.week === 1 ? 'call' : 'calls') + ' this week</span></div></div>' +
         (goalBarsHtml(TEAM.on && TEAM.me ? TEAM.me.uid : null) ? '<div class="coach-card"><b>This month</b>' + goalBarsHtml(TEAM.on && TEAM.me ? TEAM.me.uid : null) + '</div>' : '') +
         '<div class="coach-card">' + insightHtml(me.insights) + '</div>' + badgesHtml() + protectNumberHtml();
     }
@@ -25329,7 +25333,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       kpi("t", n.talk.toLocaleString(), "conversations", n.calls ? reach + "% reached someone" : "") +
       kpi("i", n.int.toLocaleString(), "interested", n.talk ? Math.round(n.int * 100 / n.talk) + "% of conversations" : "", "int") +
       kpi("a", n.appts.toLocaleString(), n.appts === 1 ? "appointment set" : "appointments set", nextAp ? "next at " + escapeHtml(timeStr(nextAp.apptAt)) : (n.calls && n.appts ? "1 per " + Math.round(n.calls / n.appts) + " calls" : "")) +
-      kpi("m", n.deals ? fmtMoney(n.money) : (n.calls ? reach + "%" : "—"), n.deals ? stageLabel("Committed").toLowerCase() + " today" : "reach rate", n.deals ? n.deals + (n.deals === 1 ? " deal" : " deals") : (n.calls ? n.talk + " of " + n.calls + " calls" : "")) + '</div>';
+      kpi("m", n.deals ? fmtMoney(n.money) : (n.calls ? reach + "%" : "—"), n.deals ? stageLabel("Committed").toLowerCase() + " today" : "reach rate", n.deals ? n.deals + (n.deals === 1 ? " deal" : " deals") : (n.calls ? n.talk + " of " + callsN(n.calls) : "")) + '</div>';
     // the floor's goal for today (each rep's monthly calls goal, split over the working days)
     var gsum = 0, ghave = 0; rows.list.forEach(function (r) { if (r.goal) { gsum += r.goal; ghave += Math.min(r.calls, r.goal * 3); } });
     if (gsum) { var gp = Math.min(100, Math.round(ghave / gsum * 100)), done = ghave >= gsum;
@@ -25491,7 +25495,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return pct === 0 ? '<i>even</i>' : '<i class="' + (pct > 0 ? 'up' : 'down') + '">' + (pct > 0 ? '\u25b2 ' : '\u25bc ') + Math.abs(pct) + '%</i>';
   }
   function reportText(rg, r) {
-    return [SHORT_NAME + " results \u2014 " + rg.label, r.calls + " calls \u00b7 " + r.reached + " conversations (" + pctN(r.reached, r.calls) + "%)",
+    return [SHORT_NAME + " results \u2014 " + rg.label, callsN(r.calls) + " \u00b7 " + r.reached + " conversations (" + pctN(r.reached, r.calls) + "%)",
       r.interested + " interested \u00b7 " + r.callbacks + " callbacks" + (r.handoffs ? " \u00b7 " + r.handoffs + " appointment" + (r.handoffs === 1 ? "" : "s") + " set" : ""),
       fmtMoney(r.committed) + " committed (" + r.deals + " deal" + (r.deals === 1 ? "" : "s") + ")",
       r.talk ? fmtTalk(r.talk) + " on the phone" : ""].filter(Boolean).map(brandText).join("\n");
@@ -25529,7 +25533,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       kpi("committed", fmtMoney(r.committed), r.committed, pr.committed) + kpi("reach rate", pctN(r.reached, r.calls) + "%", 0, 0) + kpi("on the phone", r.talk ? fmtTalk(r.talk) : "\u2014", r.talk, pr.talk) + '</div>' +
       '<div class="settings-heading" style="margin:12px 0 4px">Calls per day</div>' + bars +
       (reps.length > 1 || (reps.length && TEAM.on) ? '<div class="settings-heading" style="margin:12px 0 4px">By rep</div>' + reps.map(function (p) {
-        return '<div class="rp-rep"><b>' + escapeHtml(p.name) + '</b><span>' + p.calls + ' calls \u00b7 ' + p.reached + ' conversations \u00b7 ' + p.interested + ' interested</span></div>'; }).join("") : '') + intHtml +
+        return '<div class="rp-rep"><b>' + escapeHtml(p.name) + '</b><span>' + callsN(p.calls) + ' \u00b7 ' + p.reached + ' conversations \u00b7 ' + p.interested + ' interested</span></div>'; }).join("") : '') + intHtml +
       '<div class="modal-actions rp-actions"><button class="btn-secondary" id="rpCopy">Copy as text</button>' + (navigator.share ? '<button class="btn-secondary" id="rpShare">Share</button>' : '') + '<button class="btn-primary" id="rpPrint">Save as PDF</button></div>');
     var sel = document.getElementById("rpKind"); sel.value = kind; sel.addEventListener("change", function () { openReport(sel.value); });
     document.getElementById("rpCopy").addEventListener("click", function () { clipCopy(reportText(rg, r), function () { showToast("Report copied"); }); });
@@ -27301,11 +27305,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (st.kind === "trial") {
         var fresh = (Number(d.createdAt) || 0) > now - 2 * DAY;
         if (fresh) add({ id: "nw_" + o.id, sev: "opp", a: "money", t: "New signup: " + name, d: cmdAgo(d.createdAt) + (o.reps ? " · " + o.reps + " rep" + (o.reps === 1 ? "" : "s") : "") + ". Welcome them while it's fresh.", acts: [text("welcome", "Welcome them")] });
-        if (nx && nx.k === "ending") add({ id: "te_" + o.id, sev: "warn", a: "money", t: name + ": " + nx.t.split(" · ")[0].toLowerCase(), d: o.calls + " calls this week, " + o.reps + " reps. Ask for the sale.", acts: [text("ending", "Ask for the sale"), { l: "+7 trial days", run: function () { ocAction(o.id, "trial"); } }] });
+        if (nx && nx.k === "ending") add({ id: "te_" + o.id, sev: "warn", a: "money", t: name + ": " + nx.t.split(" · ")[0].toLowerCase(), d: callsN(o.calls) + " this week, " + o.reps + (o.reps === 1 ? " rep" : " reps") + ". Ask for the sale.", acts: [text("ending", "Ask for the sale"), { l: "+7 trial days", run: function () { ocAction(o.id, "trial"); } }] });
         else if (nx && nx.k === "leads" && !fresh) add({ id: "nl_" + o.id, sev: "warn", a: "money", t: name + " has no leads yet", d: "Offer to load their list so they start dialing.", acts: [text("leads", "Offer help")] });
         else if (nx && nx.k === "reps" && !fresh) add({ id: "nr_" + o.id, sev: "warn", a: "money", t: name + ": only the admin so far", d: "Get their reps invited. Trials with a team convert.", acts: [text("reps", "Send the how-to")] });
         else if (nx && nx.k === "checkin") add({ id: "nc_" + o.id, sev: "warn", a: "money", t: name + ": no calls this week", d: "On trial with " + o.reps + " reps and quiet.", acts: [text("checkin", "Check in")] });
-        else if (nx && nx.k === "founding") add({ id: "fo_" + o.id, sev: "opp", a: "money", t: name + " is dialing", d: o.calls + " calls this week on trial. A good moment for founding pricing.", acts: [text("founding", "Offer founding price"), { l: d.founding ? "Founding on" : "Turn on founding price", run: function () { if (!d.founding) ocAction(o.id, "founding"); } }] });
+        else if (nx && nx.k === "founding") add({ id: "fo_" + o.id, sev: "opp", a: "money", t: name + " is dialing", d: callsN(o.calls) + " this week on trial. A good moment for founding pricing.", acts: [text("founding", "Offer founding price"), { l: d.founding ? "Founding on" : "Turn on founding price", run: function () { if (!d.founding) ocAction(o.id, "founding"); } }] });
       }
       if (st.kind === "paid" && !o.calls && o.reps) add({ id: "pq_" + o.id, sev: "warn", a: "money", t: name + " went quiet", d: "Paying " + cmdMoney(val) + " a month, no calls in 7 days. Churn risk.", acts: [text("checkin", "Check in")] });
     });
@@ -27530,7 +27534,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var late = open.filter(function (t) { return taskDueTs(t) < now - 3600000; }).length, pipe = state.leads.filter(function (l) { return l.owner && l.owner.uid === uid && l.stage && l.stage !== "New Lead" && l.stage !== "Closed Lost"; });
     var last = today.slice(-12).reverse();
     var b = featOpen('<h3>' + escapeHtml(name) + '</h3><p class="modal-sub">' + escapeHtml(({ admin: "Admin", manager: "Manager" })[m.role] || "Rep") + (m.closer ? " · Closer" : "") + (m.active === false ? " · access off" : "") + (today.length ? " · last call " + cmdAgo(Date.parse(today[today.length - 1].timestamp)) : " · no calls yet today") + '</p>' +
-      '<div class="cxd-stats"><div><b>' + today.length + '</b><span>calls today</span></div><div><b>' + wmix.calls + '</b><span>this week</span></div><div><b>' + cmdPct(wmix.interested, wmix.reached) + '</b><span>interested, of conversations this week</span></div><div><b>' + open.length + '</b><span>open follow-ups' + (late ? ', ' + late + ' late' : '') + '</span></div></div>' +
+      '<div class="cxd-stats"><div><b>' + today.length + '</b><span>' + (today.length === 1 ? 'call' : 'calls') + ' today</span></div><div><b>' + wmix.calls + '</b><span>this week</span></div><div><b>' + cmdPct(wmix.interested, wmix.reached) + '</b><span>interested, of conversations this week</span></div><div><b>' + open.length + '</b><span>open follow-ups' + (late ? ', ' + late + ' late' : '') + '</span></div></div>' +
       (Object.keys(mix).length ? '<p class="cxd-h">Today</p><div class="cxd-mix">' + Object.keys(mix).sort(function (a, b) { return mix[b] - mix[a]; }).map(function (k) { return '<span>' + escapeHtml(k) + ' <b>' + mix[k] + '</b></span>'; }).join("") + '</div>' : '') +
       (pipe.length ? '<p class="cxd-h">Pipeline</p><p class="cxd-line">' + pipe.length + ' deal' + (pipe.length === 1 ? '' : 's') + ' · ' + cmdMoney(pipe.reduce(function (s, l) { return s + (Number(l.amount) || 0); }, 0)) + '</p>' : '') +
       (last.length ? '<p class="cxd-h">Latest calls</p><ul class="cxd-calls">' + last.map(function (c) { return '<li data-open-lead="' + escapeHtml(c.leadId || "") + '"><b>' + escapeHtml(c.name || "Lead") + '</b><span>' + escapeHtml(outcomeLabel(c.outcomeKey, c.outcome || c.outcomeKey)) + ' · ' + escapeHtml(new Date(c.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) + '</span></li>'; }).join("") + '</ul>' : '') +
@@ -28535,7 +28539,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       add({ id: "off:" + o.id, dist: "offices", kind: "office", x: c.x, y: c.y, w: c.w, d: c.d, h: 1 + 8.5 * Math.sqrt((o.reps || 0) / maxR) + (dead ? 0 : 0.6), col: col, lc: dead ? P.grey : cmix(col, [255, 240, 210], 0.35),
         lit: dead ? 0.03 : bad ? 0.5 : paid ? 0.74 : 0.5, base: cmix([24, 31, 48], col, dead ? 0 : 0.1), roof: bad ? "alarm" : paid ? "crown" : "", alarm: !!bad, paid: paid,
         name: d.name || o.id, tagline: bad ? "Payment problem" : paid ? mo + "/mo" : trial ? "On trial" : dead ? "Paused" : "",
-        sub: (o.reps || 0) + " rep" + (o.reps === 1 ? "" : "s") + " · " + cmdNum(o.calls || 0) + " calls this week · " + (bad ? "payment problem" : paid ? mo + " a month" : trial ? "on trial" : dead ? "paused" : k || ""),
+        sub: (o.reps || 0) + " rep" + (o.reps === 1 ? "" : "s") + " · " + callsN(o.calls || 0, cmdNum(o.calls || 0)) + " this week · " + (bad ? "payment problem" : paid ? mo + " a month" : trial ? "on trial" : dead ? "paused" : k || ""),
         calls7: o.calls || 0, act: (function (id) { return function () { cmdOpenOffice(id); }; })(o.id) });
     });
     // ---- HQ: the brief ----
@@ -29089,7 +29093,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function cityDistStat(k) {
     var F = CITY.F, B = CITY.Bz, G = CITY.G;
-    if (k === "floor") return F ? cmdNum(F.tToday.calls) + " calls · " + (F.live ? F.live + " dialing" : "nobody dialing") : "";
+    if (k === "floor") return F ? callsN(F.tToday.calls, cmdNum(F.tToday.calls)) + " · " + (F.live ? F.live + " dialing" : "nobody dialing") : "";
     if (k === "offices") return B && B.loaded ? B.n + " office" + (B.n === 1 ? "" : "s") + " · " + cmdMoney(B.mrr) + "/mo" : "Loading…";
     if (k === "hq") return B && B.loaded ? cmdMoney(B.mrr) + " a month" : "The brief";
     if (k === "growth") return G && G.cur ? cmdNum(G.cur.visit) + " visits · " + cmdNum(G.cur.signup) + " signups" : "Visits and signups";
@@ -29763,13 +29767,13 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var p = null;
       if (work && !r.calls && hr >= 10) p = { id: "rep_off_" + r.uid + "_" + day, t: "Nudge " + f + ": no calls yet today", body: "Morning " + f + "! No calls on the board from you yet today. Let's get the first dial in." };
       else if (work && r.state === "idle" && r.idleMin >= 45) p = { id: "rep_idle_" + r.uid + "_" + day + "_" + hr, t: "Check in with " + f + ": " + r.idleMin + " minutes since the last call", body: f + ", quick check-in: your last call was " + r.idleMin + " minutes ago. Everything OK? Let's get back on the phones." };
-      else if (work && hr >= 13 && avg >= 20 && r.calls < avg * 0.6) p = { id: "rep_pace_" + r.uid + "_" + day, t: "Pace check for " + f + ": " + r.calls + " calls vs the floor's " + avg, body: f + ", you're at " + r.calls + " calls today and the floor is averaging " + avg + ". Let's close the gap this afternoon." };
-      else if (hr >= 15 && top && top.uid === r.uid && r.calls >= 40) p = { id: "rep_top_" + r.uid + "_" + day, t: "Recognize " + f + ": leading the floor", body: "Big day, " + f + ": " + r.calls + " calls and " + r.interested + " interested. You're leading the floor." };
+      else if (work && hr >= 13 && avg >= 20 && r.calls < avg * 0.6) p = { id: "rep_pace_" + r.uid + "_" + day, t: "Pace check for " + f + ": " + callsN(r.calls) + " vs the floor's " + avg, body: f + ", you're at " + callsN(r.calls) + " today and the floor is averaging " + avg + ". Let's close the gap this afternoon." };
+      else if (hr >= 15 && top && top.uid === r.uid && r.calls >= 40) p = { id: "rep_top_" + r.uid + "_" + day, t: "Recognize " + f + ": leading the floor", body: "Big day, " + f + ": " + callsN(r.calls) + " and " + r.interested + " interested. You're leading the floor." };
       if (p) props.push(Object.assign({}, base, { id: p.id, t: p.t, d: "“" + p.body + "”", act: Object.assign({}, base.act, { body: p.body }) }));
     });
     var waiting = AG.q.filter(function (x) { return x.agent === "rep" && x.status === "pending"; }).length;
     rows.slice().sort(function (a, b) { return b.calls - a.calls; }).forEach(function (r) {
-      var f = agFirst(r.name), body = f + ", quick check-in: you're at " + r.calls + " calls and " + r.interested + " interested today. Keep it going.";
+      var f = agFirst(r.name), body = f + ", quick check-in: you're at " + callsN(r.calls) + " and " + r.interested + " interested today. Keep it going.";
       finds.push({ sev: "info", t: r.name + ": " + r.calls + " calls, " + r.interested + " interested", d: r.state === "live" ? "Dialing now." : r.state === "idle" ? "Last call " + r.idleMin + " min ago." : "No calls yet today.",
         src: [{ l: "Your floor today", run: function () { cityOpenSafe("floor"); } }],
         acts: [{ l: "Draft a check-in", run: function () { return agPropose({ id: "rep_manual_" + r.uid + "_" + Date.now().toString(36), agent: "rep", kind: "outreach", sev: "info", t: "Check in with " + f, d: "“" + body + "”", act: { type: "floor", uid: r.uid, name: r.name, body: body } }, true).then(function () { return "Drafted. It's waiting for your approval."; }); } }] });
@@ -31846,7 +31850,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (N && N.cur && N.cur.z && N.cur.z.golden && now < N.cur.t1) add("gold:" + N.cur.t0, 2, "", "Golden hour: call " + (AG_ZN[N.cur.z.g] || "") + " leads now", agBlockLine(N.cur), function () { agOpenView("plan", ""); });
     (state.tasks || []).forEach(function (x) { if (!x.done && x.dueAt && x.dueAt > now - 5 * 60000 && x.dueAt < now + 15 * 60000) add("cb:" + x.id, 2, "", "Callback at " + new Date(x.dueAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ": " + (x.leadName || "a lead"), "You promised this call.", function () { agOpenView("plan", ""); }); });
     ((AG.audit && AG.audit.checks) || []).forEach(function (c) { if (c.st === "bad") add("au:" + c.k + ":" + day, 2, "", c.t, c.d || "", function () { agOpenView("ops", "ops"); }); });
-    var C = []; try { C = agChurn(); } catch (e) { C = []; } C.forEach(function (x) { add("ch:" + x.o.id + ":" + agWeekKey(), x.lvl >= 3 ? 2 : 1, "v", "VPEX office slowing down: " + (x.o.d.name || "an office"), x.o.calls + " calls this week, " + x.o.prev + " last week", function () { agOpenView("churn", ""); }); });
+    var C = []; try { C = agChurn(); } catch (e) { C = []; } C.forEach(function (x) { add("ch:" + x.o.id + ":" + agWeekKey(), x.lvl >= 3 ? 2 : 1, "v", "VPEX office slowing down: " + (x.o.d.name || "an office"), callsN(x.o.calls) + " this week, " + x.o.prev + " last week", function () { agOpenView("churn", ""); }); });
     AG.log.forEach(function (x) { if (x.n && x.at > now - 864e5 && x.agent !== "audit") { var a = AG_BY[x.agent] || {}; add("lg:" + (x.id || x.at), 1, a.biz || "", (a.name ? a.name + ": " : "") + x.t, x.d || "", function () { if (AG_BY[x.agent]) agOpen(x.agent); }); } });
     var A = null; try { A = agAcademy(); } catch (e) { A = null; } (A ? A.reps : []).forEach(function (r) { if (r.stall) add("st:" + r.m.uid + ":" + day, 1, "", (r.m.name || "A new rep") + " is stuck", "Day " + r.age + ", " + r.n + " dials", function () { agOpenView("academy", ""); }); });
     try { agEngineAlerts(add); } catch (e) {}
