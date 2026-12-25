@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-05">
+<meta name="vpex-build" content="2027-05-06">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12922,6 +12922,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   "use strict";
   // "1 call", "12 calls": a count with its noun (shown = the formatted number, when it differs)
   function callsN(n, shown) { return (shown === undefined ? n : shown) + (Number(n) === 1 ? " call" : " calls"); }
+  function countN(n, one, many, shown) { return (shown === undefined ? n : shown) + " " + (Number(n) === 1 ? one : many); }   // "1 conversation" / "3 conversations"
 
   // Embedded lead list: Elite Investors, imported from PDF
   var ELITE_INVESTORS_DATA = [];
@@ -14391,7 +14392,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         } } });
     } else {
       var total = Math.max(fresh.length, dueTasks().length);
-      showToast(total + " follow-ups are due · " + (now - last > 300000 ? (fresh.length === total ? "They came due while you were away" : fresh.length + " came due while you were away") : "Closest to closing first"),
+      showToast((total === 1 ? "1 follow-up is" : total + " follow-ups are") + " due · " + (now - last > 300000 ? (fresh.length === total ? "They came due while you were away" : fresh.length + " came due while you were away") : "Closest to closing first"),
         { kind: "bell", action: { label: "Start", fn: function () { if (state.awaitingOutcome) { showToast("Log the outcome for this call first"); return; } startFollowupRun(); } } });
     }
   }
@@ -18376,7 +18377,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         '<div class="card done-panel card-enter">' +
           '<div class="glyph">🕓</div>' +
           '<h2>No leads match this filter</h2>' +
-          '<p>' + allPendingLeads().length + ' leads are waiting outside this filter.</p>' +
+          '<p>' + countN(allPendingLeads().length, 'lead is', 'leads are') + ' waiting outside this filter.</p>' +
           '<div class="modal-actions"><button class="btn-primary" id="showAllLeadsBtn">Show all leads</button></div>' +
         '</div>';
       document.getElementById("showAllLeadsBtn").addEventListener("click", function () {
@@ -22289,7 +22290,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var old = readOldLocal();
     if (!old) return;
     showConfirm("Move your list to the team database? " + old.leads.length + " leads, " + (old.callLog || []).length +
-      " calls and " + (old.tasks || []).length + " follow-ups from this phone will be shared with your team.",
+      " calls and " + countN((old.tasks || []).length, "follow-up", "follow-ups") + " from this phone will be shared with your team.",
       function () { teamMigrate(old); }, "Move my list");
   }
   async function teamMigrate(old) {
@@ -23045,10 +23046,10 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   }
   function recapText(rec) {
     var lines = [SHORT_NAME + " recap \u2014 " + rec.label,
-      "Team: " + callsN(rec.tot.calls) + " \u00b7 " + rec.tot.reached + " conversations (" + pct(rec.tot.reached, rec.tot.calls) + ") \u00b7 " + rec.tot.interested + " interested \u00b7 " + rec.tot.dueNext + " follow-ups " + rec.nextLabel, ""];
+      "Team: " + callsN(rec.tot.calls) + " \u00b7 " + countN(rec.tot.reached, "conversation", "conversations") + " (" + pct(rec.tot.reached, rec.tot.calls) + ") \u00b7 " + rec.tot.interested + " interested \u00b7 " + countN(rec.tot.dueNext, "follow-up", "follow-ups") + " " + rec.nextLabel, ""];
     rec.rows.forEach(function (r) {
-      lines.push(r.name + ": " + r.calls + " calls, " + r.reached + " conversations (" + pct(r.reached, r.calls) + "), " + r.interested + " interested" +
-        (r.first ? " \u00b7 " + timeShort(r.first) + "\u2013" + timeShort(r.last) : "") + " \u00b7 " + r.dueNext + " follow-ups " + rec.nextLabel +
+      lines.push(r.name + ": " + callsN(r.calls) + ", " + countN(r.reached, "conversation", "conversations") + " (" + pct(r.reached, r.calls) + "), " + r.interested + " interested" +
+        (r.first ? " \u00b7 " + timeShort(r.first) + "\u2013" + timeShort(r.last) : "") + " \u00b7 " + countN(r.dueNext, "follow-up", "follow-ups") + " " + rec.nextLabel +
         (r.overdue ? " \u00b7 " + r.overdue + " overdue" : ""));
       if (r.names.length) lines.push("   Interested: " + r.names.join(", "));
     });
@@ -24492,7 +24493,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     featOpen('<h3>List ROI</h3><p class="modal-sub">Which lead lists produce investors. Calls and interested leads are from the last ' + callWindowDays() + ' days; committed dollars are all-time.</p>' +
       rows.map(function (r, n) {
         return '<div class="coach-card' + (n === 0 && rows.length > 1 && (r.committed || r.interested) ? ' team' : '') + '"><div class="coach-top"><b>' + escapeHtml(r.name) + '</b><span>' + r.leads + ' leads \u00b7 ' + Object.keys(r.dialed).length + ' dialed</span></div>' +
-          '<div class="sb-stats"><span><b>' + r.calls + '</b> calls</span><span><b>' + pctN(r.reached, r.calls) + '%</b> conversations</span>' +
+          '<div class="sb-stats"><span><b>' + r.calls + '</b> ' + (r.calls === 1 ? 'call' : 'calls') + '</span><span><b>' + pctN(r.reached, r.calls) + '%</b> conversations</span>' +
           '<span><b>' + r.per100.toFixed(1) + '</b> interested per 100 dials</span><span><b>' + fmtMoney(r.committed) + '</b> committed</span><span><b>' + fmtMoney(Math.round(r.perLead)) + '</b> per lead</span></div></div>';
       }).join("") || '<div class="pipe-empty">No lists yet.</div>');
   }
@@ -25330,7 +25331,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var reach = n.calls ? Math.round(n.talk * 100 / n.calls) : 0, nextAp = d.upcoming.filter(function (x) { return x.apptAt >= nowMs - 60000; })[0];
     h += '<div class="tv-kpis">' +
       kpi("c", n.calls.toLocaleString(), n.calls === 1 ? "call today" : "calls today", n.hourCalls ? "+" + n.hourCalls + " in the last hour" : "") +
-      kpi("t", n.talk.toLocaleString(), "conversations", n.calls ? reach + "% reached someone" : "") +
+      kpi("t", n.talk.toLocaleString(), n.talk === 1 ? "conversation" : "conversations", n.calls ? reach + "% reached someone" : "") +
       kpi("i", n.int.toLocaleString(), "interested", n.talk ? Math.round(n.int * 100 / n.talk) + "% of conversations" : "", "int") +
       kpi("a", n.appts.toLocaleString(), n.appts === 1 ? "appointment set" : "appointments set", nextAp ? "next at " + escapeHtml(timeStr(nextAp.apptAt)) : (n.calls && n.appts ? "1 per " + Math.round(n.calls / n.appts) + " calls" : "")) +
       kpi("m", n.deals ? fmtMoney(n.money) : (n.calls ? reach + "%" : "—"), n.deals ? stageLabel("Committed").toLowerCase() + " today" : "reach rate", n.deals ? n.deals + (n.deals === 1 ? " deal" : " deals") : (n.calls ? n.talk + " of " + callsN(n.calls) : "")) + '</div>';
@@ -25495,8 +25496,8 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     return pct === 0 ? '<i>even</i>' : '<i class="' + (pct > 0 ? 'up' : 'down') + '">' + (pct > 0 ? '\u25b2 ' : '\u25bc ') + Math.abs(pct) + '%</i>';
   }
   function reportText(rg, r) {
-    return [SHORT_NAME + " results \u2014 " + rg.label, callsN(r.calls) + " \u00b7 " + r.reached + " conversations (" + pctN(r.reached, r.calls) + "%)",
-      r.interested + " interested \u00b7 " + r.callbacks + " callbacks" + (r.handoffs ? " \u00b7 " + r.handoffs + " appointment" + (r.handoffs === 1 ? "" : "s") + " set" : ""),
+    return [SHORT_NAME + " results \u2014 " + rg.label, callsN(r.calls) + " \u00b7 " + countN(r.reached, "conversation", "conversations") + " (" + pctN(r.reached, r.calls) + "%)",
+      r.interested + " interested \u00b7 " + countN(r.callbacks, "callback", "callbacks") + (r.handoffs ? " \u00b7 " + r.handoffs + " appointment" + (r.handoffs === 1 ? "" : "s") + " set" : ""),
       fmtMoney(r.committed) + " committed (" + r.deals + " deal" + (r.deals === 1 ? "" : "s") + ")",
       r.talk ? fmtTalk(r.talk) + " on the phone" : ""].filter(Boolean).map(brandText).join("\n");
   }
@@ -25529,11 +25530,11 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       (ints.length > 8 ? '<p class="rp-more">+' + (ints.length - 8) + ' more interested this period</p>' : '') : '';
     var b = featOpen('<div class="rp-head"><h3>Results report</h3><select id="rpKind" aria-label="Report period"><option value="week">This week</option><option value="lastweek">Last week</option><option value="30">Last 30 days</option></select></div>' +
       '<p class="modal-sub">' + escapeHtml(currentCompany()) + ' \u00b7 ' + rg.label + ' \u00b7 compared with the period before</p>' +
-      '<div class="rp-grid">' + kpi("calls", r.calls, r.calls, pr.calls) + kpi("conversations", r.reached, r.reached, pr.reached) + kpi("interested", r.interested, r.interested, pr.interested) +
+      '<div class="rp-grid">' + kpi(r.calls === 1 ? "call" : "calls", r.calls, r.calls, pr.calls) + kpi(r.reached === 1 ? "conversation" : "conversations", r.reached, r.reached, pr.reached) + kpi("interested", r.interested, r.interested, pr.interested) +
       kpi("committed", fmtMoney(r.committed), r.committed, pr.committed) + kpi("reach rate", pctN(r.reached, r.calls) + "%", 0, 0) + kpi("on the phone", r.talk ? fmtTalk(r.talk) : "\u2014", r.talk, pr.talk) + '</div>' +
       '<div class="settings-heading" style="margin:12px 0 4px">Calls per day</div>' + bars +
       (reps.length > 1 || (reps.length && TEAM.on) ? '<div class="settings-heading" style="margin:12px 0 4px">By rep</div>' + reps.map(function (p) {
-        return '<div class="rp-rep"><b>' + escapeHtml(p.name) + '</b><span>' + callsN(p.calls) + ' \u00b7 ' + p.reached + ' conversations \u00b7 ' + p.interested + ' interested</span></div>'; }).join("") : '') + intHtml +
+        return '<div class="rp-rep"><b>' + escapeHtml(p.name) + '</b><span>' + callsN(p.calls) + ' \u00b7 ' + countN(p.reached, 'conversation', 'conversations') + ' \u00b7 ' + p.interested + ' interested</span></div>'; }).join("") : '') + intHtml +
       '<div class="modal-actions rp-actions"><button class="btn-secondary" id="rpCopy">Copy as text</button>' + (navigator.share ? '<button class="btn-secondary" id="rpShare">Share</button>' : '') + '<button class="btn-primary" id="rpPrint">Save as PDF</button></div>');
     var sel = document.getElementById("rpKind"); sel.value = kind; sel.addEventListener("change", function () { openReport(sel.value); });
     document.getElementById("rpCopy").addEventListener("click", function () { clipCopy(reportText(rg, r), function () { showToast("Report copied"); }); });
@@ -27325,7 +27326,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       var top = F.todayRows.slice().sort(function (a, b) { return b.calls - a.calls; })[0];
       if (top && top.calls >= 25) add({ id: "top_" + localDateStr(new Date()), sev: "opp", a: "floor", t: (firstName(top.name) || top.name) + " is leading: " + top.calls + " calls, " + top.interested + " interested", d: "Recognition in front of the floor raises everyone's numbers.", acts: [{ l: "Shout out", run: function () { floorOpenFor([], "Shoutout to " + (firstName(top.name) || top.name) + ": " + top.calls + " calls today! Who's catching up? 🔥"); } }] });
       var T = F.tToday;
-      if (T.calls >= 40 && T.reached && T.interested / T.reached < 0.08) add({ id: "conv", sev: "info", a: "floor", t: "Few conversations are turning interested today", d: T.interested + " interested from " + T.reached + " conversations (" + cmdPct(T.interested, T.reached) + "). The script and rebuttals may need a refresh.", acts: [{ l: "Sales coach", run: function () { openCoach("team"); } }, { l: "Edit script", run: openScriptEditor }] });
+      if (T.calls >= 40 && T.reached && T.interested / T.reached < 0.08) add({ id: "conv", sev: "info", a: "floor", t: "Few conversations are turning interested today", d: T.interested + " interested from " + countN(T.reached, "conversation", "conversations") + " (" + cmdPct(T.interested, T.reached) + "). The script and rebuttals may need a refresh.", acts: [{ l: "Sales coach", run: function () { openCoach("team"); } }, { l: "Edit script", run: openScriptEditor }] });
       var vp = vaultPending().length;
       // the list running dry: fresh leads left vs the floor's pace
       var fresh = 0; state.leads.forEach(function (l) { if (l.status !== "done" && !l.calledAt && !l.dnc && l.stage !== "Closed Lost" && l.stage !== "Committed") fresh++; });
@@ -29722,7 +29723,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     if (orphan.length) finds.push({ sev: "warn", t: orphan.length + " warm lead" + (orphan.length === 1 ? " has" : "s have") + " no follow-up booked", d: orphan.slice(0, 5).map(function (l) { return l.name; }).join(", ") + (orphan.length > 5 ? " and more" : "") + ".",
       src: orphan.slice(0, 3).map(agLeadSrc) });
     if (due) finds.push({ sev: "info", t: due + " follow-up" + (due === 1 ? " is" : "s are") + " due right now", d: "They're first in each rep's list.", src: [{ l: "Tasks", run: function () { cmdClose(); state.activeView = "tasks"; render(); } }] });
-    return { finds: finds, line: late.length ? late.length + " interested follow-up" + (late.length === 1 ? " is" : "s are") + " over a day late" : orphan.length ? orphan.length + " warm leads with nothing booked" : "Every warm lead has a follow-up",
+    return { finds: finds, line: late.length ? late.length + " interested follow-up" + (late.length === 1 ? " is" : "s are") + " over a day late" : orphan.length ? countN(orphan.length, "warm lead", "warm leads") + " with nothing booked" : "Every warm lead has a follow-up",
       stats: [["Over a day late", late.length], ["Due now", due], ["Warm, nothing booked", orphan.length]] };
   };
 
@@ -29774,7 +29775,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var waiting = AG.q.filter(function (x) { return x.agent === "rep" && x.status === "pending"; }).length;
     rows.slice().sort(function (a, b) { return b.calls - a.calls; }).forEach(function (r) {
       var f = agFirst(r.name), body = f + ", quick check-in: you're at " + callsN(r.calls) + " and " + r.interested + " interested today. Keep it going.";
-      finds.push({ sev: "info", t: r.name + ": " + r.calls + " calls, " + r.interested + " interested", d: r.state === "live" ? "Dialing now." : r.state === "idle" ? "Last call " + r.idleMin + " min ago." : "No calls yet today.",
+      finds.push({ sev: "info", t: r.name + ": " + callsN(r.calls) + ", " + r.interested + " interested", d: r.state === "live" ? "Dialing now." : r.state === "idle" ? "Last call " + r.idleMin + " min ago." : "No calls yet today.",
         src: [{ l: "Your floor today", run: function () { cityOpenSafe("floor"); } }],
         acts: [{ l: "Draft a check-in", run: function () { return agPropose({ id: "rep_manual_" + r.uid + "_" + Date.now().toString(36), agent: "rep", kind: "outreach", sev: "info", t: "Check in with " + f, d: "“" + body + "”", act: { type: "floor", uid: r.uid, name: r.name, body: body } }, true).then(function () { return "Drafted. It's waiting for your approval."; }); } }] });
     });
@@ -29837,7 +29838,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       if (rs.length >= 3) {
         rs.forEach(function (r) { r.cv = r.interested / r.reached; }); rs.sort(function (a, b) { return b.cv - a.cv; });
         var med = rs[Math.floor(rs.length / 2)].cv;
-        if (med && rs[0].cv >= med * 1.8) finds.push({ sev: "opp", t: rs[0].name + " turns conversations into interest " + (rs[0].cv / med).toFixed(1) + "× the floor's typical rep", d: agPct(rs[0].interested, rs[0].reached) + "% of " + rs[0].reached + " conversations vs about " + Math.round(med * 100) + "% for the middle of the floor. Have " + agFirst(rs[0].name) + " share their opener in tomorrow's huddle.", src: [srcLog] });
+        if (med && rs[0].cv >= med * 1.8) finds.push({ sev: "opp", t: rs[0].name + " turns conversations into interest " + (rs[0].cv / med).toFixed(1) + "× the floor's typical rep", d: agPct(rs[0].interested, rs[0].reached) + "% of " + countN(rs[0].reached, "conversation", "conversations") + " vs about " + Math.round(med * 100) + "% for the middle of the floor. Have " + agFirst(rs[0].name) + " share their opener in tomorrow's huddle.", src: [srcLog] });
       }
     } catch (e) {}
     try { var G = cmdGrowthData(); if (G && G.best && G.best.signup >= 2) finds.push({ sev: "opp", t: cmdSrcName(G.best.s) + " brings the most VPEX signups", d: G.best.signup + " signups from " + G.best.visit + " visits this week. Post more there.", src: [{ l: "Growth numbers", run: function () { cityOpenSafe("growth"); } }] }); } catch (e) {}
@@ -31697,7 +31698,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   var AG_ASK = [
     [/best (closer|rep)|top (closer|rep)|who.*(clos|best)|most interested/, function (q) { var R = agRange(q), L = agRepStats(R.a).filter(function (x) { return x.n >= 10; }).sort(function (a, b) { return (b.won / b.n) - (a.won / a.n) || b.won - a.won; }); if (!L.length) return { a: "No rep has 10 or more calls in " + R.l + " yet." }; var x = L[0]; return { a: x.name + ": " + x.won + " interested from " + x.n + " calls in " + R.l + " (" + Math.round(100 * x.won / x.n) + "%)." + (L[1] ? " Next: " + L[1].name + ", " + Math.round(100 * L[1].won / L[1].n) + "%." : ""), k: "floor" }; }],
     [/(who|which rep).*(most|more) calls|most calls|busiest/, function (q) { var R = agRange(q), L = agRepStats(R.a).sort(function (a, b) { return b.n - a.n; }); return L.length ? { a: L[0].name + " made the most calls in " + R.l + ": " + L[0].n.toLocaleString() + ".", k: "floor" } : { a: "No calls in " + R.l + "." }; }],
-    [/how many calls|calls (today|this week|this month)/, function (q) { var R = agRange(q), L = agRepStats(R.a), n = L.reduce(function (a, x) { return a + x.n; }, 0), t = L.reduce(function (a, x) { return a + x.talk; }, 0); return { a: n.toLocaleString() + " calls in " + R.l + ", " + t.toLocaleString() + " conversations (" + (n ? Math.round(100 * t / n) : 0) + "%).", k: "floor" }; }],
+    [/how many calls|calls (today|this week|this month)/, function (q) { var R = agRange(q), L = agRepStats(R.a), n = L.reduce(function (a, x) { return a + x.n; }, 0), t = L.reduce(function (a, x) { return a + x.talk; }, 0); return { a: callsN(n, n.toLocaleString()) + " in " + R.l + ", " + countN(t, "conversation", "conversations", t.toLocaleString()) + " (" + (n ? Math.round(100 * t / n) : 0) + "%).", k: "floor" }; }],
     [/golden|when (should|to) (i |we )?call|what (should|do) (i |we )?call|call (now|next)|who (should|do) (i |we )?call/, function () { var N = agPlanNow(); return { a: N.cur ? agBlockLine(N.cur) + (N.nextGold && N.nextGold !== N.cur ? " Next golden hour at " + new Date(N.nextGold.t0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "") : "Outside calling hours. The plan for tomorrow is ready.", run: function () { agOpenView("plan", ""); } }; }],
     [/stall|ramp|new reps?|academy|training/, function () { var A = agAcademy(), s = A.reps.filter(function (r) { return r.stall; }); return { a: s.length ? s.length + " rep" + (s.length === 1 ? " is" : "s are") + " stalling: " + s.map(function (r) { return (r.m.name || "Rep") + " (day " + r.age + ", " + r.n + " dials)"; }).join(", ") + "." : "No one is stalling. " + A.reps.filter(function (r) { return r.ramped; }).length + " of " + A.reps.length + " reps have their first interested investor.", run: function () { agOpenView("academy", ""); } }; }],
     [/churn|slipping|at risk|quiet offices?|which offices/, function () { var L = agChurn(); return { a: L.length ? L.length + " office" + (L.length === 1 ? "" : "s") + " slipping: " + L.slice(0, 4).map(function (x) { return (x.o.d.name || "An office") + " (" + x.o.calls + " vs " + x.o.prev + " calls)"; }).join(", ") + "." : "No office’s dialing dropped this week.", run: function () { agOpenView("churn", ""); } }; }],
