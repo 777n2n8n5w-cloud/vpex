@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-06">
+<meta name="vpex-build" content="2027-05-07">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12090,7 +12090,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     insurance: { target: 50000, name: "Insurance", one: "Client", many: "Clients", deal: "Policy", deals: "Policies", example: "Term life $500K", fund: "issued", money: "in premium", amount: "Annual premium", wants: "e.g. term life review, add umbrella", dateLabel: "Add a renewal or review date",
       words: { Pitched: "Quoted", Objection: "Considering", Committed: "Applied", Funded: "Issued", Closed: "In force" },
       steps: [["app", "Application signed", 1], ["uw", "Underwriting done", 14], ["issued", "Policy issued", 21], ["paid", "First premium paid", 30]],
-      demo: { lists: ["Aged leads", "Turning 65"], note: function (n, st) { return ["Term life", "Final expense", "Medicare supplement", "Home + auto", "IUL"][n % 5] + " | age " + (30 + n % 45) + " | " + st; }, deals: ["IUL $500K", "IUL $1M", "Home + auto bundle", "Term life $1M", "Whole life $500K"], amt: 1000, company: "Harbor Insurance Group", interest: "Annual review in March" } },
+      demo: { lists: ["Aged leads", "Turning 65"], note: function (n, st, list) { if (list === "Turning 65") return "Medicare supplement | age 64 | " + st; var b = [[28, 55], [55, 80], [65, 79], [26, 70], [30, 55]][n % 5]; return ["Term life", "Final expense", "Medicare supplement", "Home + auto", "IUL"][n % 5] + " | age " + (b[0] + n % (b[1] - b[0] + 1)) + " | " + st; }, deals: ["IUL $500K", "IUL $1M", "Home + auto bundle", "Term life $1M", "Whole life $500K"], amt: 1000, company: "Harbor Insurance Group", interest: "Annual review in March" } },
     solar: { target: 250000, name: "Solar / home improvement", one: "Homeowner", many: "Homeowners", deal: "Project", deals: "Projects", example: "8.2 kW system", fund: "install", money: "in contracts", amount: "Contract value", wants: "e.g. battery add-on, EV charger", dateLabel: "Add an install anniversary or date",
       words: { Pitched: "Proposal sent", Objection: "Financing", Committed: "Signed", Funded: "Installed", Closed: "Activated" },
       steps: [["cancel", "Cancel period over", 3], ["site", "Site survey", 7], ["permit", "Permit approved", 30], ["install", "Installed", 60], ["pto", "Permission to operate", 90]],
@@ -12325,7 +12325,11 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     var h = (i * 2654435761) % 4294967296, pick = function (a, o) { return a[Math.floor((h / 7 + (o || 0) * 13) % a.length)]; };
     if (i % 10 >= 7) return null;
     var Q = {
-      insurance: { product: pick(["Term life", "Final expense", "Medicare", "Whole life", "Home & auto"]), age: String(32 + h % 44), tobacco: pick(["No", "No", "Yes"], 1), budget: pick(["$60", "$85", "$120", "$45"], 2) },
+      insurance: (function () {   // an age that fits the product (Medicare 65+, final expense 55+), the "Turning 65" list and a lead retiring next year
+        var t65 = i >= 140, pr = t65 ? "Medicare" : pick(["Term life", "Final expense", "Medicare", "Whole life", "Home & auto"]), b = { "Term life": [28, 55], "Final expense": [55, 80], "Medicare": [65, 79], "Whole life": [30, 62], "Home & auto": [26, 70] }[pr], r = Math.floor(h / 11);
+        if (i % 5 === 2) b = pr === "Medicare" ? [65, 67] : [60, 64];   // demoTalk: "Retiring next year"
+        return { product: pr, age: String(t65 ? 64 : b[0] + r % (b[1] - b[0] + 1)), tobacco: pick(["No", "No", "Yes"], 1), budget: pick(["$60", "$85", "$120", "$45"], 2) };
+      })(),
       realestate: { side: pick(["Selling", "Buying", "Selling", "Both"]), timeframe: pick(["1–3 months", "3–6 months", "Now", "6+ months"], 1), price: pick(["$450K–$550K", "$600K–$750K", "$350K–$425K"], 2), agent: "No" },
       mca: { business: pick(["Joe’s Pizza LLC", "Rivera Trucking", "Bright Smile Dental", "Main St Auto Repair", "Coastal Boutique"]), revenue: pick(["$45K", "$80K", "$120K", "$30K"], 1), tib: pick(["2+ yr", "1–2 yr", "2+ yr", "6–12 mo"], 2), positions: pick(["None", "1", "None", "2"], 3) },
       auto: { vehicle: pick(["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"]), condition: pick(["New", "Used", "Either"], 1), trade: pick(["2016 Accord", "2014 Civic", "None", "2018 Altima"], 2), timeframe: pick(["This month", "This week", "1–3 months"], 3) },
@@ -12606,7 +12610,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       for (var dn = 1; usedNm[nm] && dn < LN.length; dn++) nm = FN[fi] + " " + LN[(li + dn * 7) % LN.length];   // no two demo leads share a name (no extra rnd() calls, so the rest of the demo stays the same)
       usedNm[nm] = 1;
       leads[id] = { id: id, name: nm, phoneRaw: "(" + ph.slice(0, 3) + ") " + ph.slice(3, 6) + "-" + ph.slice(6), phone: "+1" + ph,
-        notes: IND.demo.note(Math.floor(rnd() * 1000), st[0]), st: st[0], stage: "New Lead", amount: 0, status: "pending", outcome: null,
+        notes: IND.demo.note(Math.floor(rnd() * 1000), st[0], IND.demo.lists[i < 140 ? 0 : 1]), st: st[0], stage: "New Lead", amount: 0, status: "pending", outcome: null,
         calledAt: null, seq: i, tasks: [], texts: [], source: IND.demo.lists[i < 140 ? 0 : 1] };
       var dq = demoQf(i); if (dq) { leads[id].qf = dq; leads[id].notes = demoTalk(i) + " | " + st[0]; }   // the rep's notes, alongside the details
       if (i % 3 !== 2) leads[id].email = leads[id].name.toLowerCase().replace(/[^a-z ]/g, "").replace(" ", ".") + "@example.com";   // example.com: a domain reserved for examples
