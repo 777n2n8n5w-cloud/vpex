@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-07">
+<meta name="vpex-build" content="2027-05-08">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12078,7 +12078,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     realestate: { target: 3000000, name: "Real estate", one: "Client", many: "Clients", deal: "Deal", deals: "Deals", example: "14 Oak St", fund: "closed", money: "in sales", amount: "Sale price", wants: "e.g. 3 bd in Holmdel, under $700K", dateLabel: "Add a closing anniversary or date",
       words: { Pitched: "Appointment set", Objection: "Negotiating", Committed: "Under contract", Funded: "Sold", Closed: "Commission paid" },
       steps: [["offer", "Offer accepted", 1], ["inspect", "Inspection done", 10], ["appraisal", "Appraisal in", 21], ["closed", "Deal closed", 30]],
-      demo: { lists: ["Expired listings", "FSBO"], note: function (n, st) { return (n % 2 ? "Expired listing" : "For sale by owner") + " | " + (2 + n % 4) + " bd, asking $" + (300 + n % 600) + "K | " + st; }, deals: ["14 Oak St", "88 Shore Rd", "7 Elm Ct", "210 Bay Ave", "35 Park Pl"], amt: 50000, company: "Shoreline Realty Group", interest: "Move-up buyer in 2 years" } },
+      demo: { lists: ["Expired listings", "FSBO"], note: function (n, st, list) { return (list === "FSBO" ? "For sale by owner" : "Expired listing") + " | " + (2 + n % 4) + " bd, asking $" + (300 + n % 600) + "K | " + st; }, deals: ["14 Oak St", "88 Shore Rd", "7 Elm Ct", "210 Bay Ave", "35 Park Pl"], amt: 50000, company: "Shoreline Realty Group", interest: "Move-up buyer in 2 years" } },
     mca: { target: 500000, name: "MCA / business funding", one: "Merchant", many: "Merchants", deal: "Advance", deals: "Advances", example: "$75K advance", fund: "funded", money: "funded", amount: "Advance amount", wants: "e.g. renewal at 50% paid, equipment", dateLabel: "Add a renewal date",
       words: { Pitched: "App sent", Objection: "Negotiating", Committed: "Submitted", Closed: "Paid off" },
       steps: [["approved", "Approved", 2], ["accepted", "Offer accepted", 3], ["contract", "Contract signed", 4], ["funded", "Funded", 6]],
@@ -12312,8 +12312,8 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   function demoTalk(i) {
     var T = {
       insurance: ["Wants coverage for their spouse too", "Asked to compare with their current policy", "Retiring next year", "Prefers texts during work hours", "Family visiting this week, call back after"],
-      realestate: ["Inherited the house, wants it sold before winter", "Listing expired with another agent, unhappy with the photos", "Downsizing once the kids move out", "Relocating for work in the spring", "Wants a pricing opinion first"],
-      mca: ["Needs inventory for the holidays", "Opening a second location", "Bank turned them down last month", "Equipment repair, needs it fast", "Paying off an older advance"],
+      realestate: ["Inherited the house, wants it listed before spring", i < 140 ? "Listing expired with another agent, unhappy with the photos" : "Tried selling on their own, open to an agent now", "Downsizing once the kids move out", "Relocating for work in the spring", "Wants a pricing opinion first"],
+      mca: ["Needs working capital before the busy season", "Opening a second location", "Bank turned them down last month", "Equipment repair, needs it fast", "Paying off an older advance"],
       auto: ["Wants to keep the payment about the same", "Second car for a new driver", "Lease turn-in next spring", "Prefers Saturday mornings", "Comparing with another dealer"],
       solar: ["Bill jumped this summer", "Neighbor just went solar", "Wants a battery for outages", "Spouse handles the bills, book a time for both", "Asked about financing options"],
       investments: ["Interested in AI infrastructure", "Wants to diversify out of public stocks", "Asked about lockup periods", "Prefers email for documents", "Referred by an existing client"]
@@ -12321,6 +12321,8 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     return T[i % T.length];
   }
   // Demo offices show answers a rep would have gathered (fictional people, so nothing real is stored).
+  // Demo answers agree with the lead's list and notes: both real estate lists are sellers (never "Buying"); a merchant
+  // paying off an older advance has one open; a lease turn-in has no trade-in.
   function demoQf(i) {
     var h = (i * 2654435761) % 4294967296, pick = function (a, o) { return a[Math.floor((h / 7 + (o || 0) * 13) % a.length)]; };
     if (i % 10 >= 7) return null;
@@ -12330,9 +12332,9 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
         if (i % 5 === 2) b = pr === "Medicare" ? [65, 67] : [60, 64];   // demoTalk: "Retiring next year"
         return { product: pr, age: String(t65 ? 64 : b[0] + r % (b[1] - b[0] + 1)), tobacco: pick(["No", "No", "Yes"], 1), budget: pick(["$60", "$85", "$120", "$45"], 2) };
       })(),
-      realestate: { side: pick(["Selling", "Buying", "Selling", "Both"]), timeframe: pick(["1–3 months", "3–6 months", "Now", "6+ months"], 1), price: pick(["$450K–$550K", "$600K–$750K", "$350K–$425K"], 2), agent: "No" },
-      mca: { business: pick(["Joe’s Pizza LLC", "Rivera Trucking", "Bright Smile Dental", "Main St Auto Repair", "Coastal Boutique"]), revenue: pick(["$45K", "$80K", "$120K", "$30K"], 1), tib: pick(["2+ yr", "1–2 yr", "2+ yr", "6–12 mo"], 2), positions: pick(["None", "1", "None", "2"], 3) },
-      auto: { vehicle: pick(["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"]), condition: pick(["New", "Used", "Either"], 1), trade: pick(["2016 Accord", "2014 Civic", "None", "2018 Altima"], 2), timeframe: pick(["This month", "This week", "1–3 months"], 3) },
+      realestate: { side: ["Selling", "Selling", "Both", "Both", "Selling"][i % 5], timeframe: pick(["1–3 months", "3–6 months", "Now", "6+ months"], 1), price: pick(["$450K–$550K", "$600K–$750K", "$350K–$425K"], 2), agent: "No" },
+      mca: { business: pick(["Joe’s Pizza LLC", "Rivera Trucking", "Bright Smile Dental", "Main St Auto Repair", "Coastal Boutique"]), revenue: pick(["$45K", "$80K", "$120K", "$30K"], 1), tib: pick(["2+ yr", "1–2 yr", "2+ yr", "6–12 mo"], 2), positions: i % 5 === 4 ? pick(["1", "2"], 3) : pick(["None", "1", "None", "2"], 3) },
+      auto: { vehicle: pick(["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"]), condition: pick(["New", "Used", "Either"], 1), trade: i % 5 === 2 ? "None" : pick(["2016 Accord", "2014 Civic", "None", "2018 Altima"], 2), timeframe: pick(["This month", "This week", "1–3 months"], 3) },
       solar: { owner: "Yes", bill: pick(["$180", "$240", "$310", "$150"], 1), roof: pick(["Under 10 yr", "10–20 yr", "Under 10 yr"], 2), credit: pick(["Yes", "Yes", "Not sure"], 3) },
       investments: { accredited: pick(["Yes", "Yes", "Not sure"]), check: pick(["$50K", "$100K", "$25K", "$250K"], 1), timeline: pick(["This quarter", "Now", "Later"], 2) }
     }[IND_KEY];
