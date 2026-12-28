@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-08">
+<meta name="vpex-build" content="2027-05-09">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12734,7 +12734,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
         mca: [["Renewal eligible", 8, 14], ["Payoff date", 18, 21], ["Birthday", 12, 14, 1975]],
         auto: [["Service due", 5, 14], ["Lease ends", 60, 90], ["Birthday", 11, 14, 1984]],
         insurance: [["Birthday", 6, 14, 1971], ["X-date", 40, 60], ["Turning 65", 75, 90, 1962]],
-        solar: [["Battery add-on", 20, 30], ["Warranty check", 25, 30], ["Birthday", 9, 14, 1977]] }[IND_KEY] || [];
+        solar: [["Warranty check", 25, 30], ["Battery add-on", 20, 30], ["Birthday", 9, 14, 1977]] }[IND_KEY] || [];   // the battery add-on goes to the customer whose system has none
       var v = KD[k / 2], d; if (k % 2 || !v) return [];   // the funded / closed customers (0, 2, 4); 1 and 3 are still committed
       d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + v[1]);
       var ymd = function (y) { return y + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -12746,7 +12746,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
       var o = k % 2 ? reps[k % 3] : me;
       db["vault/dv" + k] = { name: v[0], phone: "+16465550" + (190 + k), phoneRaw: "(646) 555-0" + (190 + k), state: "NY", leadId: "", ownerUid: o.uid, ownerName: o.name, createdAt: now - v[3] * 86400000,
         investments: [{ id: "di" + k, deal: IND.demo.deals[k], amount: Math.round(v[1] / 25000 * IND.demo.amt), date: new Date(now - v[3] * 86400000).toISOString().slice(0, 10), status: v[2], done: v[2] === "Committed" ? (k === 1 ? (function () { var o = {}; o[IND.steps[0][0]] = now; return o; })() : {}) : (function () { var o = {}; IND.steps.forEach(function (st) { o[st[0]] = now - v[3] * 86400000; }); return o; })() }],
-        keyDates: demoKeyDates(k), interests: IND.demo.interest, notes: "", lastContactAt: now - k * 9 * 86400000, nextReachOut: "", removalRequest: null, updatedAt: now };
+        keyDates: demoKeyDates(k), interests: IND_KEY === "solar" && /battery/i.test(IND.demo.deals[k]) ? "EV charger next year" : IND.demo.interest, notes: "", lastContactAt: now - k * 9 * 86400000, nextReachOut: "", removalRequest: null, updatedAt: now };
     });
     // A week of handoffs (appointments) and note activity, so the scoreboard's remote vs in-office numbers are real.
     var closer = { uid: "dR2", name: "Sam Ortiz" };
@@ -12928,6 +12928,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
   "use strict";
   // "1 call", "12 calls": a count with its noun (shown = the formatted number, when it differs)
   function callsN(n, shown) { return (shown === undefined ? n : shown) + (Number(n) === 1 ? " call" : " calls"); }
+  function vaultLiveN(r) { return (r.investments || []).filter(function (i) { return i.status !== "Cancelled"; }).length; }   // a customer's deals that still count ("1 project", not "1 projects")
   function countN(n, one, many, shown) { return (shown === undefined ? n : shown) + " " + (Number(n) === 1 ? one : many); }   // "1 conversation" / "3 conversations"
 
   // Embedded lead list: Elite Investors, imported from PDF
@@ -23865,7 +23866,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       '<p class="modal-sub">' + escapeHtml([r.phoneRaw || r.phone, r.state].filter(Boolean).join(" \u00b7 ")) + (TEAM.on ? ' \u00b7 Assigned to ' + escapeHtml(r.ownerName || "\u2014") : '') + '</p>' +
       (r.phone || r.phoneRaw ? '<div class="call-row lp-call-row"><a class="call-btn" id="vCall" href="tel:' + escapeHtml(String(r.phone || normalizePhone(r.phoneRaw)).replace(/[^\d+]/g, "")) + '">' + callIconSvg() + '<span>Call ' + escapeHtml(first) + '</span></a>' +
         '<a class="copy-btn lp-text" id="vText" href="' + escapeHtml(smsHref(r, "")) + '" title="Text" aria-label="Text">' + messageIconSvg() + '</a></div>' : '') +
-      '<div class="coach-stats" style="margin-top:12px"><div><b>' + fmtMoney(vaultTotal(r)) + '</b><span>invested</span></div><div><b>' + (r.investments || []).filter(function (i) { return i.status !== "Cancelled"; }).length + '</b><span>investments</span></div><div><b>' + (since ? escapeHtml(since.slice(0, 4)) : "\u2014") + '</b><span>investor since</span></div></div>';
+      '<div class="coach-stats" style="margin-top:12px"><div><b>' + fmtMoney(vaultTotal(r)) + '</b><span>invested</span></div><div><b>' + vaultLiveN(r) + '</b><span>' + (vaultLiveN(r) === 1 ? 'investment' : 'investments') + '</span></div><div><b>' + (since ? escapeHtml(since.slice(0, 4)) : "\u2014") + '</b><span>investor since</span></div></div>';
     var al = vaultAlerts(r);
     if (al.length) html += '<div class="vault-alerts">' + al.map(function (a) { return '<div class="va-row static"><span>' + escapeHtml(a.text) + '</span></div>'; }).join("") + '</div>';
     html += '<div class="settings-heading" style="margin:14px 0 6px">Investments</div>' +
@@ -24684,7 +24685,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var reps = L.reduce(function (t, o) { return t + o.reps; }, 0);
     var dt = function (ms) { return ms ? new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" }) : "never"; };
     box.innerHTML =
-      '<div class="oc-tot"><div><b>$' + mrr.toLocaleString() + '</b><span>monthly revenue</span></div><div><b>' + paying.length.toLocaleString() + '</b><span>paying</span></div><div><b>' + trials.toLocaleString() + '</b><span>on trial</span></div><div><b>' + reps.toLocaleString() + '</b><span>reps</span></div></div>' +
+      '<div class="oc-tot"><div><b>$' + mrr.toLocaleString() + '</b><span>monthly revenue</span></div><div><b>' + paying.length.toLocaleString() + '</b><span>paying</span></div><div><b>' + trials.toLocaleString() + '</b><span>on trial</span></div><div><b>' + reps.toLocaleString() + '</b><span>' + (reps === 1 ? 'rep' : 'reps') + '</span></div></div>' +
       (function () { var n = L.filter(function (o) { return o.isNew; }).length; return n ? '<p class="oc-fresh">' + n + ' new signup' + (n === 1 ? '' : 's') + ' since you last checked</p>' : ''; })() +
       (L.length ? L.map(function (o) {
         var d = o.d, st = o.st, ind = INDUSTRIES[d.industry] ? INDUSTRIES[d.industry].name : (d.industry || "");
@@ -27557,7 +27558,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var w = o.owner || {}, dig = String(w.phone || "").replace(/[^0-9+]/g, ""), ios = /iP(hone|ad|od)/.test(navigator.userAgent);
     var b = featOpen('<h3>' + escapeHtml(d.name || id) + '</h3><p class="modal-sub">' + escapeHtml(id) + (d.industry && INDUSTRIES[d.industry] ? ' · ' + escapeHtml(INDUSTRIES[d.industry].name) : '') + ' · joined ' + escapeHtml(dt(d.createdAt)) + '</p>' +
       '<div class="cxd-chip">' + ocStatusChip(st, d) + (nx ? '<span class="cxd-next">Next: ' + escapeHtml(nx.t) + '</span>' : '') + '</div>' +
-      '<div class="cxd-stats"><div><b>' + cmdMoney(o.reps * price) + '</b><span>a month at $' + price + ' a rep' + (d.founding ? ' (founding)' : '') + '</span></div><div><b>' + o.reps + '</b><span>active reps</span></div><div><b>' + cmdNum(o.calls) + '</b><span>calls, 7 days</span></div><div><b>' + (o.leads === null ? '—' : cmdNum(o.leads) + (o.leadsMore ? '+' : '')) + '</b><span>leads</span></div></div>' +
+      '<div class="cxd-stats"><div><b>' + cmdMoney(o.reps * price) + '</b><span>a month at $' + price + ' a rep' + (d.founding ? ' (founding)' : '') + '</span></div><div><b>' + o.reps + '</b><span>' + (o.reps === 1 ? 'active rep' : 'active reps') + '</span></div><div><b>' + cmdNum(o.calls) + '</b><span>' + (o.calls === 1 ? 'call' : 'calls') + ', 7 days</span></div><div><b>' + (o.leads === null ? '—' : cmdNum(o.leads) + (o.leadsMore ? '+' : '')) + '</b><span>' + (o.leads === 1 && !o.leadsMore ? 'lead' : 'leads') + '</span></div></div>' +
       '<p class="cxd-h">Billing</p><p class="cxd-line">' + (d.stripeSub ? 'Card on file' + (d.cancelled ? ' · cancelled' : d.payFailed ? ' · card declined' : d.cancelAtEnd ? ' · set to cancel' : ' · renews automatically') : 'No card on file') +
         (d.plan === "paid" ? ' · paid through ' + escapeHtml(dt(d.paidThrough)) : d.plan === "trial" ? ' · trial ends ' + escapeHtml(dt(d.trialEnds)) : '') + '</p>' +
         (d.stripeSub ? '<p class="cxd-line"><a href="https://dashboard.stripe.com/subscriptions/' + encodeURIComponent(d.stripeSub) + '" target="_blank" rel="noopener">Open in Stripe</a></p>' : '') +
@@ -27721,7 +27722,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
         var d = o.d, nx = ocNext(o), sms = cmdSmsHref(o, nx ? nx.k : "checkin");
         return '<div class="cx-off" data-cx-office="' + escapeHtml(o.id) + '"><div class="cx-off-t"><button type="button" class="cx-off-name" data-cx-open-office="' + escapeHtml(o.id) + '">' + escapeHtml(d.name || o.id) + '</button><span>' + escapeHtml(o.id) + (o.owner ? ' · ' + escapeHtml(o.owner.name || o.owner.username || "") : '') + '</span></div>' +
           ocStatusChip(o.st, d) +
-          '<div class="cx-off-n"><span><b>' + o.reps + '</b> rep' + (o.reps === 1 ? '' : 's') + '</span><span><b>' + cmdNum(o.calls) + '</b> calls/7d</span><span><b>' + (o.leads === null ? '—' : cmdNum(o.leads) + (o.leadsMore ? '+' : '')) + '</b> leads</span><span>' + (o.last ? 'seen ' + cmdAgo(o.last) : 'not seen yet') + '</span></div>' +
+          '<div class="cx-off-n"><span><b>' + o.reps + '</b> rep' + (o.reps === 1 ? '' : 's') + '</span><span><b>' + cmdNum(o.calls) + '</b> ' + (o.calls === 1 ? 'call' : 'calls') + '/7d</span><span><b>' + (o.leads === null ? '—' : cmdNum(o.leads) + (o.leadsMore ? '+' : '')) + '</b> ' + (o.leads === 1 && !o.leadsMore ? 'lead' : 'leads') + '</span><span>' + (o.last ? 'seen ' + cmdAgo(o.last) : 'not seen yet') + '</span></div>' +
           (nx ? '<p class="cx-off-next">Next: ' + escapeHtml(nx.t) + '</p>' : '') +
           '<div class="cx-off-a">' + (sms ? '<a class="cx-b sm" href="' + escapeHtml(sms) + '">Text</a>' : '') +
             cmdBtn(d.plan === "paid" ? "+1 month" : "Mark paid", function () { cmdOfficeAct(o.id, "paid"); }, "sm") +

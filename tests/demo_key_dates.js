@@ -16,7 +16,7 @@ const WANT = {
   realestate: [['Catherine Hughes', 'Lease ends', 50], ['Priya Patel', 'Listing expires', 10], ['Elena Morgan', 'Birthday', 9]],
   mca: [['Catherine Hughes', 'Renewal eligible', 8], ['Priya Patel', 'Payoff date', 18], ['Elena Morgan', 'Birthday', 12]],
   auto: [['Catherine Hughes', 'Service due', 5], ['Priya Patel', 'Lease ends', 60], ['Elena Morgan', 'Birthday', 11]],
-  solar: [['Catherine Hughes', 'Battery add-on', 20], ['Priya Patel', 'Warranty check', 25], ['Elena Morgan', 'Birthday', 9]],
+  solar: [['Catherine Hughes', 'Warranty check', 25], ['Priya Patel', 'Battery add-on', 20], ['Elena Morgan', 'Birthday', 9]],   // Catherine's system already has a battery
 };
 const RUNS = [
   ['insurance', 390, 'dark', '2026-12-17T10:30:00-05:00'], ['insurance', 1280, 'light', '2026-12-28T09:15:00-05:00'],
