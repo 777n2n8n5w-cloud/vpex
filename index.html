@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-09">
+<meta name="vpex-build" content="2027-05-10">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -12078,7 +12078,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     realestate: { target: 3000000, name: "Real estate", one: "Client", many: "Clients", deal: "Deal", deals: "Deals", example: "14 Oak St", fund: "closed", money: "in sales", amount: "Sale price", wants: "e.g. 3 bd in Holmdel, under $700K", dateLabel: "Add a closing anniversary or date",
       words: { Pitched: "Appointment set", Objection: "Negotiating", Committed: "Under contract", Funded: "Sold", Closed: "Commission paid" },
       steps: [["offer", "Offer accepted", 1], ["inspect", "Inspection done", 10], ["appraisal", "Appraisal in", 21], ["closed", "Deal closed", 30]],
-      demo: { lists: ["Expired listings", "FSBO"], note: function (n, st, list) { return (list === "FSBO" ? "For sale by owner" : "Expired listing") + " | " + (2 + n % 4) + " bd, asking $" + (300 + n % 600) + "K | " + st; }, deals: ["14 Oak St", "88 Shore Rd", "7 Elm Ct", "210 Bay Ave", "35 Park Pl"], amt: 50000, company: "Shoreline Realty Group", interest: "Move-up buyer in 2 years" } },
+      demo: { lists: ["Expired listings", "FSBO"], note: function (n, st, list) { return (list === "FSBO" ? "For sale by owner" : "Expired listing") + " | " + (2 + n % 4) + " bd, asking $" + (300 + n % 600) + "K | " + st; }, deals: ["14 Oak St", "88 Shore Rd", "7 Elm Ct", "210 Bay Ave", "35 Park Pl"], amt: 50000, company: "Shoreline Realty Group", interest: "Buying their next home" } },
     mca: { target: 500000, name: "MCA / business funding", one: "Merchant", many: "Merchants", deal: "Advance", deals: "Advances", example: "$75K advance", fund: "funded", money: "funded", amount: "Advance amount", wants: "e.g. renewal at 50% paid, equipment", dateLabel: "Add a renewal date",
       words: { Pitched: "App sent", Objection: "Negotiating", Committed: "Submitted", Closed: "Paid off" },
       steps: [["approved", "Approved", 2], ["accepted", "Offer accepted", 3], ["contract", "Contract signed", 4], ["funded", "Funded", 6]],
@@ -12086,7 +12086,7 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     auto: { target: 150000, name: "Auto sales", one: "Customer", many: "Customers", deal: "Sale", deals: "Sales", example: "2024 Camry LE", fund: "delivered", money: "in sales", amount: "Vehicle price", wants: "e.g. SUV under $40K, trade-in 2016 Accord", dateLabel: "Add a lease-end or service date",
       words: { Qualified: "Appointment set", Pitched: "Test drive", Objection: "Negotiating", Committed: "Sold", Funded: "Delivered", Closed: "Completed" },
       steps: [["credit", "Credit app in", 1], ["approved", "Approved", 2], ["signed", "Deal signed", 3], ["delivered", "Delivered", 5]],
-      demo: { lists: ["Website leads", "Service drive"], note: function (n, st) { return "Wants: " + ["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"][n % 5] + " | trade-in: " + (2012 + n % 10) + " | " + st; }, deals: ["2021 Camry LE", "2024 RAV4 Limited", "2016 Civic LX", "2013 Corolla S", "2022 Accord EX"], amt: 2000, company: "Route 9 Motors", interest: "Lease ends next spring" } },
+      demo: { lists: ["Website leads", "Service drive"], note: function (n, st) { return "Wants: " + ["2024 Camry", "2023 RAV4", "2024 F-150", "2022 Accord", "2024 Tahoe"][n % 5] + " | trade-in: " + (2012 + n % 10) + " | " + st; }, deals: ["2021 Camry LE", "2024 RAV4 Limited", "2016 Civic LX", "2013 Corolla S", "2022 Accord EX"], amt: 2000, company: "Route 9 Motors", interest: "Trade-up in 2 years" } },
     insurance: { target: 50000, name: "Insurance", one: "Client", many: "Clients", deal: "Policy", deals: "Policies", example: "Term life $500K", fund: "issued", money: "in premium", amount: "Annual premium", wants: "e.g. term life review, add umbrella", dateLabel: "Add a renewal or review date",
       words: { Pitched: "Quoted", Objection: "Considering", Committed: "Applied", Funded: "Issued", Closed: "In force" },
       steps: [["app", "Application signed", 1], ["uw", "Underwriting done", 14], ["issued", "Policy issued", 21], ["paid", "First premium paid", 30]],
@@ -12730,9 +12730,9 @@ body.desk #deskLeft > #queueControls::before, body.desk #deskLeft #queueHeading 
     // warning windows as KEY_DATES (in the later script, not loaded yet while the demo seeds).
     var demoKeyDates = function (k) {
       var KD = { investments: [["Lock-up ends", 21, 30], ["Liquidity event", 25, 30], ["Birthday", 9, 14, 1968]],
-        realestate: [["Lease ends", 50, 90], ["Listing expires", 10, 14], ["Birthday", 9, 14, 1979]],
+        realestate: [["Lease ends", 50, 90], ["Birthday", 12, 14, 1972], ["Birthday", 9, 14, 1979]],   // sellers who sold: renting till they buy, or a birthday (their listing is gone)
         mca: [["Renewal eligible", 8, 14], ["Payoff date", 18, 21], ["Birthday", 12, 14, 1975]],
-        auto: [["Service due", 5, 14], ["Lease ends", 60, 90], ["Birthday", 11, 14, 1984]],
+        auto: [["Service due", 5, 14], ["Service due", 12, 14], ["Birthday", 11, 14, 1984]],   // they just bought from us: no lease ending
         insurance: [["Birthday", 6, 14, 1971], ["X-date", 40, 60], ["Turning 65", 75, 90, 1962]],
         solar: [["Warranty check", 25, 30], ["Battery add-on", 20, 30], ["Birthday", 9, 14, 1977]] }[IND_KEY] || [];   // the battery add-on goes to the customer whose system has none
       var v = KD[k / 2], d; if (k % 2 || !v) return [];   // the funded / closed customers (0, 2, 4); 1 and 3 are still committed
