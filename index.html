@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-10">
+<meta name="vpex-build" content="2027-05-11">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -27245,7 +27245,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var now = Date.now(), from = dayStart(0), to = dayStart(1), y0 = dayStart(-1), week = CMD.fRange === "week";
     // everyone who dialed today, plus every active rep and manager (you and other admins only once you dial)
     var me = TEAM.me ? TEAM.me.uid : "";
-    var rows = repStats(from, to, localDateStr(new Date(now + DAY))).filter(function (r) { return r.uid !== "_none" && (r.calls || (r.member && r.member.active && r.member.role !== "admin" && r.uid !== me)); });
+    var rows = repStats(from, to, localDateStr(new Date(dayStart(1)))).filter(function (r) { return r.uid !== "_none" && (r.calls || (r.member && r.member.active && r.member.role !== "admin" && r.uid !== me)); });
     var yCalls = 0, yDay = 0, log = state.callLog || [], cut = y0 + (now - from);
     for (var i = log.length - 1; i >= 0; i--) { var ts = Date.parse(log[i].timestamp); if (ts < y0) break; if (ts < from) { yDay++; if (ts <= cut) yCalls++; } }
     var due = 0, late = overdueWarm().length;
@@ -27255,7 +27255,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
     var todayRows = rows;
     if (week) {   // this week's numbers, with today's live status
       var st = {}; todayRows.forEach(function (r) { st[r.uid] = r; });
-      rows = repStats(weekStart(), to, localDateStr(new Date(now + DAY))).filter(function (r) { return r.uid !== "_none" && (r.calls || (r.member && r.member.active && r.member.role !== "admin" && r.uid !== me)); });
+      rows = repStats(weekStart(), to, localDateStr(new Date(dayStart(1)))).filter(function (r) { return r.uid !== "_none" && (r.calls || (r.member && r.member.active && r.member.role !== "admin" && r.uid !== me)); });
       rows.forEach(function (r) { var x = st[r.uid]; r.state = x ? x.state : "off"; r.idleMin = x ? x.idleMin : 0; r.lastToday = x ? x.last : 0; });
     }
     var t = sumRows(rows), tToday = week ? sumRows(todayRows) : t;
@@ -29841,7 +29841,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
       else if (r4 >= r1 * 0.7) finds.push({ sev: "opp", t: "Persistence works on your list", d: "4th+ attempts still turn interested " + agPct(att[4].i, att[4].n) + "% of the time vs " + agPct(att[1].i, att[1].n) + "% on the first call. Keep working old leads.", src: [srcLog] });
     }
     try {
-      var rs = repStats(cut, dayStart(1), localDateStr(new Date(now + DAY))).filter(function (r) { return r.uid !== "_none" && r.reached >= 30; });
+      var rs = repStats(cut, dayStart(1), localDateStr(new Date(dayStart(1)))).filter(function (r) { return r.uid !== "_none" && r.reached >= 30; });
       if (rs.length >= 3) {
         rs.forEach(function (r) { r.cv = r.interested / r.reached; }); rs.sort(function (a, b) { return b.cv - a.cv; });
         var med = rs[Math.floor(rs.length / 2)].cv;
@@ -30404,7 +30404,7 @@ var VX_KIT = {"flow":"house","flowlight":"house","midnight":"ledger","daylight":
   function soHold(l, k) { if (!l) return; l.agNo = Object.assign({}, l.agNo || {}); l.agNo[k] = Date.now() + 14 * DAY; }
   function soWorkLeadTs(l) { var lc = lastCallFor(l.id); return Math.max(lc ? Date.parse(lc.timestamp) || 0 : 0, Date.parse(l.calledAt) || 0); }
   function soActiveReps() {   // reps who dialed today, most recent first: the ones who can take a late follow-up now
-    var rows = []; try { rows = repStats(dayStart(0), dayStart(1), localDateStr(new Date(Date.now() + DAY))); } catch (e) { rows = []; }
+    var rows = []; try { rows = repStats(dayStart(0), dayStart(1), localDateStr(new Date(dayStart(1)))); } catch (e) { rows = []; }
     var now = Date.now(), open = {};
     state.tasks.forEach(function (t) { if (!t.done) { var a = assigneeOf(t); if (a) open[a.uid] = (open[a.uid] || 0) + 1; } });
     return rows.filter(function (r) { return r.uid !== "_none" && r.calls > 0 && r.member && r.member.active !== false && now - r.last < 2 * 3600000; })
