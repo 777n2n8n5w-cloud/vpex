@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-12">
+<meta name="vpex-build" content="2027-05-13">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -8258,6 +8258,12 @@ window.VPEX_SIG = [
     .eyebrow-right .skip-btn:first-child::before { inset: -5px -1px -5px -4px; }
     .lead-name-row .star-btn::before { inset: -3px; }
     @media (max-height: 760px) { .eyebrow-row .prev-pill.pp-icon::before { inset: -7px; } }
+    /* the Dial strip's pills (Manual dial, Call N late follow-ups, Start follow-ups...): the Sort & filter row sits flush
+       above, so the frame grows down into the free space before the lead card (and stays inside the 6 px gap sideways) */
+    .dial-strip :is(.need-pill, .md-bar.md-pill) { position: relative; }
+    .dial-strip :is(.need-pill, .md-bar.md-pill)::before { content: ""; position: absolute; inset: -1px -3px -10px; border-radius: inherit; }
+    /* short phones: the strip scrolls sideways, which clips; give the frames room inside it (same spacing to the card) */
+    @media (max-height: 760px) { #mainArea .dial-strip { padding-bottom: 10px; margin-bottom: 2px; } }
   }
   .cu-steps { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--text-dim); display: flex; flex-direction: column; gap: 6px; }
   .cu-steps b { color: var(--text); }
