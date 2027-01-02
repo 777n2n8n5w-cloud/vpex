@@ -3,7 +3,7 @@
 <head>
 <script id="customerConfig" type="application/json">{}</script>
 <meta charset="UTF-8">
-<meta name="vpex-build" content="2027-05-13">
+<meta name="vpex-build" content="2027-05-14">
 <meta name="vpex-min-build" content="2027-04-26">
 <!-- Scripts only from this site and Google's Firebase library; no plugins; no <base> or form hijacking. Inline scripts stay
      allowed because the app is one file. (GitHub Pages can't send headers, so this is the strongest policy a page can set.) -->
@@ -8264,6 +8264,14 @@ window.VPEX_SIG = [
     .dial-strip :is(.need-pill, .md-bar.md-pill)::before { content: ""; position: absolute; inset: -1px -3px -10px; border-radius: inherit; }
     /* short phones: the strip scrolls sideways, which clips; give the frames room inside it (same spacing to the card) */
     @media (max-height: 760px) { #mainArea .dial-strip { padding-bottom: 10px; margin-bottom: 2px; } }
+    /* Pipeline cards: Move on the next-step line, the call and remove buttons; Tasks' "Completed (N)" toggle (18 px of
+       text); the Calendar's lead names (they clip their text, so they grow by padding and give it back as margin) */
+    button.nx-go, .pipe-item-controls :is(.pipe-call, .pipe-delete-btn), .done-toggle { position: relative; }
+    button.nx-go::before, .pipe-item-controls :is(.pipe-call, .pipe-delete-btn)::before, .done-toggle::before { content: ""; position: absolute; inset: -5px -4px; border-radius: inherit; }
+    .pipe-item-controls .pipe-call::before { inset: -3px; }   /* 6 px gaps on both sides: the frames meet, never overlap */
+    .pipe-item-controls .pipe-delete-btn::before { inset: -3px; }
+    .done-toggle::before { inset: -19px 0 -8px; }   /* finished tasks open 8 px below */
+    .cal-item .cal-name { min-height: 44px; padding: 10px 0; margin: -6px 0; }
   }
   .cu-steps { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--text-dim); display: flex; flex-direction: column; gap: 6px; }
   .cu-steps b { color: var(--text); }
